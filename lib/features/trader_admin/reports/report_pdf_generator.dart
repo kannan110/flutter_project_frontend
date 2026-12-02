@@ -194,19 +194,25 @@ class ReportPdfGenerator {
       ReportSummaryItem('Sold KGS', soldKg.toStringAsFixed(3)),
       ReportSummaryItem('Balance KGS', balance == null ? '—' : balance.toStringAsFixed(3)),
       ReportSummaryItem('Wt Loss in %', lossPct == null ? '—' : '${lossPct.toStringAsFixed(2)} %'),
-      // One item per bird type: label "BT|<name>", value "birds|kg|amount".
+      // One item per bird type: label "BT|<name>", value "birds|kg|amount|loss%"
+      // (loss% empty when unknown).
       // Only the sales-sheet PDF reads these (see _sheetTotals).
       for (final t in byType ?? const <Map>[])
         ReportSummaryItem('$_kBirdTypePrefix${_str(t, 'bird_type')}',
-            '${_i(t, 'birds')}|${_d(t, 'kg')}|${_d(t, 'amount')}'),
+            '${_i(t, 'birds')}|${_d(t, 'kg')}|${_d(t, 'amount')}|${t['loss_pct'] ?? ''}'),
     ];
   }
 
   static const _kBirdTypePrefix = 'BT|';
 
   // Bird-type-wise table for the sales sheet: Bird Type, Birds, Kgs, Avg.Wt,
-  // Amount, with a total line.
-  static ReportDataSet retailerPurchaseBirdTypeTable(List<Map> byType) {
+  // Wt Loss % (that bird type's own loss), Amount, with a total line whose
+  // Wt Loss % is [totalLossPct] (the sheet's figure).
+  static ReportDataSet retailerPurchaseBirdTypeTable(List<Map> byType, {double? totalLossPct}) {
+    String pct(dynamic v) {
+      final p = v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
+      return p == null ? '—' : '${p.toStringAsFixed(2)} %';
+    }
     var birds = 0;
     double kg = 0, amount = 0;
     final rows = <List<String>>[];
@@ -215,15 +221,15 @@ class ReportPdfGenerator {
       final k = _d(t, 'kg');
       final a = _d(t, 'amount');
       birds += b; kg += k; amount += a;
-      rows.add([_str(t, 'bird_type'), '$b', k.toStringAsFixed(3), _avgWt(k, b), Fmt.amount(a)]);
+      rows.add([_str(t, 'bird_type'), '$b', k.toStringAsFixed(3), _avgWt(k, b), pct(t['loss_pct']), Fmt.amount(a)]);
     }
     return ReportDataSet(
       title: 'Bird Type Wise',
-      headers: const ['Bird Type', 'Birds', 'Kgs', 'Avg.Wt', 'Amount'],
+      headers: const ['Bird Type', 'Birds', 'Kgs', 'Avg.Wt', 'Wt Loss %', 'Amount'],
       rows: rows,
-      totals: ['TOTAL', '$birds', kg.toStringAsFixed(3), _avgWt(kg, birds), Fmt.amount(amount)],
-      highlightColumns: const [4],
-      columnFlex: const [2.0, 1.0, 1.3, 1.0, 1.6],
+      totals: ['TOTAL', '$birds', kg.toStringAsFixed(3), _avgWt(kg, birds), pct(totalLossPct), Fmt.amount(amount)],
+      highlightColumns: const [5],
+      columnFlex: const [2.0, 1.0, 1.3, 1.0, 1.3, 1.6],
     );
   }
 
@@ -389,9 +395,10 @@ class ReportPdfGenerator {
                   decoration: pw.TextDecoration.underline)),
           pw.SizedBox(height: 4),
           pw.SizedBox(
-            width: 380,
+            width: 440,
             child: () {
-              final t = retailerPurchaseBirdTypeTable(byType);
+              final t = retailerPurchaseBirdTypeTable(byType,
+                  totalLossPct: double.tryParse((m['Wt Loss in %'] ?? '').replaceAll('%', '').trim()));
               return _table(headers: t.headers, rows: t.rows, totals: t.totals,
                   bold: t.highlightColumns, columnFlex: t.columnFlex, singleLine: true);
             }(),
@@ -412,6 +419,7 @@ class ReportPdfGenerator {
             'birds': int.tryParse(p[0]) ?? 0,
             'kg': p.length > 1 ? double.tryParse(p[1]) ?? 0 : 0,
             'amount': p.length > 2 ? double.tryParse(p[2]) ?? 0 : 0,
+            'loss_pct': p.length > 3 ? double.tryParse(p[3]) : null,
           };
         }(),
   ];

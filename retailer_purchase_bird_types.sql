@@ -12,6 +12,8 @@
 --   summary / retailers / daily : the report's tables limited to the chosen
 --                bird type (used by the screen when a bird type is picked)
 --   shop_types : one row per shop and bird type — the printed sheet
+--   loss       : weight loss of the picked bird type (by_type rows carry
+--                loss_pct too); see the loss_shifts CTE below
 --
 -- Birds / kg come from the order lines. Amount = the approved invoice lines
 -- for that bird type; orders not invoiced yet use the same rate preview the
@@ -104,10 +106,48 @@ BEGIN
   ),
   fl AS (
     SELECT * FROM lines WHERE p_bird_type_id IS NULL OR type_id = p_bird_type_id
+  ),
+  -- Weight loss per bird type, for the same closed shifts the Shrinkage
+  -- report uses (shift ended in the dates, same agent). Worked out from the
+  -- stock entries, per shift: kg in (DC purchases + transfers in) minus kg
+  -- out (delivered, mortality, shrinkage, transfers out, shift-close
+  -- returns); a shift's loss is never below 0.
+  loss_shifts AS (
+    SELECT bls.shift_id
+    FROM batch_loss_summary bls
+    JOIN delivery_shifts ds ON ds.id = bls.shift_id
+    WHERE bls.trader_id = p_trader_id
+      AND DATE(ds.shift_end_at) BETWEEN p_from_date AND p_to_date
+      AND (p_agent_id IS NULL OR bls.agent_id = p_agent_id)
+  ),
+  shift_type_loss AS (
+    SELECT sl.shift_id, COALESCE(mp.parent_product_id, sl.product_id) AS type_id,
+           SUM(CASE WHEN sl.movement_type IN ('purchased','transferred_in')
+                    THEN sl.quantity_kg ELSE 0 END) AS in_kg,
+           SUM(CASE WHEN sl.movement_type IN ('delivered','mortality','shrinkage',
+                                              'transferred_out','shift_close_return')
+                    THEN sl.quantity_kg ELSE 0 END) AS out_kg
+    FROM stock_ledger sl
+    LEFT JOIN master_products mp ON mp.id = sl.product_id
+    WHERE sl.shift_id IN (SELECT shift_id FROM loss_shifts)
+    GROUP BY 1, 2
+  ),
+  type_loss AS (
+    SELECT type_id, SUM(in_kg) AS in_kg, SUM(GREATEST(0, in_kg - out_kg)) AS loss_kg,
+           CASE WHEN SUM(in_kg) > 0
+                THEN round(SUM(GREATEST(0, in_kg - out_kg)) / SUM(in_kg) * 100, 2) END AS loss_pct
+    FROM shift_type_loss
+    GROUP BY type_id
   )
   SELECT json_build_object(
     'report', 'retailer_purchase_bird_types',
     'bird_type_id', p_bird_type_id,
+
+    -- Loss for the picked bird type (null when none is picked).
+    'loss', (
+      SELECT json_build_object('in_kg', tl.in_kg, 'loss_kg', tl.loss_kg, 'loss_pct', tl.loss_pct)
+      FROM type_loss tl WHERE tl.type_id = p_bird_type_id
+    ),
 
     'bird_types', (
       SELECT COALESCE(json_agg(json_build_object('id', t.type_id, 'name', t.name) ORDER BY t.name), '[]'::json)
@@ -120,8 +160,11 @@ BEGIN
       FROM (
         SELECT fl.type_id AS bird_type_id, COALESCE(mp.name, 'Unknown') AS bird_type,
                COUNT(DISTINCT fl.order_id) AS orders,
-               SUM(fl.birds) AS birds, SUM(fl.kg) AS kg, SUM(fl.amount) AS amount
-        FROM fl LEFT JOIN master_products mp ON mp.id = fl.type_id
+               SUM(fl.birds) AS birds, SUM(fl.kg) AS kg, SUM(fl.amount) AS amount,
+               MAX(tl.loss_pct) AS loss_pct
+        FROM fl
+        LEFT JOIN master_products mp ON mp.id = fl.type_id
+        LEFT JOIN type_loss tl ON tl.type_id = fl.type_id
         GROUP BY fl.type_id, mp.name
       ) b
     ),

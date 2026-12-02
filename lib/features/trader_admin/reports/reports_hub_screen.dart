@@ -391,9 +391,14 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       final isRp = _sel.key == 'retailer_purchase';
       final birds = isRp ? await _fetchBirdTypes(tid) : null;
       final purchased = isRp ? await _fetchPurchasedKg(tid) : null;
-      // Wt Loss % comes from the Shrinkage report, which has no bird type —
-      // so it is left blank while a bird type is picked.
-      final lossPct = isRp && _rpBirdTypeId == null ? await _fetchShrinkageLossPct(tid) : null;
+      // Wt Loss %: All = the Shrinkage report's loss %; a picked bird type =
+      // that bird type's own loss (worked out from its stock entries for the
+      // same closed shifts).
+      final lossPct = !isRp
+          ? null
+          : _rpBirdTypeId == null
+              ? await _fetchShrinkageLossPct(tid)
+              : ((birds?['loss'] as Map?)?['loss_pct'] as num?)?.toDouble();
       var data = res as Map<String, dynamic>?;
       if (birds != null && _rpBirdTypeId != null && data != null) {
         // Bird type picked: the tables come from the bird-type function
@@ -1624,7 +1629,8 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       if (_rpByType.isNotEmpty) ...[
         _sec('BY BIRD TYPE'),
         () {
-          final t = ReportPdfGenerator.retailerPurchaseBirdTypeTable(_rpByType);
+          final t = ReportPdfGenerator.retailerPurchaseBirdTypeTable(_rpByType,
+              totalLossPct: _rpLossPct);
           return _tbl(t.headers, t.rows, tots: t.totals, hi: t.highlightColumns,
               columnFlex: t.columnFlex);
         }(),
