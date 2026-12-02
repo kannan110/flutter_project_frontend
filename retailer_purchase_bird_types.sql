@@ -12,6 +12,7 @@
 --   summary / retailers / daily : the report's tables limited to the chosen
 --                bird type (used by the screen when a bird type is picked)
 --   shop_types : one row per shop and bird type — the printed sheet
+--   all_loss   : weight loss of all bird types (Shrinkage figures)
 --   loss       : weight loss of the picked bird type (by_type rows carry
 --                loss_pct too); see the loss_shifts CTE below
 --
@@ -107,18 +108,26 @@ BEGIN
   fl AS (
     SELECT * FROM lines WHERE p_bird_type_id IS NULL OR type_id = p_bird_type_id
   ),
-  -- Weight loss per bird type, for the same closed shifts the Shrinkage
-  -- report uses (shift ended in the dates, same agent). Worked out from the
-  -- stock entries, per shift: kg in (DC purchases + transfers in) minus kg
-  -- out (delivered, mortality, shrinkage, transfers out, shift-close
-  -- returns); a shift's loss is never below 0.
+  -- Weight loss. Shifts are picked by their DC date (a closed shift with a
+  -- DC dated in the range, same agent) — the same dates as Purchased KGS —
+  -- not by the day the shift was closed, so a back-dated shift closed the
+  -- next day still counts on its own date.
+  --   All       : the Shrinkage report's own loss figures for those shifts
+  --               (unaccounted loss / DC kg from batch_loss_summary).
+  --   Bird type : worked out from the stock entries, per shift: kg in (DC
+  --               purchases + transfers in) minus kg out (delivered,
+  --               mortality, shrinkage, transfers out, shift-close returns);
+  --               a shift's loss is never below 0.
   loss_shifts AS (
-    SELECT bls.shift_id
+    SELECT bls.shift_id, bls.dc_total_weight_kg, bls.unaccounted_loss_kg
     FROM batch_loss_summary bls
-    JOIN delivery_shifts ds ON ds.id = bls.shift_id
     WHERE bls.trader_id = p_trader_id
-      AND DATE(ds.shift_end_at) BETWEEN p_from_date AND p_to_date
       AND (p_agent_id IS NULL OR bls.agent_id = p_agent_id)
+      AND EXISTS (
+        SELECT 1 FROM delivery_challans dc
+        JOIN delivery_batches db ON db.id = dc.batch_id
+        WHERE db.shift_id = bls.shift_id
+          AND dc.dc_date BETWEEN p_from_date AND p_to_date)
   ),
   shift_type_loss AS (
     SELECT sl.shift_id, COALESCE(mp.parent_product_id, sl.product_id) AS type_id,
@@ -142,6 +151,16 @@ BEGIN
   SELECT json_build_object(
     'report', 'retailer_purchase_bird_types',
     'bird_type_id', p_bird_type_id,
+
+    -- Loss for all bird types (Shrinkage figures for the shifts above).
+    'all_loss', (
+      SELECT json_build_object(
+        'dc_kg', COALESCE(SUM(ls.dc_total_weight_kg), 0),
+        'loss_kg', COALESCE(SUM(ls.unaccounted_loss_kg), 0),
+        'loss_pct', CASE WHEN SUM(ls.dc_total_weight_kg) > 0
+          THEN round(SUM(ls.unaccounted_loss_kg) / SUM(ls.dc_total_weight_kg) * 100, 2) END)
+      FROM loss_shifts ls
+    ),
 
     -- Loss for the picked bird type (null when none is picked).
     'loss', (

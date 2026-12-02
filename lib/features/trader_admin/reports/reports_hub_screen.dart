@@ -393,14 +393,17 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       final isRp = _sel.key == 'retailer_purchase';
       final birds = isRp ? await _fetchBirdTypes(tid) : null;
       final purchased = isRp ? await _fetchPurchasedKg(tid) : null;
-      // Wt Loss %: All = the Shrinkage report's loss %; a picked bird type =
-      // that bird type's own loss (worked out from its stock entries for the
-      // same closed shifts).
+      // Wt Loss %: shifts are picked by DC date (the same dates as Purchased
+      // KGS). All = the Shrinkage loss figures for those shifts; a picked
+      // bird type = that type's own loss. If the bird-type function isn't
+      // available, All falls back to the Shrinkage report's own loss %.
       final lossPct = !isRp
           ? null
-          : _rpBirdTypeId == null
-              ? await _fetchShrinkageLossPct(tid)
-              : ((birds?['loss'] as Map?)?['loss_pct'] as num?)?.toDouble();
+          : _rpBirdTypeId != null
+              ? ((birds?['loss'] as Map?)?['loss_pct'] as num?)?.toDouble()
+              : birds != null
+                  ? ((birds['all_loss'] as Map?)?['loss_pct'] as num?)?.toDouble()
+                  : await _fetchShrinkageLossPct(tid);
       var data = res as Map<String, dynamic>?;
       if (birds != null && _rpBirdTypeId != null && data != null) {
         // Bird type picked: the tables come from the bird-type function
@@ -1767,7 +1770,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         line('BALANCE KGS', v('Balance KGS'), rule: true),
         line('WT LOSS IN %', v('Wt Loss in %'), strong: true),
         const SizedBox(height: 4),
-        const Text('Purchased KGS = DC net kg for the selected dates/agent. Sold KGS = total kg of the tables above. Wt Loss % = Shrinkage report loss % (closed shifts).',
+        const Text('Purchased KGS = DC net kg for the selected dates/agent. Sold KGS = total kg of the tables above. Wt Loss % = loss of the closed shifts whose DCs fall in these dates (Shrinkage figures; per bird type from its stock entries).',
             style: kTypeCaption),
       ]),
     );
