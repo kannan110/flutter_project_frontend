@@ -205,10 +205,14 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
   // One row per shop and bird type, for the printed sheet.
   List<Map<String, dynamic>> _rpShopTypes = const [];
 
+  // Every movement the Stock Point ledger lists (same set as
+  // fn_stock_point_in_house_balance). Labels: ReportPdfGenerator.stockMovementLabel.
   static const _kLedgerMovementTypes = [
-    'returned_in','shift_close_return','transferred_out','theft',
-    'mortality_house','weight_loss','physical_count_increase',
-    'physical_count_decrease','manual_adjustment_increase','manual_adjustment_decrease',
+    'in_house_sale','transferred_out','shift_close_return','returned_in',
+    'retailer_transfer_in','retailer_transfer_out',
+    'weight_loss','mortality_house','theft',
+    'physical_count_increase','physical_count_decrease',
+    'manual_adjustment_increase','manual_adjustment_decrease',
   ];
   static const _kValuationSources = [
     'Traced Purchase Cost','Existing Average Cost','MWAC','Pending Cost','Not Valued',
@@ -292,7 +296,9 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       'inventory_history':     'get_inventory_history_v1',
       'return_stock_ledger':   'get_return_stock_ledger_v1',
       'vehicle_report':        'get_vehicle_report_v1',
-      'inventory_ledger':      'get_inventory_ledger_v1',
+      // v2 adds Customer / Agent, rate, amount, Doc No and a date-wise
+      // table; v1 stays in the database untouched.
+      'inventory_ledger':      'get_inventory_ledger_v2',
       'loss_analysis':         'get_loss_analysis_v1',
     };
     final stockPointRpc = stockPointRpcByKey[_sel.key];
@@ -794,73 +800,55 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STOCK POINT: INVENTORY LEDGER (Stock Register) — PRINT-READY
-  // On _tbl() (Card/Table/PDF pipeline, same as every other report — no new
-  // printing engine). Sorting is built into ReportTableBlock already
-  // (tap any header). Pagination is NOT added — the table scrolls like
-  // every other report in the app; a real pager would be a shared-component
-  // change affecting 20+ reports, out of scope for this stabilization pass.
+  // STOCK POINT: INVENTORY LEDGER — complete Stock Point ledger
+  // get_inventory_ledger_v2. Opening stock first, then date wise: stock
+  // returned by agents, customer returns, stock loaded to agents, Stock
+  // Point sales (customer, kg, rate, amount), losses and adjustments, with
+  // the running balance — and Closing stock last.
+  // Tables come from ReportPdfGenerator.stockPointLedgerTables, the same
+  // builder the app-bar PDF / Share use, so screen and PDF always match.
   // ═══════════════════════════════════════════════════════════════════════════
+  StockPointLedgerResult? _stockLedgerTables() {
+    final d = _data;
+    if (d == null || _sel.key != 'inventory_ledger') return null;
+    return ReportPdfGenerator.stockPointLedgerTables(
+      d,
+      fromDate: _from,
+      toDate: _to,
+      valuationSource: _ledgerValuationSource,
+      search: _ledgerSearch,
+    );
+  }
+
+  /// "Product: Broiler · Type: Stock Point Sale" — printed under the PDF header.
+  String _stockLedgerFilterLabel() {
+    final parts = <String>[];
+    if (_ledgerProductId != null) {
+      final name = _ledgerProducts.firstWhere((p) => p['id'] == _ledgerProductId,
+          orElse: () => const {})['name'] as String?;
+      if (name != null) parts.add('Product: $name');
+    }
+    if (_ledgerMovementType != null) {
+      parts.add('Type: ${ReportPdfGenerator.stockMovementLabel(_ledgerMovementType!)}');
+    }
+    if (_ledgerValuationSource != null) parts.add('Valuation: $_ledgerValuationSource');
+    if (_ledgerSearch.trim().isNotEmpty) parts.add('Search: "${_ledgerSearch.trim()}"');
+    return parts.join('  ·  ');
+  }
+
   Widget _rInventoryLedger() {
     final s = _s();
-    var rows = _rows('rows');
     final stockPoint = _data?['stock_point'] as String? ?? 'Main Stock Point';
-
-    // Client-side filters (Valuation Source + free-text search) — applied
-    // to the already-fetched, server-filtered (Product/Movement Type) rows.
-    if (_ledgerValuationSource != null) {
-      rows = rows.where((r) => r['valuation_source'] == _ledgerValuationSource).toList();
-    }
-    if (_ledgerSearch.isNotEmpty) {
-      final q = _ledgerSearch.toLowerCase();
-      rows = rows.where((r) =>
-      _str(r,'product_name').toLowerCase().contains(q) ||
-          _str(r,'movement_type').toLowerCase().contains(q) ||
-          _str(r,'reference_no').toLowerCase().contains(q) ||
-          _str(r,'notes').toLowerCase().contains(q)
-      ).toList();
-    }
-
-    List<String> rowOf(Map r) => [
-      '${_fd(r['entry_date'])} ${_time(r['created_at'])}',
-      _str(r,'reference_no'),
-      _label(_str(r,'movement_type')),
-      _str(r,'product_name'),
-      _i(r,'birds_in') > 0 ? '${_i(r,"birds_in")}' : '—',
-      _i(r,'birds_out') > 0 ? '${_i(r,"birds_out")}' : '—',
-      _d(r,'kg_in') > 0 ? _d(r,'kg_in').toStringAsFixed(1) : '—',
-      _d(r,'kg_out') > 0 ? _d(r,'kg_out').toStringAsFixed(1) : '—',
-      '${_i(r,"running_balance_birds")}',
-      _d(r,'running_balance_kg').toStringAsFixed(1),
-      r['cost_per_kg'] == null ? '—' : '₹${_d(r,"cost_per_kg").toStringAsFixed(2)}',
-      r['value'] == null ? '—' : Fmt.amount(_d(r,'value')),
-      _str(r,'valuation_source'),
-      _str(r,'notes'),
-    ];
-
-    // Opening row (first) and Closing row (last) — synthetic, not database
-    // rows, styled distinctly via the movement-type column text itself so
-    // they read clearly in both Table View and the PDF without changing
-    // ReportDataSet's shape.
-    final openingRow = [
-      _fd(_from), '—', '— OPENING BALANCE —', '(all products)',
-      '—','—','—','—', '${_i(s,"opening_birds")}', _d(s,'opening_kg').toStringAsFixed(1),
-      '—','—','—','Brought forward',
-    ];
-    final closingRow = [
-      _fd(_to), '—', '— CLOSING BALANCE —', '(all products)',
-      '—','—','—','—', '${_i(s,"closing_birds")}', _d(s,'closing_kg').toStringAsFixed(1),
-      s['avg_cost_per_kg'] == null ? '—' : '₹${_d(s,"avg_cost_per_kg").toStringAsFixed(2)}',
-      Fmt.amount(_d(s,'closing_inventory_value')), '—', 'Carried forward',
-    ];
-
-    final tableRows = [openingRow, ...rows.map(rowOf), closingRow];
+    final t = _stockLedgerTables()!;
+    final avgRate = s['avg_sale_rate'] as num?;
 
     return _scroll([
-      _banner('Stock Point: $stockPoint  ·  Chronological, opening balance first / closing balance last.', _cStockPoint),
+      _banner('Stock Point: $stockPoint  ·  Opening stock first, then date wise: '
+          'returned by agents, loaded to agents, Stock Point sales (customer, kg, rate, amount), '
+          'losses and adjustments — closing stock last.', _cStockPoint),
       TextField(
         decoration: InputDecoration(
-          hintText: 'Search product, movement type, reference, remarks…',
+          hintText: 'Search customer, agent, doc no, type, remarks…',
           prefixIcon: const Icon(Icons.search, size: 20),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -876,57 +864,34 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       )).toList()),
       const SizedBox(height: 8),
       _kpiGrid([
-        _kpi2('Total In',   '${_d(s,"total_in_kg").toStringAsFixed(0)} kg',  Colors.green, Icons.arrow_downward),
-        _kpi2('Total Out',  '${_d(s,"total_out_kg").toStringAsFixed(0)} kg', Colors.red,   Icons.arrow_upward),
-        _kpi2('Theft',      '${_d(s,"total_theft_kg").toStringAsFixed(1)} kg', Colors.deepOrange, Icons.report_gmailerrorred_outlined),
-        _kpi2('Mortality',  '${_d(s,"total_mortality_kg").toStringAsFixed(1)} kg', Colors.red.shade700, Icons.health_and_safety_outlined),
+        _kpi('Opening Stock', '${_d(s,"opening_kg").toStringAsFixed(1)} kg', Colors.grey.shade700, Icons.login_outlined, primary: true),
+        _kpi('Closing Stock', '${_d(s,"closing_kg").toStringAsFixed(1)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
+        _kpi('Sold at Stock Point', '${_d(s,"total_sales_kg").toStringAsFixed(1)} kg', Colors.green.shade700, Icons.storefront_outlined, primary: true),
+        _kpi('Sales Amount', Fmt.amount(_d(s,'total_sales_amount')), Colors.indigo, Icons.currency_rupee, primary: true),
       ]),
-      _sec('STOCK LEDGER'),
-      _tbl(
-        ['Date & Time','Ref No','Movement Type','Product',
-          'Birds In','Birds Out','Wt In kg','Wt Out kg','Bal. Birds','Bal. kg',
-          'Cost/kg','Inventory Value','Valuation Source','Remarks'],
-        tableRows,
-        hi: [11],
-        cardPrimary: [3, 8, 9],
-        // ★ Print readability fix: this table used to render at A4 portrait
-        // with 15 equal-width columns (one of them — Stock Point — was
-        // constant on every row, adding nothing) and wrapped words like
-        // "Movement Type"/"Adjustment" into single-character lines.
-        // Landscape + content-aware weights (text columns wider than short
-        // numeric ones) fixes this without a new printing engine — same
-        // _table()/_kpiRow() pipeline, just given the width information it
-        // was always missing.
-        landscape: true,
-        columnFlex: const [1.3, 1.1, 1.3, 1.0, 0.6, 0.6, 0.7, 0.7, 0.7, 0.7, 0.8, 1.1, 1.3, 1.8],
-        summary: [
-          ReportSummaryItem('Stock Point', stockPoint),
-          ReportSummaryItem('Opening Stock', '${_i(s,"opening_birds")} birds / ${_d(s,"opening_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Inward Birds', '${_i(s,"total_in_birds")}'),
-          ReportSummaryItem('Total Outward Birds', '${_i(s,"total_out_birds")}'),
-          ReportSummaryItem('Total Inward KG', '${_d(s,"total_in_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Outward KG', '${_d(s,"total_out_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Theft', '${_d(s,"total_theft_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Mortality', '${_d(s,"total_mortality_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Shrinkage', '${_d(s,"total_shrinkage_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Manual Adjustment', '${_d(s,"total_manual_adjustment_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Closing Birds', '${_i(s,"closing_birds")}'),
-          ReportSummaryItem('Closing KG', '${_d(s,"closing_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Average Cost', s['avg_cost_per_kg'] == null ? 'Pending' : '₹${_d(s,"avg_cost_per_kg").toStringAsFixed(2)}/kg'),
-          ReportSummaryItem('Closing Inventory Value', Fmt.amount(_d(s,'closing_inventory_value'))),
-          ReportSummaryItem('Closing Market Value', Fmt.amount(_d(s,'closing_market_value'))),
-        ],
-      ),
+      _kpiGrid([
+        _kpi2('Returned by Agents', '${_d(s,"total_from_agent_kg").toStringAsFixed(1)} kg', Colors.teal, Icons.assignment_return_outlined),
+        _kpi2('Loaded to Agents', '${_d(s,"total_to_agent_kg").toStringAsFixed(1)} kg', Colors.orange.shade800, Icons.local_shipping_outlined),
+        _kpi2('Avg Sale Rate', avgRate == null ? '—' : '₹${avgRate.toDouble().toStringAsFixed(2)}/kg', Colors.blueGrey, Icons.sell_outlined),
+        _kpi2('Loss (Shrink+Mort+Theft)',
+            '${(_d(s,"total_shrinkage_kg") + _d(s,"total_mortality_kg") + _d(s,"total_theft_kg")).toStringAsFixed(1)} kg',
+            Colors.red.shade700, Icons.trending_down_outlined),
+      ]),
+      _sec('DATE WISE STOCK MOVEMENT (kg)'),
+      _tbl(t.daily.headers, t.daily.rows,
+          tots: t.daily.totals,
+          hi: t.daily.highlightColumns,
+          cardPrimary: t.daily.cardPrimaryColumns,
+          landscape: true,
+          columnFlex: t.daily.columnFlex),
+      _sec('STOCK LEDGER — FULL DETAILS'),
+      _tbl(t.detail.headers, t.detail.rows,
+          hi: t.detail.highlightColumns,
+          cardPrimary: t.detail.cardPrimaryColumns,
+          landscape: true,
+          columnFlex: t.detail.columnFlex,
+          summary: t.summary),
     ]);
-  }
-
-  String _time(dynamic ts) {
-    final dt = DateTime.tryParse(ts?.toString() ?? '');
-    if (dt == null) return '';
-    final local = dt.toLocal();
-    final h = local.hour % 12 == 0 ? 12 : local.hour % 12;
-    final ampm = local.hour >= 12 ? 'PM' : 'AM';
-    return '$h:${local.minute.toString().padLeft(2,'0')} $ampm';
   }
 
   String _label(String movementType) => movementType
@@ -2050,6 +2015,14 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         );
         return;
       }
+      if (_sel.key == 'inventory_ledger') {
+        final t = _stockLedgerTables();
+        if (t == null) { showError(context, 'Load a report first'); return; }
+        await ReportPdfGenerator.generateStockPointLedgerAndShow(
+          tables: t, companyName: company, fromDate: _from, toDate: _to,
+          filterLabel: _stockLedgerFilterLabel());
+        return;
+      }
       if (_sel.key == 'daily_report') {
         final r = _dailyReportResult();
         if (r == null) { showError(context, 'Pick a customer first'); return; }
@@ -2123,7 +2096,8 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               items: [
                 const DropdownMenuItem(value: null, child: Text('All Movement Types')),
                 ..._kLedgerMovementTypes.map((t) => DropdownMenuItem(
-                    value: t, child: Text(_label(t), overflow: TextOverflow.ellipsis))),
+                    value: t, child: Text(ReportPdfGenerator.stockMovementLabel(t),
+                        overflow: TextOverflow.ellipsis))),
               ],
               onChanged: (v) { setState(() => _ledgerMovementType = v); _load(); },
             ),
@@ -2401,6 +2375,19 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
           toDate: _to,
           agentFilterName: null,
         );
+      } catch (e) {
+        if (mounted) showError(context, e.toString().replaceAll('Exception: ', ''));
+      }
+      return;
+    }
+    if (_sel.key == 'inventory_ledger') {
+      final t = _stockLedgerTables();
+      if (t == null) { showError(context, 'No report to share'); return; }
+      final user = ref.read(appUserProvider).valueOrNull;
+      try {
+        await ReportPdfGenerator.shareStockPointLedger(
+          tables: t, companyName: user?.companyName ?? 'DSR Chicken',
+          fromDate: _from, toDate: _to, filterLabel: _stockLedgerFilterLabel());
       } catch (e) {
         if (mounted) showError(context, e.toString().replaceAll('Exception: ', ''));
       }

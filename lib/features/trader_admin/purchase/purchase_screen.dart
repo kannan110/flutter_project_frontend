@@ -1790,13 +1790,14 @@ class _S extends ConsumerState<PurchaseScreen>
                 icon: const Icon(Icons.add),
                 onSelected: (v) {
                   if (v == 'farm') _showAddFarm();
-                  if (v == 'company') _showAddCompany();
+                  // Add Company hidden for now — re-enable with the menu item below.
+                  // if (v == 'company') _showAddCompany();
                 },
                 itemBuilder: (_) => [
                   const PopupMenuItem(
                       value: 'farm', child: Text('Add Supplier')),
-                  const PopupMenuItem(
-                      value: 'company', child: Text('Add Company')),
+                  // const PopupMenuItem(
+                  //     value: 'company', child: Text('Add Company')),
                 ]),
             IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
           ],
@@ -5609,6 +5610,7 @@ class _S extends ConsumerState<PurchaseScreen>
     }
   }
 
+  // ignore: unused_element
   void _showAddCompany() {
     final nameCtrl = TextEditingController();
     final codeCtrl = TextEditingController();

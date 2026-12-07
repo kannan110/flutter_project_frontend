@@ -36,6 +36,14 @@ typedef WeeklyReportResult = ({
   double kg,
 });
 
+/// Stock Point Ledger result — date-wise table, full detail table, and the
+/// summary items. Built once by ReportPdfGenerator.stockPointLedgerTables.
+typedef StockPointLedgerResult = ({
+  ReportDataSet daily,
+  ReportDataSet detail,
+  List<ReportSummaryItem> summary,
+});
+
 class ReportPdfGenerator {
   // Brand colors
   static const _primary  = PdfColor.fromInt(0xFFBF1B2C);
@@ -636,6 +644,330 @@ class ReportPdfGenerator {
     );
     return (dataSet: ds, opening: opening, collected: tColl, sales: tSales,
         closing: bal, birds: tBirds, kg: tKg);
+  }
+
+  // ─── STOCK POINT LEDGER (Inventory Ledger, get_inventory_ledger_v2) ──────
+  // The ONE place that turns the RPC result into tables. The screen (Card
+  // and Table view), the toolbar PDF, the app-bar PDF and Share all read
+  // this same result, so they can never disagree.
+  //
+  //  • daily  — one row per date: Opening, every In / Out bucket, Sales
+  //             amount, Closing. Opening of day N = Closing of day N-1.
+  //  • detail — every movement in order: OPENING BALANCE first, then each
+  //             date's movements (party, kg, rate, amount, running balance),
+  //             a "Day Closing Balance" line after each date, and CLOSING
+  //             BALANCE last.
+  //
+  // [valuationSource] / [search] narrow the detail rows only (client-side
+  // filters on the screen). The daily table always shows every movement.
+  static String stockMovementLabel(String t) => switch (t) {
+    'in_house_sale'              => 'Stock Point Sale',
+    'transferred_out'            => 'Loaded to Agent',
+    'shift_close_return'         => 'Returned by Agent',
+    'returned_in'                => 'Customer Return',
+    'retailer_transfer_in'       => 'Transfer In',
+    'retailer_transfer_out'      => 'Transfer Out (Sale)',
+    'weight_loss'                => 'Shrinkage',
+    'mortality_house'            => 'Mortality',
+    'theft'                      => 'Theft',
+    'physical_count_increase'    => 'Stock Count +',
+    'physical_count_decrease'    => 'Stock Count −',
+    'manual_adjustment_increase' => 'Adjustment +',
+    'manual_adjustment_decrease' => 'Adjustment −',
+    _ => t.split('_').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' '),
+  };
+
+  static StockPointLedgerResult stockPointLedgerTables(
+    Map<String, dynamic> data, {
+    required DateTime fromDate,
+    required DateTime toDate,
+    String? valuationSource,
+    String search = '',
+  }) {
+    final s = (data['summary'] as Map?)?.cast<String, dynamic>() ?? {};
+    final stockPoint = data['stock_point'] as String? ?? 'Main Stock Point';
+    final allRows = _rowList(data['rows']);
+    final daily = _rowList(data['daily']);
+
+    String kg(num? v) => v == null || v == 0 ? '—' : v.toDouble().toStringAsFixed(2);
+    String kgAlways(num? v) => (v ?? 0).toDouble().toStringAsFixed(2);
+    String birds(num? v) => v == null || v == 0 ? '—' : '${v.toInt()}';
+    num? n(Map m, String k) {
+      final v = m[k];
+      return v is num ? v : num.tryParse('${v ?? ''}');
+    }
+    final dFmt = DateFormat('d MMM');
+
+    // ── Detail rows ──────────────────────────────────────────────────────
+    var rows = allRows;
+    if (valuationSource != null) {
+      rows = rows.where((r) => r['valuation_source'] == valuationSource).toList();
+    }
+    if (search.trim().isNotEmpty) {
+      final q = search.trim().toLowerCase();
+      rows = rows.where((r) => [
+        r['product_name'], r['party_name'], r['reference_no'], r['notes'],
+        stockMovementLabel('${r['movement_type'] ?? ''}'),
+      ].any((v) => '${v ?? ''}'.toLowerCase().contains(q))).toList();
+    }
+    final multiProduct = allRows.map((r) => r['product_name']).toSet().length > 1;
+
+    String rateCell(Map r) {
+      final rate = n(r, 'rate_per_kg');
+      if (rate == null) return '—';
+      final txt = '₹${rate.toDouble().toStringAsFixed(2)}';
+      return switch (r['rate_kind']) {
+        'Cost'   => '$txt (cost)',
+        'Return' => '$txt (cr.)',
+        _        => txt,
+      };
+    }
+
+    String partyCell(Map r) {
+      final name = (r['party_name'] as String?)?.trim();
+      if (name == null || name.isEmpty) return '—';
+      final vehicle = (r['vehicle_no'] as String?)?.trim();
+      final pay = (r['payment_mode'] as String?)?.trim();
+      final extra = <String>[
+        if (vehicle != null && vehicle.isNotEmpty) vehicle,
+        if (pay != null && pay.isNotEmpty) pay.toUpperCase(),
+      ];
+      return extra.isEmpty ? name : '$name (${extra.join(', ')})';
+    }
+
+    List<String> line(Map r) => [
+      dFmt.format(DateTime.tryParse('${r['entry_date']}') ?? fromDate),
+      '${r['reference_no'] ?? '—'}',
+      stockMovementLabel('${r['movement_type'] ?? ''}'),
+      partyCell(r),
+      if (multiProduct) '${r['product_name'] ?? '—'}',
+      birds(n(r, 'birds_in')),
+      kg(n(r, 'kg_in')),
+      birds(n(r, 'birds_out')),
+      kg(n(r, 'kg_out')),
+      rateCell(r),
+      n(r, 'amount') == null ? '—' : Fmt.amount(n(r, 'amount')!.toDouble()),
+      '${n(r, 'running_balance_birds')?.toInt() ?? 0}',
+      kgAlways(n(r, 'running_balance_kg')),
+      '${r['notes'] ?? ''}',
+    ];
+
+    List<String> balanceLine(String date, String label, num? bBirds, num? bKg,
+        {num? inB, num? inK, num? outB, num? outK, num? amount}) => [
+      date, '', label, '',
+      if (multiProduct) '',
+      birds(inB), kg(inK), birds(outB), kg(outK),
+      '', amount == null || amount == 0 ? '' : Fmt.amount(amount.toDouble()),
+      '${bBirds?.toInt() ?? 0}', kgAlways(bKg), '',
+    ];
+
+    final detailRows = <List<String>>[
+      balanceLine(dFmt.format(fromDate), 'OPENING BALANCE',
+          n(s, 'opening_birds'), n(s, 'opening_kg')),
+    ];
+    // Group by date; a Day Closing Balance line after each date when the
+    // range covers more than one day (the balance comes from the daily
+    // table, so it is correct even when the detail rows are filtered).
+    final dayByKey = {for (final d in daily) '${d['dt']}'.substring(0, 10): d};
+    final multiDay = !DateUtils.isSameDay(fromDate, toDate);
+    String? currentDay;
+    void closeDay(String key) {
+      if (!multiDay) return;
+      final dayRows = rows.where((r) => '${r['entry_date']}'.startsWith(key));
+      double sum(String k) => dayRows.fold(0.0, (a, r) => a + (n(r, k)?.toDouble() ?? 0));
+      final d = dayByKey[key];
+      detailRows.add(balanceLine(
+        dFmt.format(DateTime.parse(key)), 'Day Closing Balance',
+        n(d ?? {}, 'closing_birds'), n(d ?? {}, 'closing_kg'),
+        inB: sum('birds_in'), inK: sum('kg_in'), outB: sum('birds_out'), outK: sum('kg_out'),
+        amount: n(d ?? {}, 'sales_amount'),
+      ));
+    }
+    for (final r in rows) {
+      final key = '${r['entry_date']}'.substring(0, 10);
+      if (currentDay != null && currentDay != key) closeDay(currentDay);
+      currentDay = key;
+      detailRows.add(line(r));
+    }
+    if (currentDay != null) closeDay(currentDay);
+    detailRows.add(balanceLine(dFmt.format(toDate), 'CLOSING BALANCE',
+        n(s, 'closing_birds'), n(s, 'closing_kg'),
+        inB: n(s, 'total_in_birds'), inK: n(s, 'total_in_kg'),
+        outB: n(s, 'total_out_birds'), outK: n(s, 'total_out_kg'),
+        amount: n(s, 'total_sales_amount')));
+
+    final detailHeaders = [
+      'Date', 'Doc No', 'Type', 'Customer / Agent',
+      if (multiProduct) 'Product',
+      'Birds In', 'Kg In', 'Birds Out', 'Kg Out',
+      'Rate/kg', 'Amount', 'Bal. Birds', 'Bal. Kg', 'Remarks',
+    ];
+    final detailFlex = [
+      0.8, 1.2, 1.4, 2.0,
+      if (multiProduct) 1.0,
+      0.7, 0.8, 0.7, 0.8,
+      1.1, 1.1, 0.7, 0.9, 1.8,
+    ];
+    final p = multiProduct ? 1 : 0;
+
+    // ── Summary (KPI cards on screen, SUMMARY block in PDF) ──────────────
+    String kgS(String k) => '${kgAlways(n(s, k))} kg';
+    final avgRate = n(s, 'avg_sale_rate');
+    final avgCost = n(s, 'avg_cost_per_kg');
+    final summary = <ReportSummaryItem>[
+      ReportSummaryItem('Stock Point', stockPoint),
+      ReportSummaryItem('Opening Stock', '${n(s, 'opening_birds')?.toInt() ?? 0} birds / ${kgS('opening_kg')}'),
+      ReportSummaryItem('Returned by Agents', kgS('total_from_agent_kg')),
+      ReportSummaryItem('Customer Returns', kgS('total_customer_return_kg')),
+      ReportSummaryItem('Loaded to Agents', kgS('total_to_agent_kg')),
+      ReportSummaryItem('Sold at Stock Point', '${kgS('total_sales_kg')} · ${n(s, 'total_sales_bills')?.toInt() ?? 0} bills'),
+      ReportSummaryItem('Sales Amount', Fmt.amount((n(s, 'total_sales_amount') ?? 0).toDouble())),
+      ReportSummaryItem('Avg Sale Rate', avgRate == null ? '—' : '₹${avgRate.toDouble().toStringAsFixed(2)}/kg'),
+      ReportSummaryItem('Shrinkage', kgS('total_shrinkage_kg')),
+      ReportSummaryItem('Mortality', kgS('total_mortality_kg')),
+      ReportSummaryItem('Theft', kgS('total_theft_kg')),
+      ReportSummaryItem('Adjustments (net)', kgS('total_manual_adjustment_kg')),
+      ReportSummaryItem('Closing Stock', '${n(s, 'closing_birds')?.toInt() ?? 0} birds / ${kgS('closing_kg')}'),
+      ReportSummaryItem('Average Cost', avgCost == null ? 'Pending' : '₹${avgCost.toDouble().toStringAsFixed(2)}/kg'),
+      ReportSummaryItem('Closing Value', n(s, 'closing_inventory_value') == null
+          ? 'Pending' : Fmt.amount(n(s, 'closing_inventory_value')!.toDouble())),
+    ];
+
+    final detail = ReportDataSet(
+      title: 'Stock Point Ledger',
+      headers: detailHeaders,
+      rows: detailRows,
+      fromDate: fromDate,
+      toDate: toDate,
+      highlightColumns: [9 + p, 11 + p], // Amount, Bal. Kg
+      cardPrimaryColumns: [2, 3, 5 + p, 7 + p, 9 + p, 11 + p], // Type, Party, Kg In, Kg Out, Amount, Bal. Kg
+      landscape: true,
+      columnFlex: detailFlex,
+      summary: summary,
+    );
+
+    // ── Date-wise table ──────────────────────────────────────────────────
+    double tot(String k) => daily.fold(0.0, (a, d) => a + (n(d, k)?.toDouble() ?? 0));
+    final dailyRows = [
+      for (final d in daily)
+        [
+          DateFormat('d MMM yyyy').format(DateTime.parse('${d['dt']}'.substring(0, 10))),
+          kgAlways(n(d, 'opening_kg')),
+          kg(n(d, 'from_agent_kg')),
+          kg(n(d, 'customer_in_kg')),
+          kg(n(d, 'adjust_in_kg')),
+          kg(n(d, 'to_agent_kg')),
+          kg(n(d, 'sales_kg')),
+          n(d, 'sales_amount') == null || n(d, 'sales_amount') == 0
+              ? '—' : Fmt.amount(n(d, 'sales_amount')!.toDouble()),
+          n(d, 'sales_bills') == null || n(d, 'sales_bills') == 0 ? '—' : '${n(d, 'sales_bills')!.toInt()}',
+          kg(n(d, 'loss_kg')),
+          kg(n(d, 'adjust_out_kg')),
+          kgAlways(n(d, 'closing_kg')),
+        ],
+    ];
+    final dailyDs = ReportDataSet(
+      title: 'Stock Point — Date Wise',
+      headers: const ['Date', 'Opening Kg', 'From Agent', 'Cust. Return', 'Adj. In',
+        'To Agent', 'Sold Kg', 'Sale Amount', 'Bills', 'Loss Kg', 'Adj. Out', 'Closing Kg'],
+      rows: dailyRows,
+      totals: [
+        'TOTAL', kgAlways(n(s, 'opening_kg')),
+        kg(tot('from_agent_kg')), kg(tot('customer_in_kg')), kg(tot('adjust_in_kg')),
+        kg(tot('to_agent_kg')), kg(tot('sales_kg')),
+        Fmt.amount(tot('sales_amount')), '${tot('sales_bills').toInt()}',
+        kg(tot('loss_kg')), kg(tot('adjust_out_kg')), kgAlways(n(s, 'closing_kg')),
+      ],
+      fromDate: fromDate,
+      toDate: toDate,
+      highlightColumns: const [6, 7, 11],
+      cardPrimaryColumns: const [1, 5, 6, 7, 11],
+      landscape: true,
+      columnFlex: const [1.2, 1.0, 1.0, 1.0, 0.9, 1.0, 1.0, 1.2, 0.6, 0.9, 0.9, 1.0],
+    );
+
+    return (daily: dailyDs, detail: detail, summary: summary);
+  }
+
+  // Full Stock Point Ledger PDF: header, SUMMARY, DATE WISE table, then the
+  // complete transaction ledger — A4 landscape.
+  static Future<pw.Document> _buildStockPointLedgerDoc({
+    required StockPointLedgerResult t,
+    required String companyName,
+    required DateTime from,
+    required DateTime to,
+    String? filterLabel,
+    ReportPrintStyle style = ReportPrintStyle.color,
+  }) async {
+    final font = await PdfGoogleFonts.notoSansRegular();
+    final bold = await PdfGoogleFonts.notoSansBold();
+    final doc  = pw.Document(theme: pw.ThemeData.withFont(base: font, bold: bold));
+    final bw = style == ReportPrintStyle.blackAndWhite;
+    doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4.landscape,
+      margin: const pw.EdgeInsets.all(24),
+      header: (_) => _header(companyName, 'Stock Point Ledger', from, to, bw: bw),
+      footer: (_) => _footer(),
+      build: (_) => [
+        if (filterLabel != null && filterLabel.isNotEmpty)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 4),
+            child: pw.Text(filterLabel,
+                style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold,
+                    color: bw ? PdfColors.black : _dark)),
+          ),
+        _secTitle('SUMMARY'),
+        _kpiRow(t.summary.map((s) => _KpiCell(s.label, s.value, _primary)).toList(), bw: bw),
+        _secTitle('DATE WISE STOCK MOVEMENT (kg)'),
+        _table(
+          headers: t.daily.headers, rows: t.daily.rows, totals: t.daily.totals,
+          bold: t.daily.highlightColumns, columnFlex: t.daily.columnFlex,
+          style: style, singleLine: true,
+        ),
+        _secTitle('STOCK LEDGER — FULL DETAILS'),
+        _table(
+          headers: t.detail.headers, rows: t.detail.rows,
+          bold: t.detail.highlightColumns, columnFlex: t.detail.columnFlex,
+          style: style,
+          // Remarks may wrap onto up to 3 lines; everything else stays on one.
+          singleLine: true,
+          wrapColumn: t.detail.headers.length - 1,
+        ),
+      ],
+    ));
+    return doc;
+  }
+
+  static String _stockLedgerFileName(String company, DateTime from) =>
+      '${company.replaceAll(' ', '_')}_Stock_Point_Ledger_${DateFormat('yyyyMMdd').format(from)}.pdf';
+
+  /// Download / Print — full Stock Point Ledger (summary + date-wise + detail).
+  static Future<void> generateStockPointLedgerAndShow({
+    required StockPointLedgerResult tables,
+    required String companyName,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String? filterLabel,
+  }) async {
+    final doc = await _buildStockPointLedgerDoc(
+        t: tables, companyName: companyName, from: fromDate, to: toDate, filterLabel: filterLabel);
+    await Printing.layoutPdf(
+      onLayout: (fmt) async => doc.save(),
+      name: _stockLedgerFileName(companyName, fromDate),
+    );
+  }
+
+  /// Share sheet — same PDF as above.
+  static Future<void> shareStockPointLedger({
+    required StockPointLedgerResult tables,
+    required String companyName,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String? filterLabel,
+  }) async {
+    final doc = await _buildStockPointLedgerDoc(
+        t: tables, companyName: companyName, from: fromDate, to: toDate, filterLabel: filterLabel);
+    await Printing.sharePdf(bytes: await doc.save(), filename: _stockLedgerFileName(companyName, fromDate));
   }
 
   // ─── Generic entry: build a PDF from a ReportDataSet ─────────────────────
