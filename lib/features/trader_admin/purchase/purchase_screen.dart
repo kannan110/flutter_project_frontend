@@ -451,8 +451,9 @@ class _S extends ConsumerState<PurchaseScreen>
                       onPressed: _exportReport),
                 WebButton(label: 'Add Supplier', icon: Icons.agriculture_outlined,
                     outlined: true, onPressed: _showAddFarm),
-                WebButton(label: 'Add Company', icon: Icons.business_outlined,
-                    outlined: true, onPressed: _showAddCompany),
+                // Add Company hidden for now (same as main).
+                // WebButton(label: 'Add Company', icon: Icons.business_outlined,
+                //     outlined: true, onPressed: _showAddCompany),
                 WebIconButton(icon: Icons.refresh_rounded, tooltip: 'Refresh',
                     onTap: _load),
               ]),
@@ -1222,13 +1223,14 @@ class _S extends ConsumerState<PurchaseScreen>
               color: WebColors.navy,
               onPressed: _showAddFarm,
             ),
-            const SizedBox(width: WebSpace.md),
-            WebButton(
-              label: 'Add Company',
-              icon: Icons.business_outlined,
-              outlined: true,
-              onPressed: _showAddCompany,
-            ),
+            // Add Company hidden for now (same as main).
+            // const SizedBox(width: WebSpace.md),
+            // WebButton(
+            //   label: 'Add Company',
+            //   icon: Icons.business_outlined,
+            //   outlined: true,
+            //   onPressed: _showAddCompany,
+            // ),
           ]),
         ),
         const Divider(height: 1, color: WebColors.border),
