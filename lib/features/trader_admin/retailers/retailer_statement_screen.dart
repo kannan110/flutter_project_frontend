@@ -407,9 +407,10 @@ class _RetailerStatementScreenState
           const SizedBox(height: 16),
           _sectionLabel('TRANSACTIONS'),
           const SizedBox(height: 8),
-          _openingTile(),
-          ..._rows.map(_transactionTile),
+          // Newest first: Closing Balance → latest → oldest → Opening Balance
           _closingTile(),
+          ..._rows.reversed.map(_transactionTile),
+          _openingTile(),
           const SizedBox(height: 20),
           _actionButtons(),
         ],
@@ -617,7 +618,7 @@ class _RetailerStatementScreenState
     label: 'Opening Balance',
     refNo: null, metaText: 'Balance carried forward',
     isDebit: _opening > 0, amount: _opening.abs(), balance: _opening,
-    isFirst: true, isLast: false,
+    isFirst: false, isLast: true,
   );
 
   // ── Closing tile ───────────────────────────────────────────────────────────
@@ -629,7 +630,7 @@ class _RetailerStatementScreenState
     label: 'Closing Balance', refNo: null,
     metaText: _closing > 0 ? 'Amount payable' : 'Credit balance',
     isDebit: _closing > 0, amount: _closing.abs(), balance: _closing,
-    isFirst: false, isLast: true, highlighted: true,
+    isFirst: true, isLast: false, highlighted: true,
   );
 
   // ── Transaction tile ───────────────────────────────────────────────────────

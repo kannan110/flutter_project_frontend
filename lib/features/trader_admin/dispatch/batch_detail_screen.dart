@@ -100,7 +100,12 @@ class _S extends ConsumerState<BatchDetailScreen> {
             .select('id,farmer_name,farm_name,location,phone')
             .eq('trader_id', tid).eq('is_active', true)
             .order('farmer_name');
-        farms = List<Map<String, dynamic>>.from(f as List? ?? []);
+        // Supplier list A→Z (case-insensitive) for the Select Supplier picker.
+        farms = List<Map<String, dynamic>>.from(f as List? ?? [])
+          ..sort((x, y) => (x['farmer_name'] as String? ?? '')
+              .trim()
+              .toLowerCase()
+              .compareTo((y['farmer_name'] as String? ?? '').trim().toLowerCase()));
       } catch (_) {}
       // Load parent-level products only (e.g. Broiler, Country, Quail) for
       // the mandatory DC product picker. Variants excluded intentionally.
