@@ -138,8 +138,17 @@ class _S extends ConsumerState<InHouseSaleScreen> {
           .order('name');
       if (!mounted) return;
       setState(() {
-        _retailers = List<Map<String, dynamic>>.from(retailers as List? ?? []);
-        _products = List<Map<String, dynamic>>.from(products as List? ?? []);
+        // Customers A→Z (case-insensitive) — drives both the search sheet
+        // list and the customer icons row below the search box.
+        _retailers = List<Map<String, dynamic>>.from(retailers as List? ?? [])
+          ..sort((a, b) => (a['shop_name'] as String? ?? '')
+              .trim()
+              .toLowerCase()
+              .compareTo((b['shop_name'] as String? ?? '').trim().toLowerCase()));
+        // Product icons in reverse order (e.g. Broiler, previously last, now first).
+        _products = List<Map<String, dynamic>>.from(products as List? ?? [])
+            .reversed
+            .toList();
         _loading = false;
       });
     } catch (e) {

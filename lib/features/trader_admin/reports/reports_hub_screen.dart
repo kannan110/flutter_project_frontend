@@ -3205,12 +3205,21 @@ class _RetailerSearchSheet extends StatefulWidget {
 class _RetailerSearchSheetState extends State<_RetailerSearchSheet> {
   final _search = TextEditingController();
 
+  // Customer list A→Z (case-insensitive) — sorted once when the sheet opens;
+  // search results keep this order.
+  late final List<Map<String, dynamic>> _sorted =
+      List<Map<String, dynamic>>.from(widget.retailers)
+        ..sort((a, b) => (a['shop_name'] as String? ?? '')
+            .trim()
+            .toLowerCase()
+            .compareTo((b['shop_name'] as String? ?? '').trim().toLowerCase()));
+
   @override void dispose() { _search.dispose(); super.dispose(); }
 
   List<Map<String, dynamic>> get _filtered {
     final q = _search.text.trim().toLowerCase();
-    if (q.isEmpty) return widget.retailers;
-    return widget.retailers.where((r) => (r['shop_name'] as String? ?? '').toLowerCase().contains(q)).toList();
+    if (q.isEmpty) return _sorted;
+    return _sorted.where((r) => (r['shop_name'] as String? ?? '').toLowerCase().contains(q)).toList();
   }
 
   @override
