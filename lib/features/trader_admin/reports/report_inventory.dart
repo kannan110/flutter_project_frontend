@@ -73,7 +73,7 @@ class ReportInventoryEntry {
 /// screens, not Reports Hub tabs.
 const List<ReportInventoryEntry> kReportInventory = [
   // ── Business ──────────────────────────────────────────────────────────
-  ReportInventoryEntry(key: 'daily_summary', label: 'Daily Summary', category: ReportCategory.business, frequency: 'Daily'),
+  ReportInventoryEntry(key: 'daily_summary', label: 'Overall Daily Summary', category: ReportCategory.business, frequency: 'Daily'),
   ReportInventoryEntry(key: 'collection', label: 'Collection', category: ReportCategory.business, frequency: 'Daily'),
   ReportInventoryEntry(key: 'profitability', label: 'Profitability', category: ReportCategory.business, frequency: 'Monthly'),
   ReportInventoryEntry(key: 'expense', label: 'Expenses', category: ReportCategory.business, frequency: 'Weekly'),
@@ -104,15 +104,15 @@ const List<ReportInventoryEntry> kReportInventory = [
   // cards, _tbl()/ReportTableBlock Card/Table toggle + PDF/Excel/Print/
   // Share toolbar) as every other report, e.g. Retailer Purchase. Only its
   // summary cards and table columns differ.
-  ReportInventoryEntry(key: 'customer_ledger', label: 'Customer Ledger', category: ReportCategory.ledger, frequency: 'Ad hoc'),
+  ReportInventoryEntry(key: 'customer_ledger', label: 'Customer Statement', category: ReportCategory.ledger, frequency: 'Ad hoc'),
   // Daily Report — one customer, one row per day (Old Balance / Cash
   // Collected / Sales / Current Balance / Birds / Weight). Also a _kR tab.
-  ReportInventoryEntry(key: 'daily_report', label: 'Daily Report', category: ReportCategory.ledger, frequency: 'Daily'),
+  ReportInventoryEntry(key: 'daily_report', label: 'Customer Wise Daily Report', category: ReportCategory.ledger, frequency: 'Daily'),
   // Weekly Report — one customer, one row per week (From / To / Opening /
   // Kgs / Bill Amount / Receipt / Closing). Also a _kR tab.
-  ReportInventoryEntry(key: 'weekly_report', label: 'Weekly Report', category: ReportCategory.ledger, frequency: 'Weekly'),
+  ReportInventoryEntry(key: 'weekly_report', label: 'Customer Wise Weekly Report', category: ReportCategory.ledger, frequency: 'Weekly'),
   // Monthly Report — same columns as Weekly, one row per calendar month.
-  ReportInventoryEntry(key: 'monthly_report', label: 'Monthly Report', category: ReportCategory.ledger, frequency: 'Monthly'),
+  ReportInventoryEntry(key: 'monthly_report', label: 'Customer Wise Monthly Report', category: ReportCategory.ledger, frequency: 'Monthly'),
 
   // ── Stock Point (new — Stock Point Management Phase 2) ──────────────────
   ReportInventoryEntry(key: 'daily_closing_report', label: 'Daily Closing', category: ReportCategory.stockPoint, frequency: 'Daily'),

@@ -237,7 +237,9 @@ class _S extends ConsumerState<CurrentBatchActivitiesScreen> {
         : RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        // Extra bottom space so the last bill scrolls clear of the bottom bar
+        padding: EdgeInsets.fromLTRB(16, 16, 16,
+            16 + kBottomNavClearance + MediaQuery.of(context).padding.bottom),
         itemCount: _deliveries.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (_, i) => _deliveryCard(_deliveries[i]),

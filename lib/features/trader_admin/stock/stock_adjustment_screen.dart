@@ -217,7 +217,9 @@ class _S extends ConsumerState<StockAdjustmentScreen> {
       body: _loading
           ? const LoadingList()
           : ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        // Extra bottom space so the last item scrolls clear of the bottom bar
+        padding: EdgeInsets.fromLTRB(16, 16, 16,
+            24 + kBottomNavClearance + MediaQuery.of(context).padding.bottom),
         children: [
           _buildProductPicker(),
           const SizedBox(height: 14),
@@ -253,6 +255,7 @@ class _S extends ConsumerState<StockAdjustmentScreen> {
             labelText: 'Product',
             border: InputBorder.none,
           ),
+          menuMaxHeight: 320,
           items: _products
               .map((p) => DropdownMenuItem(value: p, child: Text(p['name'] as String)))
               .toList(),

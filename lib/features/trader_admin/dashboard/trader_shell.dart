@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/navigation/menu_groups_panel.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/layouts/desktop_shell.dart';
@@ -45,11 +46,15 @@ class TraderShell extends ConsumerWidget {
 
   final Widget child;
 
-  // Preserved exactly — same routing logic
+  // Bottom bar: HOME · PRICING · AGENTS · APPROVE · FEATURES
   static int _tabIndex(String loc) {
-    if (loc.startsWith('/t/order')) return 1;
-    if (loc.startsWith('/t/dispatch')) return 2;
-    if (loc.startsWith('/t/approval')) return 3;
+    if (loc.startsWith(R.pricingHub)) return 1;
+    if (loc.startsWith(R.agents)) return 2;
+    if (loc.startsWith('/t/approval') ||
+        loc.startsWith(R.approvals) ||
+        loc.startsWith(R.shifts)) {
+      return 3;
+    }
     if (loc.startsWith('/t/dashboard')) return 0;
     return 4;
   }
@@ -69,13 +74,19 @@ class TraderShell extends ConsumerWidget {
           currentIndex: _tabIndex(loc),
           badges: badges,
           onTap: (i) {
-            if (i == 4) {
-              // Phase 2: More tab → bottom sheet with full navigation grid
-              _showMoreSheet(context);
-            } else {
-              context.go(
-                [R.dashboard, R.orders, R.dispatch, R.approvals, R.settings][i],
-              );
+            switch (i) {
+              case 0:
+                context.go(R.dashboard);
+              case 1:
+                context.go(R.pricingHub);
+              case 2:
+                context.go(R.agents);
+              case 3:
+                // APPROVE → choose Shift Approval or Invoice Approval
+                _showApproveSheet(context, badges);
+              default:
+                // FEATURES → the full menu (same as the website menu)
+                _showMoreSheet(context);
             }
           },
         ),
@@ -144,141 +155,240 @@ class TraderShell extends ConsumerWidget {
       builder: (_) => const _MoreSheet(),
     );
   }
+
+  static void _showApproveSheet(BuildContext context, ShellBadges badges) {
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ApproveSheet(pendingApprovals: badges.pendingApprovals),
+    );
+  }
 }
 
-// ── More Bottom Sheet ─────────────────────────────────────────────────────────
-// Phase 2: replaces the direct Settings navigation from the More tab
+// ── FEATURES sheet ────────────────────────────────────────────────────────────
+// Exactly the website menu: MASTER, TRANSACTIONS / MOVEMENTS, APPROVALS,
+// BI REPORTS, AI REPORT (from MenuConfig via MenuGroupsPanel), then a
+// separate Settings button.
 class _MoreSheet extends StatelessWidget {
   const _MoreSheet();
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      _MoreItem(Icons.account_balance_wallet_rounded, 'Ledger',
-          Color(0xFF00081E), R.ledger),
-      _MoreItem(Icons.inventory_2_rounded, 'Stock', Color(0xFF0D9488), R.stock),
-      _MoreItem(
-          Icons.bar_chart_rounded, 'Analytics', Color(0xFF7C3AED), R.analytics),
-      _MoreItem(Icons.storefront_rounded, 'Retailers', Color(0xFF0284C7),
-          R.retailers),
-      _MoreItem(
-          Icons.directions_bike_rounded, 'Agents', Color(0xFF57534E), R.agents),
-      _MoreItem(Icons.map_rounded, 'Delivery Areas', Color(0xFFB45309),
-          R.areaManagement),
-      _MoreItem(Icons.assignment_return_rounded, 'Returns', Color(0xFFDC2626),
-          R.returns),
-      _MoreItem(Icons.swap_horiz_rounded, 'Retailer Transfer', Color(0xFF7C3AED),
-          R.retailerTransfer),
-      _MoreItem(Icons.receipt_long_rounded, 'Invoices', Color(0xFFB45309),
-          R.invoices),
-      _MoreItem(
-          Icons.price_change_rounded, 'Rates', Color(0xFF059669), R.rates),
-      _MoreItem(Icons.inventory_rounded, 'Crates', Color(0xFF7C3AED), R.crates),
-      _MoreItem(Icons.schedule_rounded, 'Shifts', Color(0xFF475569), R.shifts),
-      _MoreItem(Icons.rule_rounded, 'Pricing', Color(0xFF0369A1), R.pricing),
-      _MoreItem(
-          Icons.balance_rounded, 'Cash Recon', Color(0xFF059669), R.cashRecon),
-      _MoreItem(
-          Icons.today_rounded, 'Day Closure', Color(0xFFDC2626), R.dayClosure),
-      _MoreItem(
-          Icons.trending_up_rounded, 'P&L', Color(0xFF1B5E20), R.pnlStatement),
-      _MoreItem(Icons.water_drop_rounded, 'Cash Flow', Color(0xFF0369A1),
-          R.cashFlowStatement),
-      _MoreItem(
-          Icons.summarize_rounded, 'Reports', Color(0xFF00081E), R.reportsHome),
-      _MoreItem(
-          Icons.settings_rounded, 'Settings', Color(0xFF475569), R.settings),
-    ];
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          _SheetHandle(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+            child: Row(children: [
+              const Text('Features',
+                  style: TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w800, color: kNavy)),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.close, size: 20, color: kTextHint),
+                onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+            ]),
+          ),
+          const Divider(height: 1),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomInset),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MenuGroupsPanel(inSheet: true),
+                  // ★ Settings stays a separate button, outside the groups.
+                  Divider(height: 18),
+                  _MoreSettingsButton(),
+                ],
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
 
+class _SheetHandle extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 12, bottom: 4),
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      );
+}
+
+// Standalone Settings button at the bottom of the FEATURES sheet.
+class _MoreSettingsButton extends StatelessWidget {
+  const _MoreSettingsButton();
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            final router = GoRouter.of(context);
+            Navigator.of(context, rootNavigator: true).pop();
+            router.go(R.settings);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: kBorderLight),
+            ),
+            child: const Row(children: [
+              Icon(Icons.settings_rounded, size: 22, color: Color(0xFF475569)),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Settings',
+                        style: TextStyle(fontSize: 14,
+                            fontWeight: FontWeight.w800, color: kNavy)),
+                    Text('Profile, preferences, user management, guides',
+                        style: TextStyle(fontSize: 11, color: kTextHint)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: kTextHint),
+            ]),
+          ),
+        ),
+      );
+}
+
+// ── APPROVE sheet: Shift Approval / Invoice Approval ─────────────────────────
+class _ApproveSheet extends StatelessWidget {
+  const _ApproveSheet({required this.pendingApprovals});
+  final int pendingApprovals;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).padding.bottom;
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      padding: EdgeInsets.only(bottom: 20 + bottomInset),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        // Handle bar
-        Container(
-          margin: const EdgeInsets.only(top: 12, bottom: 4),
-          width: 40,
-          height: 4,
-          decoration: BoxDecoration(
-            color: Colors.grey.shade300,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+        _SheetHandle(),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Row(children: [
-            const Text('Quick Navigation',
+            Text('Approve',
                 style: TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w800, color: kNavy)),
-            const Spacer(),
-            IconButton(
-              icon: const Icon(Icons.close, size: 20, color: kTextHint),
-              onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
           ]),
         ),
-        const Divider(height: 1),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 2.0,
-          ),
-          itemCount: items.length,
-          itemBuilder: (_, i) => _MoreTile(item: items[i]),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(children: [
+            Expanded(
+              child: _ApproveChoice(
+                icon: Icons.schedule_rounded,
+                title: 'Shift Approval',
+                subtitle: 'Approve closed shifts',
+                color: const Color(0xFF475569),
+                route: R.shifts,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _ApproveChoice(
+                icon: Icons.receipt_long_rounded,
+                title: 'Invoice Approval',
+                subtitle: 'Approve orders → invoices',
+                color: const Color(0xFF059669),
+                route: R.approvals,
+                badge: pendingApprovals,
+              ),
+            ),
+          ]),
         ),
       ]),
     );
   }
 }
 
-class _MoreItem {
-  const _MoreItem(this.icon, this.label, this.color, this.route);
+class _ApproveChoice extends StatelessWidget {
+  const _ApproveChoice({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.route,
+    this.badge = 0,
+  });
 
   final IconData icon;
-  final String label;
+  final String title;
+  final String subtitle;
   final Color color;
   final String route;
-}
-
-class _MoreTile extends StatelessWidget {
-  const _MoreTile({required this.item});
-
-  final _MoreItem item;
+  final int badge;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: () {
-          Navigator.of(context, rootNavigator: true).pop();
-          context.go(item.route);
-        },
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          decoration: BoxDecoration(
-            color: item.color.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: item.color.withValues(alpha: 0.15)),
+  Widget build(BuildContext context) => Material(
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            final router = GoRouter.of(context);
+            Navigator.of(context, rootNavigator: true).pop();
+            router.go(route);
+          },
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: color.withValues(alpha: 0.25)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(icon, color: color, size: 26),
+                const Spacer(),
+                if (badge > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                        color: kError, borderRadius: BorderRadius.circular(99)),
+                    child: Text(badge > 99 ? '99+' : '$badge',
+                        style: const TextStyle(fontSize: 10,
+                            fontWeight: FontWeight.w800, color: Colors.white)),
+                  ),
+              ]),
+              const SizedBox(height: 12),
+              Text(title,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900,
+                      color: color)),
+              const SizedBox(height: 2),
+              Text(subtitle,
+                  style: const TextStyle(fontSize: 11, color: kTextHint)),
+            ]),
           ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(item.icon, color: item.color, size: 22),
-            const SizedBox(height: 4),
-            Text(item.label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: item.color)),
-          ]),
         ),
       );
 }
@@ -339,16 +449,15 @@ class _GlassBottomNav extends StatelessWidget {
           activeIcon: Icons.home_rounded,
           label: 'HOME',
         ),
-        _NavItemData(
-          icon: Icons.receipt_long_outlined,
-          activeIcon: Icons.receipt_long_rounded,
-          label: 'ORDERS',
-          badge: b.pendingOrders > 0 ? b.pendingOrders : null,
+        const _NavItemData(
+          icon: Icons.local_offer_outlined,
+          activeIcon: Icons.local_offer_rounded,
+          label: 'PRICING',
         ),
         const _NavItemData(
-          icon: Icons.local_shipping_outlined,
-          activeIcon: Icons.local_shipping_rounded,
-          label: 'DISPATCH',
+          icon: Icons.directions_bike_outlined,
+          activeIcon: Icons.directions_bike_rounded,
+          label: 'AGENTS',
         ),
         _NavItemData(
           icon: Icons.verified_user_outlined,
@@ -357,9 +466,9 @@ class _GlassBottomNav extends StatelessWidget {
           badge: b.pendingApprovals > 0 ? b.pendingApprovals : null,
         ),
         const _NavItemData(
-          icon: Icons.menu_rounded,
-          activeIcon: Icons.menu_rounded,
-          label: 'MORE',
+          icon: Icons.apps_outlined,
+          activeIcon: Icons.apps_rounded,
+          label: 'FEATURES',
         ),
       ];
 }

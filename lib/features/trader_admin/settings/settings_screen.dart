@@ -6,6 +6,7 @@ import '../../../core/providers/session_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/layouts/responsive_layout.dart';
+import 'package:rooster_trader/features/trader_admin/guides/user_guide_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -122,7 +123,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
 
           // ── OPERATIONS section ─────────────────────────────────────────
-          _sectionLabel('ACCOUNT'),
+          _sectionLabel('ACCOUNTS'),
           _menuCard(context, [
             _item(context, Icons.storefront_outlined, 'Profile', R.traderProfile),
           ]),
@@ -134,66 +135,29 @@ class SettingsScreen extends ConsumerWidget {
             _AutoApproveShiftCloseTile(),
           ]),
 
-          const SizedBox(height: 12),
-          _sectionLabel('OPERATIONS'),
-          _menuCard(context, [
-            _item(context, Icons.analytics_outlined, 'Analytics', R.analytics),
-            _item(context, Icons.summarize_outlined, 'Reports & Analytics',
-                R.reportsHub),
-            _item(context, Icons.shopping_cart_outlined, 'Purchase Management',
-                R.purchase),
-            _item(context, Icons.receipt_long_outlined, 'Daily Report',
-                R.dailyReport),
-            _item(context, Icons.calendar_month_outlined,
-                'Daily Stock Snapshots', R.dailyStock),
-            _item(context, Icons.account_balance_outlined,
-                'Cash Reconciliation', R.cashRecon),
-            _item(context, Icons.lock_clock_outlined, 'Day Closure',
-                R.dayClosure),
-          ]),
+          // Removed from Settings (already in the dashboard menu):
+          //   Analytics → AI REPORT · Cash Reconciliation · Delivery Areas ·
+          //   INVENTORY section · REPORTS section (Alerts → header button).
+          // Moved to the dashboard menu (MASTER): Day Closure, Supervisors,
+          //   Expense Rules. Screens and routes are unchanged.
+          // Daily Report, Daily Stock Snapshots and Rate History are hidden
+          // here — they are in the menu under BI REPORTS.
 
           const SizedBox(height: 12),
           _sectionLabel('CATALOGUE'),
           _menuCard(context, [
-            _item(context, Icons.store_outlined, 'Retailers', R.retailers),
-            _item(context, Icons.delivery_dining_outlined, 'Delivery Agents',
-                R.agents),
-            // Plug & Play — only shown when the trader's Supervisor
-            // module is enabled (super admin toggle). Hidden entirely
-            // when off, matching "Trader cannot create Supervisor
-            // accounts" / "menus/screens are hidden".
-            if (user?.supervisorModuleEnabled == true)
-              _item(context, Icons.payments_outlined, 'Supervisors',
-                  R.supervisorList),
-            _item(context, Icons.map_outlined, 'Delivery Areas',
-                R.areaManagement),
             _item(context, Icons.manage_accounts_outlined, 'User Management',
                 R.userMgmt),
-            _item(context, Icons.local_offer_outlined, 'Pricing', R.pricingHub),
-            _item(context, Icons.history_outlined, 'Rate History', R.zoneRateHistory),
-            _item(context, Icons.receipt_long_outlined, 'Expense Rules',
-                R.expenseRules),
           ]),
 
+          // ── GUIDES — view on screen or download as PDF ─────────────────
           const SizedBox(height: 12),
-          _sectionLabel('INVENTORY'),
+          _sectionLabel('GUIDES'),
           _menuCard(context, [
-            _item(context, Icons.inventory_outlined, 'Stock', R.stock),
-            _item(context, Icons.inventory_2_outlined, 'Crates', R.crates),
-            _item(context, Icons.assignment_return_outlined, 'Returns',
-                R.returns),
-            _item(context, Icons.swap_horiz_outlined, 'Retailer Transfer',
-                R.retailerTransfer),
-          ]),
-
-          const SizedBox(height: 12),
-          _sectionLabel('REPORTS'),
-          _menuCard(context, [
-            _item(context, Icons.receipt_long_outlined, 'Invoices', R.invoices),
-            _item(context, Icons.account_balance_wallet_outlined, 'Ledger',
-                R.ledger),
-            _item(context, Icons.schedule_outlined, 'Shifts', R.shifts),
-            _item(context, Icons.warning_amber_outlined, 'Alerts', R.alerts),
+            _guideItem(context, Icons.menu_book_outlined, 'Quick Entry Guide',
+                UserGuides.quickEntry),
+            _guideItem(context, Icons.description_outlined, 'Reports Guide',
+                UserGuides.reports),
           ]),
 
           const SizedBox(height: 24),
@@ -285,6 +249,42 @@ class SettingsScreen extends ConsumerWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: kTextMain))),
+          const Icon(Icons.chevron_right_rounded, size: 18, color: kTextHint),
+        ]),
+      ),
+    );
+  }
+
+  Widget _guideItem(
+      BuildContext ctx, IconData icon, String label, UserGuide guide) {
+    return InkWell(
+      onTap: () => UserGuideScreen.open(ctx, guide),
+      borderRadius: BorderRadius.circular(kRadiusCard),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: kGold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(kRadiusInner),
+            ),
+            child: Icon(icon, size: 18, color: kNavy),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(label,
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: kTextMain)),
+                const Text('View or download PDF',
+                    style: TextStyle(fontSize: 11, color: kTextHint)),
+              ])),
           const Icon(Icons.chevron_right_rounded, size: 18, color: kTextHint),
         ]),
       ),

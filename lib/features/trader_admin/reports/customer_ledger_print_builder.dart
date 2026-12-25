@@ -19,7 +19,9 @@ import 'report_pdf_generator.dart' show ReportPdfGenerator;
 // Customer Ledger PDF path already uses), so this can never disagree with
 // the on-screen table or the existing Header/Table PDFs on the numbers.
 //
-// FULL SHEET  → one pw.MultiPage on A4 portrait (unchanged).
+// FULL SHEET  → one pw.MultiPage on A4 portrait, using the same clean
+//               header (no boxes), bold rows and positioning as Half Sheet;
+//               the table fills the page and continues on the next page.
 //
 // HALF SHEET  → every PDF page is a real A4 PORTRAIT page that holds TWO
 //               stacked "halves". Each half is a complete mini-statement:
@@ -34,10 +36,9 @@ import 'report_pdf_generator.dart' show ReportPdfGenerator;
 //               placement in the print dialog/driver.
 //
 // This is deliberately separate from ReportPdfGenerator's _table()/
-// _buildDataSetDoc — but the COMPANY HEADER (logo/name/contact details/
-// BILL TO/CUSTOMER LEDGER block) calls ReportPdfGenerator's public
-// richCompanyHeader/customerLedgerHeaderRight/billToBlock/fetchLogo
-// directly, so Full Sheet, Half Sheet and the Table PDF can never diverge.
+// _buildDataSetDoc. Full Sheet and Half Sheet share one header (_halfHeader)
+// and one table (_ledgerTable), so the two prints always look the same;
+// only the logo is fetched via ReportPdfGenerator.fetchLogo.
 //
 // Future Batch Print (All Customers): loop `build()` once per customer's
 // get_retailer_statement() result, same PrintSheetSize each time. The
@@ -493,13 +494,12 @@ class CustomerLedgerPrintBuilder {
 
     final customerName = header['retailer_name'] as String? ?? 'Customer';
     final bw = style == ReportPrintStyle.blackAndWhite;
-    // Scale factor for the shared header widgets on Half Sheet, where each
-    // half only has ~131mm of height.
-    final headerScale = size.isHalf ? 0.8 : 1.0;
 
-    // Shared builders so Full and Half produce the identical header/BILL TO
-    // content — only the scale differs.
-    pw.Widget companyHeader() => ReportPdfGenerator.richCompanyHeader(
+    // ONE header for both Full and Half Sheet — the clean Half Sheet style:
+    // logo + company details (left), period dates (centre), CUSTOMER LEDGER /
+    // customer name / mobile in bold (right), then a divider line. No boxed
+    // company block and no BILL TO box on either sheet.
+    pw.Widget sheetHeader() => _halfHeader(
       companyName: companyName,
       phone: header['company_phone'] as String?,
       address: [header['company_address'], header['company_city']]
@@ -507,27 +507,12 @@ class CustomerLedgerPrintBuilder {
       email: header['company_email'] as String?,
       gstNumber: header['company_gst'] as String?,
       logo: logo,
+      customerName: customerName,
+      customerMobile: header['retailer_phone'] as String?,
+      from: fromDate,
+      to: toDate,
+      size: size,
       bw: bw,
-      scale: headerScale,
-      right: ReportPdfGenerator.customerLedgerHeaderRight(
-        customerName: customerName,
-        from: fromDate, to: toDate,
-        bw: bw,
-        scale: headerScale,
-      ),
-    );
-
-    // BILL TO — same shared block the Table PDF uses. Any field genuinely
-    // absent for this customer is simply omitted, not shown blank.
-    pw.Widget billTo() => ReportPdfGenerator.billToBlock(
-      customerName: header['retailer_name'] as String? ?? customerName,
-      contactPerson: header['retailer_owner'] as String?,
-      mobile: header['retailer_phone'] as String?,
-      areaOrAddress: (header['retailer_address'] as String?)?.isNotEmpty == true
-          ? header['retailer_address'] as String?
-          : header['retailer_area'] as String?,
-      bw: bw,
-      scale: headerScale,
     );
 
     if (size.isHalf) {
@@ -539,41 +524,25 @@ class CustomerLedgerPrintBuilder {
         size: size,
         widths: widths,
         bw: bw,
-        header: () => _halfHeader(
-          companyName: companyName,
-          phone: header['company_phone'] as String?,
-          address: [header['company_address'], header['company_city']]
-              .where((s) => s != null && (s as String).isNotEmpty).join(', '),
-          email: header['company_email'] as String?,
-          gstNumber: header['company_gst'] as String?,
-          logo: logo,
-          customerName: customerName,
-          customerMobile: header['retailer_phone'] as String?,
-          from: fromDate,
-          to: toDate,
-          size: size,
-          bw: bw,
-        ),
+        header: sheetHeader,
       );
       return;
     }
 
-    // ── FULL SHEET (unchanged flow) ────────────────────────────────────────
+    // ── FULL SHEET ─────────────────────────────────────────────────────────
+    // Same header, table, bold rows and positioning as Half Sheet, but the
+    // table uses the full A4 page and flows onto the next page when it runs
+    // past the bottom. The header and the table's header row repeat on every
+    // page; each page carries its own "Page X of Y" footer.
     doc.addPage(pw.MultiPage(
       pageFormat: size.pageFormat,
       margin: size.margin,
-      // Repeats on every page — this is what makes the customer header
-      // survive a page break, unlike the existing Table PDF's identity
-      // block (which lives in page content, not this header slot).
-      header: (_) => companyHeader(),
-      // ctx.pageNumber / ctx.pagesCount — native to pw.MultiPage, no
-      // manual page counting. Local to THIS retailer's pages only, which
-      // is what we want in a batch PDF too (each retailer reads as its
-      // own self-contained ledger, "Page 1 of 2" not "Page 47 of 300").
+      header: (_) => pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: _halfBlockGap),
+        child: sheetHeader(),
+      ),
       footer: (ctx) => _printFooter(ctx, size, bw: bw),
       build: (_) => [
-        billTo(),
-        pw.SizedBox(height: 8),
         _ledgerTable(tableHeaders, [...tableRows, tableTotals], size, widths, bw: bw),
       ],
     ));
@@ -687,8 +656,7 @@ class CustomerLedgerPrintBuilder {
     }
   }
 
-  // HALF SHEET header (replaces the shared company header + BILL TO box on
-  // Half Sheet only; Full Sheet still uses ReportPdfGenerator's widgets):
+  // Sheet header for BOTH Full and Half Sheet (no company box, no BILL TO box):
   //   left   → logo + company name and contact details
   //   centre → statement period "<from> - <to>" at the top centre
   //   right  → CUSTOMER LEDGER, customer name (bold, larger), opening

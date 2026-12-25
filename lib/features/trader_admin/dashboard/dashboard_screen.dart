@@ -6,10 +6,12 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:rooster_trader/features/trader_admin/expenses/trader_expense_sheet.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/models/dashboard_models.dart';
+import '../../../core/navigation/menu_config.dart';
 import '../../../core/providers/session_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/layouts/responsive_layout.dart';
+import '../../../shared/navigation/menu_groups_panel.dart';
 import '../dashboard/trader_shell.dart';
 
 // ── Language provider ─────────────────────────────────────────────────────────
@@ -299,8 +301,6 @@ class _S extends ConsumerState<DashboardScreen> {
       color: Colors.orange.shade700, onTap: () => context.go(R.orderCreate)),
     ].take(3).toList();
 
-    final topActions = _allActions(t).take(6).toList();
-
     return Scaffold(
       backgroundColor: kBgPage,
       body: RefreshIndicator(
@@ -517,31 +517,6 @@ class _S extends ConsumerState<DashboardScreen> {
               ]),
             ),
           )),
-          SliverToBoxAdapter(child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(padding: EdgeInsets.only(bottom: 12),
-                      child: Row(children: [
-                        Icon(Icons.apps_rounded, color: kGold, size: 16),
-                        SizedBox(width: 6),
-                        Text('QUICK ACCESS', style: TextStyle(fontSize: 11,
-                            fontWeight: FontWeight.w900, color: kNavy,
-                            letterSpacing: 0.6)),
-                      ])),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 2.4),
-                    itemCount: topActions.length,
-                    itemBuilder: (_, i) => _qaBtn(topActions[i]),
-                  ),
-                ]),
-          )),
           SliverToBoxAdapter(child: _stockSection(t)),
           SliverToBoxAdapter(child: _financialSection(t)),
           if ((d.todayDelivered) > 0)
@@ -688,31 +663,6 @@ class _S extends ConsumerState<DashboardScreen> {
             ]),
           )),
           SliverToBoxAdapter(child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(padding: EdgeInsets.only(bottom: 12),
-                      child: Row(children: [
-                        Icon(Icons.bolt_rounded, color: kGold, size: 18),
-                        SizedBox(width: 8),
-                        Text('QUICK ACTIONS', style: TextStyle(fontSize: 12,
-                            fontWeight: FontWeight.w900, color: kNavy,
-                            letterSpacing: 0.6)),
-                      ])),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 2.8),
-                    itemCount: _allActions(t).length,
-                    itemBuilder: (_, i) => _qaBtn(_allActions(t)[i]),
-                  ),
-                ]),
-          )),
-          SliverToBoxAdapter(child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -781,16 +731,16 @@ class _S extends ConsumerState<DashboardScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 52, 20, 12),
       child: Row(children: [
+        // ★ Rooster logo icon (replaces the company-initials circle)
         Container(width: 52,
             height: 52,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(shape: BoxShape.circle,
-                border: Border.all(color: kGoldLight, width: 2)),
-            padding: const EdgeInsets.all(2),
-            child: CircleAvatar(backgroundColor: kNavyMid,
-                child: Text(_initials(user?.companyName),
-                    style: const TextStyle(fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: kGoldLight)))),
+                color: Colors.white,
+                border: Border.all(color: kGoldLight, width: 2),
+                boxShadow: kCardShadow),
+            child: Image.asset('assets/images/rooster_icon.png',
+                fit: BoxFit.contain)),
         const SizedBox(width: 12),
         Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -823,29 +773,40 @@ class _S extends ConsumerState<DashboardScreen> {
                     style: const TextStyle(fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color: kNavy)))),
+        // ★ Alerts button (replaces the bell icon) — same place, with count.
         GestureDetector(onTap: () => context.go(R.alerts),
-            child: Stack(children: [
-              Container(width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(shape: BoxShape.circle,
-                      color: kSurface,
-                      border: Border.all(color: kBorderLight),
-                      boxShadow: kCardShadow),
-                  child: const Icon(
-                      Icons.notifications_outlined, color: kTextSub, size: 20)),
-              if(alerts > 0) Positioned(right: 2,
-                  top: 2,
-                  child: Container(constraints: const BoxConstraints(
-                      minWidth: 16, minHeight: 16),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(color: kError,
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: kSurface, width: 1.5)),
-                      child: Text('$alerts', textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 8,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white)))),
-            ])),
+            child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                    color: alerts > 0 ? kError.withValues(alpha: 0.08) : kSurface,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: alerts > 0
+                        ? kError.withValues(alpha: 0.35) : kBorderLight),
+                    boxShadow: kCardShadow),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(alerts > 0
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_outlined,
+                      size: 16, color: alerts > 0 ? kError : kTextSub),
+                  const SizedBox(width: 4),
+                  Text(t('alerts'), style: TextStyle(fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: alerts > 0 ? kError : kNavy)),
+                  if (alerts > 0) ...[
+                    const SizedBox(width: 5),
+                    Container(
+                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: kError,
+                            borderRadius: BorderRadius.circular(99)),
+                        child: Text(alerts > 99 ? '99+' : '$alerts',
+                            style: const TextStyle(fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white))),
+                  ],
+                ]))),
         const SizedBox(width: 8),
         GestureDetector(onTap: () => context.go(R.settings),
             child: Container(width: 42,
@@ -1301,82 +1262,30 @@ class _S extends ConsumerState<DashboardScreen> {
             ElevatedButton(onPressed: _load, child: const Text('Retry'))
           ])));
 
-  List<_QA> _allActions(String Function(String) t) =>
-      [
-        _QA(Icons.add_circle, t('new_order'), Colors.orange,
-            const Color(0xFFFFF7ED), () => context.go(R.orderCreate),
-            wide: true),
-        // ★ NEW: Stock Point Sale — direct counter/POS sale from in-house
-        // stock. Distinct storefront icon (Icons.store_outlined is already
-        // used by 'customers' above) and a dedicated green so it reads
-        // immediately differently from the orange delivery-workflow tile
-        // right beside it.
-        _QA(Icons.storefront, t('stock_point_sale'), const Color(0xFF16A34A),
-            const Color(0xFFF0FDF4), () => context.push(R.inHouseSale)),
-        // Stock Point Management Phase 2 — separate gold accent so it
-        // doesn't blend with the green Stock Point Sale tile right above it.
-        _QA(Icons.dashboard_outlined, t('inventory_dashboard'), const Color(0xFF8D6E00),
-            const Color(0xFFFFF8E1), () => context.push(R.inventoryDashboard)),
-        _QA(Icons.list_alt_outlined, t('orders'), Colors.blue,
-            const Color(0xFFEFF6FF), () => context.go(R.orders)),
-        _QA(Icons.fact_check_rounded, t('approve'), kSuccess,
-            const Color(0xFFF0FDF4), () => context.go(R.approvals)),
-        _QA(Icons.local_shipping_outlined, t('dispatch'), Colors.indigo,
-            const Color(0xFFEEF2FF), () => context.go(R.dispatch)),
-        _QA(Icons.inventory_outlined, t('add_stock'), Colors.blue,
-            const Color(0xFFEFF6FF), () => context.go(R.stock)),
-        _QA(Icons.account_balance_wallet_outlined, t('collect'), Colors.purple,
-            const Color(0xFFFAF5FF), () => context.go(R.ledger)),
-        _QA(Icons.receipt_long_outlined, t('invoices'), Colors.amber.shade800,
-            const Color(0xFFFFFBEB), () => context.go(R.invoices)),
-        _QA(Icons.local_offer_outlined, t('rate'), const Color(0xFF0D9488),
-            const Color(0xFFECFDF5), () => context.go(R.pricingHub)),
-        _QA(Icons.store_outlined, t('customers'), const Color(0xFF0284C7),
-            const Color(0xFFF0F9FF), () => context.go(R.retailers)),
-        _QA(Icons.delivery_dining_outlined, t('agents'),
-            const Color(0xFF57534E), const Color(0xFFFAFAF9), () =>
-                context.go(R.agents)),
-        _QA(Icons.assignment_return_outlined, t('returns'), kError,
-            const Color(0xFFFEF2F2), () => context.go(R.returns)),
-        _QA(Icons.schedule_outlined, t('shifts'), kTextSub,
-            const Color(0xFFF9FAFB), () => context.go(R.shifts)),
-        _QA(Icons.account_balance_outlined, t('reconcile'), kSuccess,
-            const Color(0xFFF0FDF4), () => context.go(R.cashRecon)),
-        _QA(Icons.lock_clock_outlined, t('close_day'), kError,
-            const Color(0xFFFEF2F2), () => context.go(R.dayClosure)),
-        _QA(Icons.warning_amber_outlined, t('alerts'), Colors.orange,
-            const Color(0xFFFFFBEB), () => context.go(R.alerts)),
-        _QA(Icons.summarize_outlined, t('report'), kNavy,
-            const Color(0xFFF8FAFC), () => context.go(R.dailyReport)),
-      ];
-
-  Widget _qaBtn(_QA a) =>
-      InkWell(onTap: a.onTap, borderRadius: BorderRadius.circular(kRadiusCard),
-          child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: a.bg,
-                  borderRadius: BorderRadius.circular(kRadiusCard),
-                  border: Border.all(
-                      color: a.color.withValues(alpha: 0.15), width: 0.8)),
-              child: Row(children: [
-                Container(width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(color: kSurface,
-                        borderRadius: BorderRadius.circular(kRadiusChip),
-                        boxShadow: [
-                          BoxShadow(color: a.color.withValues(alpha: 0.15),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2))
-                        ]),
-                    child: Icon(a.icon, size: 20, color: a.color)),
-                const SizedBox(width: 10),
-                Expanded(child: Text(a.label, style: TextStyle(fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    color: a.color,
-                    letterSpacing: -0.2),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis))
-              ])));
+  // ── Menu panel ─────────────────────────────────────────────────────────────
+  // QUICK ACCESS (New Order, Inventory Dashboard) + the menu groups from
+  // MenuConfig — the same groups as the website sidebar and the app's
+  // FEATURES sheet.
+  Widget _menuPanel(String Function(String) t,
+      {required int crossAxisCount, required double childAspectRatio}) =>
+      MenuGroupsPanel(
+        title: 'MENU',
+        leadingTitle: 'QUICK ACCESS',
+        leadingItems: const [
+          MenuItemDef(label: 'Pricing', icon: Icons.local_offer_rounded,
+              color: Color(0xFF0D9488), route: R.pricingHub),
+          MenuItemDef(label: 'Agents', icon: Icons.directions_bike_rounded,
+              color: Color(0xFF57534E), route: R.agents),
+          MenuItemDef(label: 'Approve', icon: Icons.fact_check_rounded,
+              color: Color(0xFF059669), route: R.approvals),
+          MenuItemDef(label: 'Shifts', icon: Icons.schedule_rounded,
+              color: Color(0xFF475569), route: R.shifts),
+          MenuItemDef(label: 'Reports', icon: Icons.summarize_rounded,
+              color: Color(0xFF0F172A), route: R.reportsHome),
+        ],
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: childAspectRatio,
+      );
 
   String _initials(String? name) {
     if (name == null || name.isEmpty) return '?';
@@ -1428,8 +1337,8 @@ class _CommandHeader extends StatelessWidget {
         color: _kPanel,
         border: Border(bottom: BorderSide(color: _kBorder)),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-      height: 64,
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+      constraints: const BoxConstraints(minHeight: 64),
       child: Row(children: [
         Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1521,10 +1430,63 @@ class _CommandHeader extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
+        // ★ Alerts button with notification count (Alerts moved out of the
+        // BI REPORTS menu to here).
+        _AlertsBtn(count: data.unreadAlerts, onTap: () => context.go(R.alerts)),
+        const SizedBox(width: 8),
         _HdrBtn(
             icon: Icons.refresh_rounded, onTap: onRefresh, tooltip: 'Refresh'),
         const SizedBox(width: 4),
       ]),
+    );
+  }
+}
+
+class _AlertsBtn extends StatelessWidget {
+  const _AlertsBtn({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hot = count > 0;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: hot ? _kRedLt : const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+                color: hot ? _kRed.withValues(alpha: 0.3) : _kBorder),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(hot ? Icons.notifications_active_outlined
+                : Icons.notifications_outlined,
+                size: 15, color: hot ? _kRed : _kText2),
+            const SizedBox(width: 6),
+            Text('Alerts', style: TextStyle(fontSize: 12,
+                fontWeight: FontWeight.w700, color: hot ? _kRed : _kText1)),
+            if (hot) ...[
+              const SizedBox(width: 6),
+              Container(
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: _kRed,
+                    borderRadius: BorderRadius.circular(99)),
+                child: Text(count > 99 ? '99+' : '$count',
+                    style: const TextStyle(fontSize: 10,
+                        fontWeight: FontWeight.w800, color: Colors.white)),
+              ),
+            ],
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -3270,7 +3232,7 @@ class _RecentOrdersTableState extends State<_RecentOrdersTable> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
           child: const Row(children: [
             _TH('Order ID', 90),
-            _TH('Customer', 200),
+            Expanded(child: _TH('Customer', 200)),
             _TH('Birds / Weight', 140),
             _TH('Amount', 120, right: true),
             _TH('Status', 110, center: true),
@@ -3384,7 +3346,7 @@ class _OrderRowState extends State<_OrderRow> {
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w600,
                       color: _kBlue))),
-              SizedBox(width: 200, child: Text(widget.shopName,
+              Expanded(child: Text(widget.shopName,
                   style: const TextStyle(fontSize: 13, color: _kText1,
                       fontWeight: FontWeight.w500),
                   maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -3479,17 +3441,6 @@ class _DonutPainter extends CustomPainter {
       o.fraction != fraction || o.ringColor != ringColor;
 }
 
-class _QA {
-  const _QA(this.icon, this.label, this.color, this.bg, this.onTap,
-      {this.wide = false});
-
-  final IconData icon;
-  final String label;
-  final Color color, bg;
-  final VoidCallback onTap;
-  final bool wide;
-}
-
 class _L {
   static String g(String lang, String k) => _t[lang]?[k] ?? _t['en']![k] ?? k;
   static const _t = {
@@ -3510,7 +3461,7 @@ class _L {
       'close_day': 'Close Day',
       'alerts': 'Alerts',
       'report': 'Report',
-      'crates': 'Crates',
+      'crates': 'Cages',
       'invoices': 'Bills',
       'shifts': 'Shifts',
       'stock_in': 'Purchased',
@@ -3538,7 +3489,7 @@ class _L {
       'close_day': 'நாள் முடி',
       'alerts': 'எச்சரிக்கை',
       'report': 'அறிக்கை',
-      'crates': 'கிரேட்',
+      'crates': 'கூண்டு',
       'invoices': 'பில்',
       'shifts': 'ஷிஃப்ட்',
       'stock_in': 'வாங்கியது',

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/supabase_config.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'package:rooster_trader/core/ui/rooster_text_scale.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +45,8 @@ class RoosterTraderApp extends ConsumerWidget {
   const RoosterTraderApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+      builder: (context, child) =>
+          RoosterTextScale(child: child ?? const SizedBox.shrink()),
     title:                    'Rooster Commerce OS',
     debugShowCheckedModeBanner: false,
     theme:                    AppTheme.light,

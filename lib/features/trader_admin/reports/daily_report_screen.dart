@@ -199,7 +199,7 @@ class _S extends ConsumerState<DailyReportScreen> {
     backgroundColor: kBgPage,
     appBar: AppBar(
       backgroundColor: kSurface,
-      title: const Text('Daily Report'),
+      title: const Text('Customer Wise Daily Report'),
       actions: [
         TextButton.icon(
             onPressed: () async {

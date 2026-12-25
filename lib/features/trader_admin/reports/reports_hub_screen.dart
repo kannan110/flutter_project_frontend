@@ -60,7 +60,7 @@ const _cLedger      = Color(0xFF00695C); // matches ReportCategory.ledger in rep
 const _cStockPoint  = Color(0xFF8D6E00); // matches ReportCategory.stockPoint in report_inventory.dart
 
 const _kR = [
-  _Rep('daily_summary',        'Daily Summary',      Icons.today_outlined,             _cBusiness),
+  _Rep('daily_summary',        'Overall Daily Summary', Icons.today_outlined,          _cBusiness),
   _Rep('stock_reconciliation', 'Stock Recon.',        Icons.inventory_2_outlined,       _cOperations),
   _Rep('shrinkage',            'Shrinkage',           Icons.compress_outlined,          _cOperations),
   _Rep('mortality',            'Mortality',           Icons.health_and_safety_outlined, _cOperations),
@@ -85,13 +85,13 @@ const _kR = [
   // for the official Profit figure. No data/RPC change — label + banner only.
   _Rep('profitability_breakdown','Profit Breakdown',    Icons.pie_chart_outline,         _cFinancial),
   // ── Ledger (new) ────────────────────────────────────────────────────────
-  _Rep('customer_ledger',       'Customer Ledger',      Icons.receipt_long_outlined,     _cLedger),
+  _Rep('customer_ledger',       'Customer Statement',   Icons.receipt_long_outlined,     _cLedger),
   // ── Daily Report (new) — one customer, one row per day ──────────────────
-  _Rep('daily_report',          'Daily Report',         Icons.event_note_outlined,       _cLedger),
+  _Rep('daily_report',          'Customer Wise Daily Report', Icons.event_note_outlined,   _cLedger),
   // ── Weekly Report (new) — one customer, one row per 7-day block ─────────
-  _Rep('weekly_report',         'Weekly Report',        Icons.date_range_outlined,       _cLedger),
+  _Rep('weekly_report',         'Customer Wise Weekly Report',        Icons.date_range_outlined,       _cLedger),
   // ── Monthly Report (new) — one customer, one row per calendar month ───────
-  _Rep('monthly_report',        'Monthly Report',       Icons.calendar_month_outlined,   _cLedger),
+  _Rep('monthly_report',        'Customer Wise Monthly Report',       Icons.calendar_month_outlined,   _cLedger),
   // ── Stock Point (new — Stock Point Management Phase 2) ──────────────────
   _Rep('daily_closing_report',  'Daily Closing',        Icons.today_outlined,             _cStockPoint),
   _Rep('inventory_history',     'Inventory History',    Icons.history_outlined,           _cStockPoint),

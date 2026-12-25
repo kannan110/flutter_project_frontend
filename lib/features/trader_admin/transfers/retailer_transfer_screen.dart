@@ -118,9 +118,8 @@ class _RetailerTransferScreenState extends ConsumerState<RetailerTransferScreen>
           .eq('is_active', true)
           .order('name');
       final list = List<Map<String, dynamic>>.from(retailers as List? ?? []);
-      list.sort((a, b) => (a['shop_name'] as String? ?? '')
-          .toLowerCase()
-          .compareTo((b['shop_name'] as String? ?? '').toLowerCase()));
+      list.sort((a, b) => (a['shop_name'] as String? ?? '').trim().toLowerCase()
+              .compareTo((b['shop_name'] as String? ?? '').trim().toLowerCase()));
       if (!mounted) return;
       setState(() {
         _retailers = list;
@@ -417,7 +416,9 @@ class _RetailerTransferScreenState extends ConsumerState<RetailerTransferScreen>
   Future<void> _pickRetailer(_Side side) async {
     if (_locked) return;
     final other = identical(side, _to) ? _from : _to;
-    final options = _retailers.where((r) => r['id'] != other.retailer?['id']).toList();
+    final options = _retailers.where((r) => r['id'] != other.retailer?['id']).toList()
+      ..sort((a, b) => (a['shop_name'] as String? ?? '').trim().toLowerCase()
+              .compareTo((b['shop_name'] as String? ?? '').trim().toLowerCase()));
     final picked = await _showRetailerSearch(options,
         title: identical(side, _to) ? 'Sales To — customer' : 'Purchase From — customer');
     if (picked == null || !mounted) return;

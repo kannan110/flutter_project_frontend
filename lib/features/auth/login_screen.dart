@@ -141,6 +141,21 @@ class _S extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kBgPage,
+      // ── Company footer: "Powered by TEAM4YOU", pinned to the bottom ──
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Powered by',
+                style: TextStyle(fontSize: 10, color: kTextHint,
+                    fontWeight: FontWeight.w600, letterSpacing: 0.6)),
+            const SizedBox(height: 4),
+            Image.asset('assets/images/team4you_logo.png',
+                height: 30, fit: BoxFit.contain),
+          ]),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),

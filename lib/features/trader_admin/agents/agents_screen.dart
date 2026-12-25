@@ -198,61 +198,122 @@ class _S extends ConsumerState<AgentsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), itemCount: showList.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
-              final a      = showList[i];
-              final linked = a['auth_user_id'] != null;
-              final active = a['is_active'] as bool? ?? true;
-              final name   = a['name'] as String;
-
-              return Container(
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(kRadiusCard),
-                    border: Border.all(color: linked ? kBorderLight : Colors.orange.withValues(alpha: 0.4), width: linked ? 1 : 1.5)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Padding(padding: const EdgeInsets.all(14), child: Row(children: [
-                    // Avatar
-                    Container(
-                        width: 46, height: 46,
-                        decoration: BoxDecoration(
-                            color: linked ? kNavy.withValues(alpha: 0.08) : Colors.orange.withValues(alpha: 0.1),
-                            shape: BoxShape.circle),
-                        child: Icon(linked ? Icons.delivery_dining : Icons.person_add_outlined,
-                            color: linked ? kPrimary : Colors.orange, size: 24)),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Text(name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kNavy)),
-                        if (!active) ...[const SizedBox(width: 6), const StatusBadge('inactive', Colors.grey, small: true)],
-                      ]),
-                      if (a['phone'] != null) Text(a['phone'] as String, style: const TextStyle(fontSize: 12, color: kTextSub)),
-                      if (a['vehicle_no'] != null) Text('${a['vehicle_type'] ?? ''} · ${a['vehicle_no']}', style: const TextStyle(fontSize: 11, color: kTextHint)),
-                    ])),
-                    // Status badge
-                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      StatusBadge(linked ? 'linked ✓' : 'not linked', linked ? Colors.green : Colors.orange),
-                      const SizedBox(height: 4),
-                      InkWell(onTap: () => context.push(R.agentDetailPath(a['id'])), child: const Text('Details ›', style: TextStyle(fontSize: 11, color: kPrimary, fontWeight: FontWeight.w600))),
-                    ]),
-                  ])),
-
-                  // Unlinked — show clear action
-                  if (!linked) Container(
-                      decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
-                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13))),
-                      child: ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.link_outlined, color: Colors.orange, size: 20),
-                        title: const Text('Not linked yet — agent cannot log in', style: TextStyle(fontSize: 12, color: Colors.orange, fontWeight: FontWeight.w600)),
-                        trailing: ElevatedButton(
-                            onPressed: () => _showAgentInstructions(context, name),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, minimumSize: const Size(90, 32)),
-                            child: const Text('How to Link', style: TextStyle(fontSize: 12))),
-                      )),
-                ]),
+              final a = showList[i];
+              // ★ Whole card is a button → opens the agent's Details screen.
+              return _AgentCard(
+                agent: a,
+                onOpen: () => context.push(R.agentDetailPath(a['id'])),
+                onHowToLink: () => _showAgentInstructions(context, a['name'] as String),
               );
             }))),
       ]),
+    );
+  }
+}
+
+// ── Agent card: tap anywhere to open Details; hover highlight on web ─────────
+class _AgentCard extends StatefulWidget {
+  const _AgentCard({
+    required this.agent,
+    required this.onOpen,
+    required this.onHowToLink,
+  });
+
+  final Map<String, dynamic> agent;
+  final VoidCallback onOpen;
+  final VoidCallback onHowToLink;
+
+  @override
+  State<_AgentCard> createState() => _AgentCardState();
+}
+
+class _AgentCardState extends State<_AgentCard> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final a      = widget.agent;
+    final linked = a['auth_user_id'] != null;
+    final active = a['is_active'] as bool? ?? true;
+    final name   = a['name'] as String;
+
+    final borderColor = _hover
+        ? kPrimary.withValues(alpha: 0.55)
+        : linked ? kBorderLight : Colors.orange.withValues(alpha: 0.4);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(kRadiusCard),
+          border: Border.all(color: borderColor, width: linked && !_hover ? 1 : 1.5),
+          boxShadow: _hover
+              ? [BoxShadow(color: kNavy.withValues(alpha: 0.10),
+                  blurRadius: 14, offset: const Offset(0, 4))]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(kRadiusCard),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.onOpen,
+            hoverColor: kPrimary.withValues(alpha: 0.03),
+            splashColor: kPrimary.withValues(alpha: 0.10),
+            highlightColor: kPrimary.withValues(alpha: 0.05),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(padding: const EdgeInsets.all(14), child: Row(children: [
+                // Avatar
+                Container(
+                    width: 46, height: 46,
+                    decoration: BoxDecoration(
+                        color: linked ? kNavy.withValues(alpha: 0.08) : Colors.orange.withValues(alpha: 0.1),
+                        shape: BoxShape.circle),
+                    child: Icon(linked ? Icons.delivery_dining : Icons.person_add_outlined,
+                        color: linked ? kPrimary : Colors.orange, size: 24)),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(child: Text(name,
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kNavy))),
+                    if (!active) ...[const SizedBox(width: 6), const StatusBadge('inactive', Colors.grey, small: true)],
+                  ]),
+                  if (a['phone'] != null) Text(a['phone'] as String, style: const TextStyle(fontSize: 12, color: kTextSub)),
+                  if (a['vehicle_no'] != null) Text('${a['vehicle_type'] ?? ''} · ${a['vehicle_no']}', style: const TextStyle(fontSize: 11, color: kTextHint)),
+                ])),
+                // Status badge + Details
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  StatusBadge(linked ? 'linked ✓' : 'not linked', linked ? Colors.green : Colors.orange),
+                  const SizedBox(height: 6),
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('Details', style: TextStyle(fontSize: 11,
+                        color: kPrimary, fontWeight: _hover ? FontWeight.w800 : FontWeight.w600)),
+                    const Icon(Icons.chevron_right_rounded, size: 16, color: kPrimary),
+                  ]),
+                ]),
+              ])),
+
+              // Unlinked — show clear action (its own button, not the card tap)
+              if (!linked) Container(
+                  color: Colors.orange.shade50,
+                  child: ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.link_outlined, color: Colors.orange, size: 20),
+                    title: const Text('Not linked yet — agent cannot log in', style: TextStyle(fontSize: 12, color: Colors.orange, fontWeight: FontWeight.w600)),
+                    trailing: ElevatedButton(
+                        onPressed: widget.onHowToLink,
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, minimumSize: const Size(90, 32)),
+                        child: const Text('How to Link', style: TextStyle(fontSize: 12))),
+                  )),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -560,7 +560,7 @@ class ReportPdfGenerator {
     }
 
     final ds = ReportDataSet(
-      title: monthly ? 'Monthly Report' : 'Weekly Report',
+      title: monthly ? 'Customer Wise Monthly Report' : 'Customer Wise Weekly Report',
       headers: const ['From Date', 'To Date', 'Opening', 'Kgs',
         'Bill Amount', 'Receipt', 'Closing'],
       rows: rows,
@@ -667,7 +667,7 @@ class ReportPdfGenerator {
     }
 
     final ds = ReportDataSet(
-      title: 'Daily Report',
+      title: 'Customer Wise Daily Report',
       headers: const ['Date', 'Old Balance', 'Cash Collected', 'Sales Amount',
         'Current Balance', 'Birds', 'Weight (kg)'],
       rows: rows,

@@ -499,7 +499,13 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
 
   Future<void> _openSearchSheet() async {
     final ctrl = TextEditingController();
-    var filtered = List<Map<String, dynamic>>.from(_retailers);
+    // Search list A→Z (case-insensitive); search results keep this order.
+    final sorted = List<Map<String, dynamic>>.from(_retailers)
+      ..sort((a, b) => (a['shop_name'] as String? ?? '')
+          .trim()
+          .toLowerCase()
+          .compareTo((b['shop_name'] as String? ?? '').trim().toLowerCase()));
+    var filtered = List<Map<String, dynamic>>.from(sorted);
     await showModalBottomSheet(
       context: context,
       useRootNavigator: true,
@@ -528,8 +534,8 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
                 onChanged: (q) => setSheet(() {
                   final ql = q.trim().toLowerCase();
                   filtered = ql.isEmpty
-                      ? List.from(_retailers)
-                      : _retailers
+                      ? List.from(sorted)
+                      : sorted
                       .where((r) =>
                       (r['shop_name'] as String? ?? '').toLowerCase().contains(ql))
                       .toList();

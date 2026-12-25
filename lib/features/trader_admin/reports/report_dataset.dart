@@ -79,7 +79,7 @@ List<String> reportSerialNumbers(List<List<String>> rows, {int? continuationColu
 }
 
 class ReportDataSet {
-  /// Report title, e.g. "Daily Summary", "Agent Performance".
+  /// Report title, e.g. 'Overall Daily Summary', "Agent Performance".
   final String title;
 
   /// Optional date range this data covers (shown in PDF header / table caption).

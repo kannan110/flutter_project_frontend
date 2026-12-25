@@ -312,8 +312,13 @@ class _ZoneRatesTabState extends ConsumerState<_ZoneRatesTab> {
     // catalogue (every active product), with optional daily-rate fields
     // attached that we no longer read here — Zone Rate is the only
     // trader-facing rate. Kept as-is to avoid touching the RPC contract.
+    // Product rows A→Z by name (case-insensitive).
     final products =
-    List<Map<String, dynamic>>.from(_dash['default_rates'] as List? ?? []);
+    List<Map<String, dynamic>>.from(_dash['default_rates'] as List? ?? [])
+      ..sort((a, b) => (a['product_name'] as String? ?? '')
+          .trim()
+          .toLowerCase()
+          .compareTo((b['product_name'] as String? ?? '').trim().toLowerCase()));
     final zoneRatesRaw =
     List<Map<String, dynamic>>.from(_dash['zone_rates'] as List? ?? []);
     final rateMap = <String, Map<String, dynamic>>{};
@@ -575,7 +580,9 @@ class _CustomerRatesTabState extends ConsumerState<_CustomerRatesTab> {
       setState(() {
         _rates = List<Map<String, dynamic>>.from(
             dash['customer_rates'] as List? ?? []);
-        _retailers = List<Map<String, dynamic>>.from(results[1] as List? ?? []);
+        _retailers = List<Map<String, dynamic>>.from(results[1] as List? ?? [])
+          ..sort((a, b) => (a['shop_name'] as String? ?? '').trim().toLowerCase()
+              .compareTo((b['shop_name'] as String? ?? '').trim().toLowerCase()));
         _products = List<Map<String, dynamic>>.from(results[2] as List? ?? []);
         _loading = false;
       });
@@ -1232,6 +1239,13 @@ class _ProductsTabState extends ConsumerState<_ProductsTab> {
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final p in _products) {
       grouped.putIfAbsent(p['category'] as String? ?? 'other', () => []).add(p);
+    }
+    // Items inside each category in A→Z order (case-insensitive), by the
+    // same name shown on screen. Category order below is unchanged.
+    String itemName(Map<String, dynamic> p) =>
+        (p['display_name'] as String? ?? p['name'] as String? ?? '').trim().toLowerCase();
+    for (final items in grouped.values) {
+      items.sort((a, b) => itemName(a).compareTo(itemName(b)));
     }
     // FIX (missing products/categories audit): this used to only ever show
     // 'broiler'/'country'/'quail' — any other category (e.g. Duck, Egg,
