@@ -81,6 +81,11 @@ _TxConfig _txConfig(String sourceType, String paymentMode) {
       return const _TxConfig('Invoice Cancelled',
           Icons.cancel_outlined,
           Color(0xFFEEEEEE), Color(0xFF616161));
+    case 'customer_expense':
+    // Expense paid on behalf of the customer (Ledger > Expense).
+      return const _TxConfig('Expense',
+          Icons.receipt_long_outlined,
+          Color(0xFFFFF8E1), Color(0xFFB45309));
     case 'opening_balance':
       return const _TxConfig('Opening Balance',
           Icons.account_balance_outlined,

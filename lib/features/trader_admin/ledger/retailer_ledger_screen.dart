@@ -255,6 +255,23 @@ class _S extends ConsumerState<RetailerLedgerScreen> {
     // controllers are ephemeral locals — GC handles disposal
   }
 
+  /// Expense paid on behalf of this customer — adds to their outstanding.
+  Future<void> _recordExpense() async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context, isScrollControlled: true, useRootNavigator: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => _CustomerExpenseSheet(
+        retailerId: widget.retailerId,
+        shopName: _retailer?['shop_name'] as String? ?? '',
+        outstanding: _outstanding,
+      ),
+    );
+    if (saved == true && mounted) {
+      showSuccess(context, 'Expense added ✓');
+      _load();
+    }
+  }
+
   Future<void> _confirmAndReverseCollection(Map<String, dynamic> entry) async {
     final reasonCtrl = TextEditingController();
     final amt = Fmt.amount((entry['amount'] as num).toDouble());
@@ -440,15 +457,25 @@ class _S extends ConsumerState<RetailerLedgerScreen> {
             ),
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             child: Column(children: [
-              Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              LayoutBuilder(builder: (_, box) {
+                final balance = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('OUTSTANDING', style: TextStyle(fontSize: 10, color: Color(0xFFB4C6F4),
                       fontWeight: FontWeight.w800, letterSpacing: 0.6)),
                   const SizedBox(height: 4),
                   Text(Fmt.amount(_outstanding), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900,
                       color: _outstanding > 0 ? kGoldLight : const Color(0xFF86EFAC))),
-                ])),
-                ElevatedButton.icon(
+                ]);
+                final expenseBtn = OutlinedButton.icon(
+                    onPressed: _recordExpense,
+                    icon: const Icon(Icons.receipt_long_outlined, size: 16),
+                    label: const Text('Expense'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: kGoldLight,
+                      side: const BorderSide(color: kGold),
+                      minimumSize: const Size(0, 42),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusChip)),
+                    ));
+                final collectBtn = ElevatedButton.icon(
                     onPressed: _recordPayment,
                     icon: const Icon(Icons.add, size: 16),
                     label: const Text('Collect'),
@@ -457,8 +484,26 @@ class _S extends ConsumerState<RetailerLedgerScreen> {
                       foregroundColor: kNavy,
                       minimumSize: const Size(0, 42),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusChip)),
-                    )),
-              ]),
+                    ));
+                // Phone: the two buttons go under the balance so it isn't squeezed.
+                if (box.maxWidth < 480) {
+                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    balance,
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Expanded(child: expenseBtn),
+                      const SizedBox(width: 10),
+                      Expanded(child: collectBtn),
+                    ]),
+                  ]);
+                }
+                return Row(children: [
+                  Expanded(child: balance),
+                  expenseBtn,
+                  const SizedBox(width: 10),
+                  collectBtn,
+                ]);
+              }),
               const SizedBox(height: 16),
               Row(children: [
                 Expanded(child: _statBox('Total Billed', Fmt.amount(_totalDebit), Colors.red)),
@@ -522,7 +567,8 @@ class _S extends ConsumerState<RetailerLedgerScreen> {
                         Text(DateFormat('d MMM y').format(date), style: const TextStyle(fontSize: 10, color: kTextHint)),
                         if (e['payment_mode'] != null) ...[
                           const Text(' · ', style: TextStyle(fontSize: 10, color: kTextHint)),
-                          Text((e['payment_mode'] as String).toUpperCase(), style: const TextStyle(fontSize: 10, color: kTextHint)),
+                          Text(e['source_type'] == 'customer_expense'
+                              ? 'EXPENSE' : (e['payment_mode'] as String).toUpperCase(), style: const TextStyle(fontSize: 10, color: kTextHint)),
                         ],
                       ]),
                       // Cash Collection Doc No / Man. Doc No
@@ -566,5 +612,93 @@ class _S extends ConsumerState<RetailerLedgerScreen> {
   Widget build(BuildContext context) => ResponsiveLayout(
     mobile:  (_) => _buildScaffold(context),
     desktop: (_) => _buildScaffold(context),
+  );
+}
+
+// ── Customer expense sheet ───────────────────────────────────────────────────
+class _CustomerExpenseSheet extends StatefulWidget {
+  const _CustomerExpenseSheet({
+    required this.retailerId, required this.shopName, required this.outstanding,
+  });
+  final String retailerId, shopName;
+  final double outstanding;
+  @override State<_CustomerExpenseSheet> createState() => _CustomerExpenseSheetState();
+}
+
+class _CustomerExpenseSheetState extends State<_CustomerExpenseSheet> {
+  final _reason = TextEditingController();
+  final _amount = TextEditingController();
+  String? _reasonError, _amountError;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  double get _amt => double.tryParse(_amount.text.trim()) ?? 0;
+
+  Future<void> _save() async {
+    final reason = _reason.text.trim();
+    setState(() {
+      _reasonError = reason.isEmpty ? 'Please enter a reason' : null;
+      _amountError = _amt <= 0 ? 'Enter a valid amount' : null;
+    });
+    if (_reasonError != null || _amountError != null) return;
+    setState(() => _saving = true);
+    try {
+      await Supabase.instance.client.rpc('record_customer_expense', params: {
+        'p_retailer_id': widget.retailerId,
+        'p_amount': _amt,
+        'p_reason': reason,
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e is PostgrestException ? e.message : e.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+    child: SingleChildScrollView(
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Add Expense — ${widget.shopName}',
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(
+            _amt > 0
+                ? 'Outstanding: ${Fmt.amount(widget.outstanding)}  →  ${Fmt.amount(widget.outstanding + _amt)}'
+                : 'Outstanding: ${Fmt.amount(widget.outstanding)}',
+            style: const TextStyle(fontSize: 12, color: Colors.orange, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _reason,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(labelText: 'Reason *',
+              hintText: 'e.g. Transport, loading charge', errorText: _reasonError),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _amount,
+          inputFormatters: moneyInputFormatters,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(labelText: 'Amount (₹) *', prefixText: '₹',
+              helperText: 'Added to this customer\'s outstanding', errorText: _amountError),
+        ),
+        const SizedBox(height: 16),
+        ElevatedButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'Saving…' : 'Save Expense'),
+        ),
+      ]),
+    ),
   );
 }

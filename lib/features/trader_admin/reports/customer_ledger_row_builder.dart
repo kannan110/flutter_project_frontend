@@ -101,6 +101,7 @@ class CustomerLedgerRowBuilder {
     'debit_note' => 'Debit',
     'adjustment' => 'Adjust',
     'retailer_transfer' => 'Transfer',
+    'customer_expense' => 'Expense',
     _ => 'Adjust', // invoice_cancellation and any other future type
   };
 

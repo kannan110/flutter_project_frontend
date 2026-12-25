@@ -619,7 +619,8 @@ class ReportPdfGenerator {
       final amt = _d(r, 'amount');
       final src = (r['source_type'] as String? ?? '').toLowerCase();
       if (r['entry_type'] == 'debit') {
-        final isSale = !(src.contains('adjust') || src.contains('opening'));
+        final isSale = !(src.contains('adjust') || src.contains('opening') ||
+            src == 'customer_expense');
         add(isSale ? sales : otherDr, k, amt);
       } else {
         final isCash = !(src.contains('credit_note') || src.contains('return') || src.contains('adjust'));
