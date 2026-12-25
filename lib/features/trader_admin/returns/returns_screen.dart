@@ -101,7 +101,7 @@ class _S extends ConsumerState<ReturnsScreen> {
     backgroundColor: kBgPage,
     appBar: AppBar(
         backgroundColor: kSurface,
-        title: const Text('Returns'),
+        title: const Text('Return - Retailer Shop to Stock'),
         actions: [
           IconButton(
               icon: const Icon(Icons.refresh_rounded), onPressed: _load)
