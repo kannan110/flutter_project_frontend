@@ -59,10 +59,18 @@ class _S extends ConsumerState<RetailersScreen> {
         .toList());
   }
 
-  Future<void> _load() async {
+  /// Opens Add Retailer and refreshes the list on return, so the new retailer
+  /// shows without pressing Refresh.
+  Future<void> _addRetailer() async {
+    await context.push(R.retailerCreate);
+    if (mounted) await _load(silent: true);
+  }
+
+  /// [silent] keeps the current list on screen while the new one loads.
+  Future<void> _load({bool silent = false}) async {
     final tid = ref.read(appUserProvider).valueOrNull?.traderId;
     if (tid == null) return;
-    if (mounted) {
+    if (mounted && !silent) {
       setState(() {
         _loading = true;
         _error = null;
@@ -84,6 +92,7 @@ class _S extends ConsumerState<RetailersScreen> {
               (a['shop_name'] as String? ?? '').trim().toLowerCase().compareTo(
                   (b['shop_name'] as String? ?? '').trim().toLowerCase()));
         _filtered = List.from(_list);
+        _error = null;
         _loading = false;
       });
       _applySearch(_searchCtrl.text);
@@ -121,7 +130,7 @@ class _S extends ConsumerState<RetailersScreen> {
         },
         primaryLabel: 'Add Retailer',
         primaryIcon: Icons.add_rounded,
-        onPrimary: () => context.push(R.retailerCreate),
+        onPrimary: _addRetailer,
         secondaryActions: isDesktop
             ? [
                 IconButton(
@@ -134,7 +143,7 @@ class _S extends ConsumerState<RetailersScreen> {
       fab: isDesktop
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => context.push(R.retailerCreate),
+              onPressed: _addRetailer,
               icon: const Icon(Icons.add),
               label: const Text('Add Retailer'),
             ),
@@ -146,7 +155,7 @@ class _S extends ConsumerState<RetailersScreen> {
         emptyMessage: _list.isEmpty ? 'No retailers yet' : 'No retailers match',
         emptySub:
             _list.isEmpty ? 'Add your first retailer to get started' : null,
-        onAction: _list.isEmpty ? () => context.push(R.retailerCreate) : null,
+        onAction: _list.isEmpty ? _addRetailer : null,
         actionLabel: 'Add Retailer',
         onRetry: _load,
         child: ResponsiveLayout(

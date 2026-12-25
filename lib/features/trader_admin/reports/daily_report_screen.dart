@@ -43,6 +43,8 @@ class _S extends ConsumerState<DailyReportScreen> {
           'delivery_agents(name)')
           .eq('trader_id', tid)
           .eq('status', 'delivered')
+          // An undone delivery keeps status='delivered'; only is_undone changes.
+          .not('is_undone', 'eq', true)
           .gte('delivered_at', '${dateStr}T00:00:00')
           .lte('delivered_at', '${dateStr}T23:59:59')
           .order('delivered_at', ascending: false);
@@ -55,6 +57,8 @@ class _S extends ConsumerState<DailyReportScreen> {
           'delivery_agents(name)')
           .eq('trader_id', tid)
           .eq('status', 'delivered')
+          // An undone delivery keeps status='delivered'; only is_undone changes.
+          .not('is_undone', 'eq', true)
           .gte('delivered_at', '${dateStr}T00:00:00')
           .lte('delivered_at', '${dateStr}T23:59:59');
 

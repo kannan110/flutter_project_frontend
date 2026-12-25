@@ -231,6 +231,8 @@ class _AgentAssistanceHubScreenState
               'orders(retailers(shop_name))')
           .eq('delivery_shift_id', shiftId)
           .eq('status', 'delivered')
+          // An undone delivery keeps status='delivered'; only is_undone changes.
+          .not('is_undone', 'eq', true)
           .order('delivered_at');
       for (final d
       in List<Map<String, dynamic>>.from(delivs as List? ?? [])) {
