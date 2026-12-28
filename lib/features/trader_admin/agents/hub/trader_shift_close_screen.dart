@@ -147,7 +147,15 @@ class _TraderShiftCloseScreenState
   double get _mortReturnWt     => double.tryParse(_mortReturnWtCtrl.text.trim()) ?? 0;
 
   int    get _totalMortalityBirds => _mortalityBirds + _mortReturnBirds;
-  double get _totalMortalityKg    => _mortalityKg    + _mortReturnWt;
+  double get _totalMortalityKg    => _mortalityKg    + _mortReturnWtEffective;
+
+  // Dead return weight, as close_delivery_shift stores it: the typed weight,
+  // or dead birds × DC average bird weight when it's left blank.
+  double get _mortReturnWtEffective {
+    if (_mortReturnBirds <= 0) return 0;
+    if (_mortReturnWt > 0) return _mortReturnWt;
+    return _dcBirds > 0 ? _mortReturnBirds * _dcKg / _dcBirds : 0;
+  }
 
   // ★ CHANGED (Loaded Stock audit): Total Loaded is the single authoritative
   // value from get_shift_stock_summary — shrinkage now reads it directly
@@ -155,8 +163,10 @@ class _TraderShiftCloseScreenState
   int    get _totalLoadedBirds => (_recon['total_loaded_birds'] as num?)?.toInt()    ?? 0;
   double get _totalLoadedKg    => (_recon['total_loaded_kg']    as num?)?.toDouble() ?? 0;
 
+  // Loaded − Transfer Out − Delivered − Returned. Mortality is NOT subtracted:
+  // it is recorded on its own and must not lower the shrinkage %.
   double get _shrinkageKg => (_totalLoadedKg - _transferOutKg
-      - _deliveredKg - _totalMortalityKg - _returnWt).clamp(0.0, double.infinity);
+      - _deliveredKg - _returnWt).clamp(0.0, double.infinity);
 
   double get _shrinkagePct {
     final base = _totalLoadedKg;
@@ -440,6 +450,21 @@ class _TraderShiftCloseScreenState
     if (_odoEndCtrl.text.trim().isEmpty) {
       showError(context, 'Odometer end reading required'); return;
     }
+    if (_mortReturnBirds <= 0 && _mortReturnWt > 0) {
+      setState(() => _showMortality = true);
+      showError(context, 'Enter the number of dead birds for the mortality weight');
+      return;
+    }
+    // Checked here because expenses are saved before the close call: if the
+    // database refused the mortality, a retry would add the expenses twice.
+    if (_mortReturnBirds > 0 && _returnBirds + _mortReturnBirds > _stockBirds + 1) {
+      setState(() => _showMortality = true);
+      showError(context,
+          'Dead birds are more than the birds left in this shift.\n'
+          'Left: $_stockBirds · Returned: $_returnBirds · Dead: $_mortReturnBirds\n'
+          'Check the delivered bird counts.');
+      return;
+    }
     // ★ FIX (Batch Loss UI audit): removed the client-side pre-check that
     // duplicated the backend's own decision about whether closing is
     // allowed. close_delivery_shift is the single source of truth for
@@ -463,7 +488,8 @@ class _TraderShiftCloseScreenState
     }
     if (_shrinkageKg > 0.01) {
       msg += '\nShrinkage: ${_shrinkageKg.toStringAsFixed(2)} kg '
-          '(${_shrinkagePct.toStringAsFixed(1)}%)';
+          '(${_shrinkagePct.toStringAsFixed(1)}%)'
+          '${_totalMortalityKg > 0 ? ' incl. mortality' : ''}';
     }
     if (_pendingCount > 0) {
       msg = '⚠️ $_pendingCount deliveries still active.\n'
@@ -515,6 +541,8 @@ class _TraderShiftCloseScreenState
         'p_expenses':           _totalExpenses,
         'p_diesel_cost':        double.tryParse(_dieselCtrl.text)    ?? 0,
         'p_allowance':          double.tryParse(_allowanceCtrl.text) ?? 0,
+        'p_return_mortality_birds':  _mortReturnBirds,
+        'p_return_mortality_weight': _mortReturnWt, // 0 = auto-calc in DB
         // Trader actor params
         'p_actor_type':   'trader',
         'p_actor_id':     user.userId,
@@ -836,10 +864,10 @@ class _TraderShiftCloseScreenState
             '−${_deliveredKg.toStringAsFixed(1)} kg', kNavy, false),
         if (_mortalityBirds > 0)
           _rrow('Mortality (shift)', '−$_mortalityBirds birds',
-              '−${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
+              '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
         if (_mortReturnBirds > 0)
           _rrow('Mortality (return)', '−$_mortReturnBirds birds',
-              '−${_mortReturnWt.toStringAsFixed(2)} kg', Colors.deepOrange, false),
+              '${_mortReturnWtEffective.toStringAsFixed(2)} kg', Colors.deepOrange, false),
         _rrow('Returned', '−$_returnBirds birds',
             '−${_returnWt.toStringAsFixed(1)} kg', Colors.purple, false),
         const Padding(padding: EdgeInsets.symmetric(vertical: 6),
@@ -865,6 +893,9 @@ class _TraderShiftCloseScreenState
                       '(${_shrinkagePct.toStringAsFixed(1)}%)',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900,
                           color: sc)),
+                  if (_totalMortalityKg > 0)
+                    Text('Includes mortality: ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: sc)),
                   Text('Base: ${_totalLoadedKg.toStringAsFixed(1)} kg loaded',
                       style: TextStyle(fontSize: 9, color: sc.withValues(alpha: 0.7))),
                 ])),
@@ -1089,7 +1120,8 @@ class _TraderShiftCloseScreenState
                 const SizedBox(width: 8),
                 Text(
                     'Total mortality: $_totalMortalityBirds birds · '
-                        '${_totalMortalityKg.toStringAsFixed(2)} kg',
+                        '${_totalMortalityKg.toStringAsFixed(2)} kg'
+                        '${_mortReturnBirds > 0 && _mortReturnWt <= 0 ? ' (auto weight)' : ''}',
                     style: const TextStyle(fontSize: 11,
                         fontWeight: FontWeight.w700, color: Colors.red)),
               ])),

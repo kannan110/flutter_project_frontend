@@ -17,7 +17,7 @@ import 'package:rooster_trader/core/util/number_input.dart';
 // Sections:
 //   1. Shift Summary         timing · agent · vehicle · duration
 //   2. Delivery Summary      orders · birds · weight · pending · cash
-//   3. Stock Reconciliation  DC in vs delivered+mortality+return = shrinkage
+//   3. Stock Reconciliation  DC in vs delivered+return = shrinkage (incl. mortality)
 //   4. Return Stock          actual birds being physically returned
 //   5. Mortality             dead birds · weight · reason · proof
 //   6. Expenses              diesel · allowance · toll · misc + receipts
@@ -182,14 +182,14 @@ class _S extends ConsumerState<ShiftCloseScreen> {
   double get _totalMortalityKg  => _mortalityKg   + _mortReturnWtEffective;
 
   // ─── SHRINKAGE FORMULA ───────────────────────────────────────────────────
-  // DC = Delivered + LiveReturn + TotalMortality(delivery+return) + Shrinkage
-  // Shrinkage = DC − Delivered − LiveReturn − TotalMortality
+  // Shrinkage = DC − Delivered − LiveReturn. Mortality is NOT subtracted: it is
+  // recorded on its own and must not lower the shrinkage %. Same formula as
+  // trader_shift_close_screen.dart.
   //
   // _returnWt is the DIRECT live return weight (separately weighed at stock point).
-  // _totalMortalityKg is INDEPENDENT — never subtracted from _returnWt.
   //
   // Example: DC=1100 | Delivered=1000 | LiveReturn=66 kg | Mortality=15.07 kg
-  //   Shrinkage = 1100 − 1000 − 66 − 15.07 = 18.93 kg ✓
+  //   Shrinkage = 1100 − 1000 − 66 = 34 kg (includes 15.07 kg mortality)
   // ★ CHANGED (Loaded Stock audit): Total Loaded is the single authoritative
   // value from get_shift_stock_summary — shrinkage now reads it directly
   // instead of adding _dcKg + _transferInKg in Flutter.
@@ -199,8 +199,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
   double get _shrinkageKg => (_totalLoadedKg -
       _transferOutKg -
       _deliveredKg -
-      _returnWt -          // direct live return weight (Section 4)
-      _totalMortalityKg)   // delivery mort + dead return (Section 5)
+      _returnWt)           // direct live return weight (Section 4)
       .clamp(0.0, double.infinity);
 
   double get _shrinkagePct {
@@ -624,7 +623,8 @@ class _S extends ConsumerState<ShiftCloseScreen> {
     }
     if (_shrinkageKg > 0.01) {
       msg +=
-      '\nShrinkage: ${_shrinkageKg.toStringAsFixed(2)} kg (${_shrinkagePct.toStringAsFixed(1)}%)';
+      '\nShrinkage: ${_shrinkageKg.toStringAsFixed(2)} kg (${_shrinkagePct.toStringAsFixed(1)}%)'
+          '${_totalMortalityKg > 0 ? ' incl. mortality' : ''}';
     }
     if (st == _RStatus.mismatch) {
       msg =
@@ -1032,12 +1032,12 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               '−${_deliveredKg.toStringAsFixed(1)} kg', kPrimary, false),
           if (_mortalityBirds > 0)
             _rrow('Mortality (shift)', '−$_mortalityBirds birds',
-                '−${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
+                '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
           if (_mortReturnBirds > 0)
             _rrow(
                 'Mortality (return)',
                 '−$_mortReturnBirds birds',
-                '−${_mortReturnWtEffective.toStringAsFixed(2)} kg'
+                '${_mortReturnWtEffective.toStringAsFixed(2)} kg'
                     '${_mortReturnWt == 0 && _mortReturnBirds > 0 ? ' (auto)' : ''}',
                 Colors.deepOrange,
                 false),
@@ -1077,6 +1077,13 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                   color: sc)),
+                          if (_totalMortalityKg > 0)
+                            Text(
+                                'Includes mortality: ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                                style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: sc)),
                           Text(
                               'Base: ${(_dcKg + _transferInKg).toStringAsFixed(1)} kg loaded',
                               style: TextStyle(
@@ -1569,7 +1576,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                           fontWeight: FontWeight.w700,
                           color: Colors.red)),
                   const Spacer(),
-                  const Text('Deducted from shrinkage',
+                  const Text('Not deducted from shrinkage',
                       style: TextStyle(fontSize: 9, color: kTextHint)),
                 ])),
         ]));
@@ -2263,12 +2270,12 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             '−${_deliveredKg.toStringAsFixed(1)} kg', kPrimary, false),
         if (_mortalityBirds > 0)
           _simpleReconRow('💀 Mortality', '−$_mortalityBirds birds',
-              '−${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
+              '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
         if (_mortReturnBirds > 0)
           _simpleReconRow(
               '💀 Mort-Return',
               '−$_mortReturnBirds birds',
-              '−${_mortReturnWtEffective.toStringAsFixed(2)} kg'
+              '${_mortReturnWtEffective.toStringAsFixed(2)} kg'
                   '${_mortReturnWt == 0 ? '(auto)' : ''}',
               Colors.deepOrange,
               false),
@@ -2309,6 +2316,13 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                               color: sc)),
+                      if (_totalMortalityKg > 0)
+                        Text(
+                            'Includes mortality: ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: sc)),
                     ])),
           ]),
         ),
@@ -2904,7 +2918,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: Colors.red))),
-              const Text('Deducted from shrinkage',
+              const Text('Not deducted from shrinkage',
                   style: TextStyle(fontSize: 10, color: kTextHint)),
             ]),
           ),

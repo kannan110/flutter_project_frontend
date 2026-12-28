@@ -125,6 +125,8 @@ class _AgentAssistanceHubScreenState
       final dash = await _c
           .rpc('get_agent_dashboard', params: {'p_agent_id': widget.agentId})
           .timeout(const Duration(seconds: 12));
+      final dashboard = Map<String, dynamic>.from(
+          (dash as Map<String, dynamic>?) ?? {});
 
       // Assigned/active batches for DC upload picker
       List<Map<String, dynamic>> batches = [];
@@ -161,13 +163,12 @@ class _AgentAssistanceHubScreenState
       // Fetch timeline events from shift history
       List<_TimelineEvent> tl = [];
       try {
-        tl = await _fetchTimeline();
+        tl = await _fetchTimeline(dashboard['shift'] as Map<String, dynamic>?);
       } catch (_) {}
 
       if (!mounted) return;
       setState(() {
-        _dashboard = Map<String, dynamic>.from(
-            (dash as Map<String, dynamic>?) ?? {});
+        _dashboard = dashboard;
         _assignedBatches = batches;
         _confirmedCount  = confirmedCount;
         _confirmedOrders = confirmedOrders;
@@ -182,9 +183,11 @@ class _AgentAssistanceHubScreenState
     }
   }
 
-  Future<List<_TimelineEvent>> _fetchTimeline() async {
+  /// [shiftData] is the shift just loaded, not the one still on screen, so a
+  /// closed shift's events don't stay and a new shift's show at once.
+  Future<List<_TimelineEvent>> _fetchTimeline(
+      Map<String, dynamic>? shiftData) async {
     final events = <_TimelineEvent>[];
-    final shiftData = _shift;
     if (shiftData == null) return events;
 
     final shiftId = shiftData['id'] as String;
@@ -1475,7 +1478,7 @@ class _AgentAssistanceHubScreenState
             R.agentAssistShiftClosePath(
                 widget.agentId, _shift!['id'] as String),
             extra: {'agentName': widget.agentName},
-          );
+          ).then((_) => _load()); // show the closed shift straight away
         },
       ),
     ];
