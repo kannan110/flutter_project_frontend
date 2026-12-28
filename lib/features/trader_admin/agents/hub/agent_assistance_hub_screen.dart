@@ -690,6 +690,8 @@ class _AgentAssistanceHubScreenState
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      // Keeps the sheet's close button below a phone's status bar.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => AgentQuickEntrySheet(
         agentId: widget.agentId,

@@ -59,6 +59,8 @@ class AgentQuickEntrySheet extends ConsumerStatefulWidget {
   final String batchId;
   final DateTime batchDate;
 
+  /// Called after each completed delivery. The sheet stays open for the next
+  /// entry; the Hub refreshes behind it.
   final VoidCallback onDone;
 
   /// Called when the order/delivery was created successfully but
@@ -194,6 +196,12 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
   bool _submitting = false;
   String? _err;
 
+  // Result of the last saved delivery, shown inside the sheet (a snackbar
+  // would be hidden behind it). Cleared when the next customer is picked.
+  String? _savedMsg;
+  bool _savedNeedsApproval = false;
+
+  final _formScrollCtrl = ScrollController();
   final _customerScrollCtrl = ScrollController();
   final _productScrollCtrl = ScrollController();
 
@@ -228,6 +236,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
     for (final l in _lines) {
       l.dispose();
     }
+    _formScrollCtrl.dispose();
     _customerScrollCtrl.dispose();
     _productScrollCtrl.dispose();
     remarksCtrl.dispose();
@@ -378,14 +387,52 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
       // Default product selection — only on the initial load, before the
       // user has tapped anything. Never overrides a manual selection: this
       // only fires once, right after data loads, while _lines is still empty.
-      if (_lines.isEmpty && products.isNotEmpty) {
-        final broiler = products.where(
-                (p) => (p['name'] as String? ?? '').trim().toLowerCase() == 'broiler');
-        _tapProduct(broiler.isNotEmpty ? broiler.first : products.first);
-      }
+      _selectDefaultProduct();
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _selectDefaultProduct() {
+    if (_lines.isNotEmpty || _products.isEmpty) return;
+    final broiler = _products.where(
+            (p) => (p['name'] as String? ?? '').trim().toLowerCase() == 'broiler');
+    _tapProduct(broiler.isNotEmpty ? broiler.first : _products.first);
+  }
+
+  /// After a delivery is saved: clear the form for the next customer and
+  /// refresh stock, recent customers and the next Doc No.
+  void _startNextEntry(String savedMsg, {required bool needsApproval}) {
+    FocusScope.of(context).unfocus();
+    final oldLines = List<_QuickLine>.from(_lines);
+    setState(() {
+      _lines.clear();
+      _activeIdx = -1;
+      _selRetailer = null;
+      _entryMode = 'called';
+      _payMode = 'credit';
+      _showWeightDetails = false;
+      _docNoPreview = null;
+      _err = null;
+      _savedMsg = savedMsg;
+      _savedNeedsApproval = needsApproval;
+      _submitting = false;
+    });
+    remarksCtrl.clear();
+    manualDocNoCtrl.clear();
+    boxCountCtrl.clear();
+    grossWeightCtrl.clear();
+    emptyWeightCtrl.clear();
+    // After the frame: the old fields no longer use these controllers, and
+    // clearing Remarks can't scroll the form back down to that field.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _formScrollCtrl.hasClients) _formScrollCtrl.jumpTo(0);
+      for (final l in oldLines) {
+        l.dispose();
+      }
+    });
+    _selectDefaultProduct();
+    _loadData();
   }
 
   // Next expected Doc No for the batch's month — display only; the backend
@@ -438,6 +485,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
   void _selectRetailer(Map<String, dynamic> r) {
     setState(() {
       _selRetailer = r;
+      _savedMsg = null;
       // A rate typed for the previous customer doesn't carry over.
       for (final l in _lines) {
         l.rateEdited = false;
@@ -471,7 +519,8 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
       if (rows == null || rows.isEmpty) return;
       final row = rows.first as Map<String, dynamic>;
       final rate = (row['rate'] as num?)?.toDouble() ?? 0;
-      if (mounted && rate > 0) {
+      // The line may have been removed, or its delivery saved, meanwhile.
+      if (mounted && rate > 0 && _lines.contains(line)) {
         setState(() {
           line.suggestRate = rate;
           line.baseRate = (row['base_rate'] as num?)?.toDouble();
@@ -819,6 +868,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
       //    (an edited Rate/kg is kept). If approval fails the delivery just
       //    stays in Approvals, exactly as when the setting is off.
       String approvalNote = '';
+      bool approvalFailed = false;
       try {
         final t = await _c.from('traders')
             .select('auto_approve_quick_entry')
@@ -835,6 +885,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
             });
             approvalNote = '\nApproved and invoiced';
           } catch (e) {
+            approvalFailed = true;
             approvalNote = '\nNot auto-approved (${_cleanError(e)}). '
                 'It is waiting in Approvals.';
           }
@@ -844,13 +895,13 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
       }
 
       if (mounted) {
-        showSuccess(
-            context,
-            '✅ Delivery completed for ${widget.agentName}\n'
-                '${_selRetailer!['shop_name']} — ${activeLines.length} product(s)'
-                '${docNo != null ? '\nDoc No: $docNo' : ''}$approvalNote');
-        Navigator.of(context, rootNavigator: true).pop();
+        _startNextEntry(
+            'Delivery saved — ${_selRetailer!['shop_name']}\n'
+                '${activeLines.length} product(s) · ${totalWeight.toStringAsFixed(1)} kg'
+                '${docNo != null ? ' · Doc No: $docNo' : ''}$approvalNote',
+            needsApproval: approvalFailed);
         widget.onDone();
+        return;
       }
     } catch (e) {
       // ── Recovery: order + delivery + all order_items DID get created
@@ -925,16 +976,55 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: kBgPage,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.viewInsetsOf(context).bottom + 24),
-      child: _loading
-          ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
-          : SingleChildScrollView(
+    // Back / tapping outside can't close the sheet while a delivery is saving.
+    return PopScope(
+      canPop: !_submitting,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: kBgPage,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.viewInsetsOf(context).bottom + 24),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header stays put while the form scrolls, so Close is always there.
+            _header(),
+            if (_savedMsg != null) _savedBanner(),
+            const SizedBox(height: 10),
+            _loading
+                ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
+                : Flexible(child: _form()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _savedBanner() {
+    final color = _savedNeedsApproval ? kWarning : kSuccess;
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(kRadiusInner),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(children: [
+        Icon(_savedNeedsApproval ? Icons.info_outline : Icons.check_circle_rounded,
+            size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(_savedMsg!,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+        ),
+      ]),
+    );
+  }
+
+  Widget _header() => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -970,9 +1060,24 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
                     ],
                   ),
                 ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context, rootNavigator: true).pop(),
+                  icon: const Icon(Icons.close_rounded, size: 24, color: kNavy),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
+          ],
+        );
+
+  Widget _form() => SingleChildScrollView(
+        controller: _formScrollCtrl,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             // ★ NEW (Batch Date): prominent, always-visible — every order
             // created in this sheet inherits this exact date, decided by
             // the backend from widget.batchId. Highlighted when backdated
@@ -1089,9 +1194,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
             ),
           ],
         ),
-      ),
-    );
-  }
+      );
 
   // ── Doc No (auto, read-only) + Manual Doc No (optional) ─────────────────
   Widget _docNumbersRow() {
