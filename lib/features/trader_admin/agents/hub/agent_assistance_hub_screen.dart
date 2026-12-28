@@ -633,7 +633,7 @@ class _AgentAssistanceHubScreenState
 
   Future<void> _showDCUploadSheet(Map<String, dynamic>? batch) async {
     if (batch != null) {
-      context.push(R.batchDetailPath(batch['id'] as String));
+      context.push(R.batchDetailPath(batch['id'] as String)).then((_) => _load());
       return;
     }
 
@@ -1398,7 +1398,7 @@ class _AgentAssistanceHubScreenState
               'agentName': widget.agentName,
               'pendingList': ready,
             },
-          );
+          ).then((_) => _load());
         },
       ),
       // Phase 5B
@@ -1418,7 +1418,7 @@ class _AgentAssistanceHubScreenState
               'agentName': widget.agentName,
               'pendingList': _pendingList,
             },
-          );
+          ).then((_) => _load());
         },
       ),
       // Phase 5C
@@ -1437,7 +1437,7 @@ class _AgentAssistanceHubScreenState
             R.agentAssistTransferPath(
                 widget.agentId, _assignedBatches.first['id'] as String),
             extra: {'agentName': widget.agentName},
-          );
+          ).then((_) => _load());
         },
       ),
       // Phase 5C

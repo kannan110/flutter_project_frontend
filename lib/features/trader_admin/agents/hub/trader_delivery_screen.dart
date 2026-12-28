@@ -564,7 +564,7 @@ class _TraderDeliveryScreenState
             '✅ Delivery completed for ${widget.agentName}');
       }
       // Return to hub
-      if (context.canPop()) context.pop();
+      if (context.canPop()) context.pop(true); // true = delivery recorded
     } catch (e) {
       if (!mounted) return;
       String msg = e

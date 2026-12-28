@@ -11,7 +11,7 @@ import '../../../../core/theme/app_theme.dart';
 // Used when an agent has multiple concurrent out_for_delivery items.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class TraderDeliveryPickerScreen extends StatelessWidget {
+class TraderDeliveryPickerScreen extends StatefulWidget {
   const TraderDeliveryPickerScreen({
     super.key,
     required this.agentId,
@@ -24,12 +24,38 @@ class TraderDeliveryPickerScreen extends StatelessWidget {
   final List<Map<String, dynamic>> pendingList;
 
   @override
+  State<TraderDeliveryPickerScreen> createState() =>
+      _TraderDeliveryPickerScreenState();
+}
+
+class _TraderDeliveryPickerScreenState
+    extends State<TraderDeliveryPickerScreen> {
+  String get agentId => widget.agentId;
+  String get agentName => widget.agentName;
+
+  // Recorded from this screen: dropped from the list so they can't be tapped
+  // again. pendingList itself was loaded before this screen opened.
+  final Set<String> _recorded = {};
+
+  Future<void> _record(String deliveryId) async {
+    final done = await context.push<bool>(
+      R.agentAssistDeliveryPath(agentId, deliveryId),
+      extra: {
+        'agentId':   agentId,
+        'agentName': agentName,
+      },
+    );
+    if (done == true && mounted) setState(() => _recorded.add(deliveryId));
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Show all active deliveries — assigned, picked_up, out_for_delivery
     // Trader can complete any of these from the hub
-    final ready = pendingList
+    final ready = widget.pendingList
         .where((d) => ['assigned','picked_up','out_for_delivery']
         .contains(d['status'] as String?))
+        .where((d) => !_recorded.contains(d['id']))
         .toList();
 
     return Scaffold(
@@ -60,15 +86,18 @@ class TraderDeliveryPickerScreen extends StatelessWidget {
           const Icon(Icons.local_shipping_outlined,
               size: 64, color: kTextHint),
           const SizedBox(height: 16),
-          const Text('No deliveries out for delivery',
-              style: TextStyle(
+          Text(_recorded.isEmpty
+              ? 'No deliveries out for delivery' : 'All deliveries recorded',
+              style: const TextStyle(
                   fontSize: 16, fontWeight: FontWeight.w700,
                   color: kTextSub)),
-          const SizedBox(height: 8),
-          const Text(
-              'DC must be uploaded and batch started first.',
-              style: TextStyle(fontSize: 13, color: kTextHint),
-              textAlign: TextAlign.center),
+          if (_recorded.isEmpty) ...[
+            const SizedBox(height: 8),
+            const Text(
+                'DC must be uploaded and batch started first.',
+                style: TextStyle(fontSize: 13, color: kTextHint),
+                textAlign: TextAlign.center),
+          ],
           const SizedBox(height: 24),
           OutlinedButton(
               onPressed: () => context.canPop() ? context.pop() : null,
@@ -109,13 +138,7 @@ class TraderDeliveryPickerScreen extends StatelessWidget {
             final weight = (d['total_quantity'] as num?)?.toDouble() ?? 0;
 
             return GestureDetector(
-              onTap: () => context.push(
-                R.agentAssistDeliveryPath(agentId, id),
-                extra: {
-                  'agentId':   agentId,
-                  'agentName': agentName,
-                },
-              ),
+              onTap: () => _record(id),
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(16),
