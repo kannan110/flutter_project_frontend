@@ -502,7 +502,7 @@ class _S extends ConsumerState<DashboardScreen> {
                       if (a.todayDcKg > 0) Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('${a.todayDcKg.toStringAsFixed(0)} kg',
+                            Text('${a.todayDcKg.toStringAsFixed(3)} kg',
                                 style: const TextStyle(fontSize: 12,
                                     fontWeight: FontWeight.w800, color: kNavy)),
                             const Text('loaded', style: TextStyle(
@@ -876,7 +876,7 @@ class _S extends ConsumerState<DashboardScreen> {
                                 letterSpacing: 0.8)),
                             const SizedBox(height: 2),
                             Text(
-                                '${_stock.fold(0.0, (s, p) => s + p.availableKg).toStringAsFixed(2)} Kg',
+                                '${_stock.fold(0.0, (s, p) => s + p.availableKg).toStringAsFixed(3)} Kg',
                                 style: const TextStyle(fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                     color: kTextSub)),
@@ -927,7 +927,7 @@ class _S extends ConsumerState<DashboardScreen> {
                           Expanded(child: Text('Today DC: ${_data!
                               .todayDcCount} challan(s) · ${_data!
                               .todayDcBirds} birds · ${_data!.todayDcWeight
-                              .toStringAsFixed(0)} kg',
+                              .toStringAsFixed(3)} kg',
                               style: const TextStyle(fontSize: 12,
                                   color: Colors.blue,
                                   fontWeight: FontWeight.w600)))
@@ -1063,10 +1063,10 @@ class _S extends ConsumerState<DashboardScreen> {
               const SizedBox(height: 16),
               Row(children: [
                 _reconStat(
-                    'DC Loaded', '${d.todayDcWeight.toStringAsFixed(0)} kg',
+                    'DC Loaded', '${d.todayDcWeight.toStringAsFixed(3)} kg',
                     Colors.blue),
                 _reconStat('Delivered',
-                    '${d.todayDeliveredKgLedger.toStringAsFixed(0)} kg',
+                    '${d.todayDeliveredKgLedger.toStringAsFixed(3)} kg',
                     const Color(0xFF0D9488)),
                 _reconStat('Mortality', '${d.todayMortalityBirdsLedger} birds',
                     kError),
@@ -1128,7 +1128,7 @@ class _S extends ConsumerState<DashboardScreen> {
               if(d.todayReturnsBirds > 0)...[
                 const SizedBox(height: 12),
                 _alertTile('${d.todayReturnsBirds} birds (${d.todayReturnsKg
-                    .toStringAsFixed(1)} kg) returned to stock today ✓',
+                    .toStringAsFixed(3)} kg) returned to stock today ✓',
                     Colors.purple, Icons.assignment_return_outlined)
               ],
               if(d.pendingReturns > 0)...[
@@ -1195,7 +1195,7 @@ class _S extends ConsumerState<DashboardScreen> {
           Expanded(child: Text(a.agentName, style: const TextStyle(
               fontSize: 11, fontWeight: FontWeight.w600, color: kTextMain))),
           Text(hasStock ? '${a.liveStockBirds} birds · ${a.liveStockKg
-              .toStringAsFixed(0)} kg' : '—', style: TextStyle(fontSize: 11,
+              .toStringAsFixed(3)} kg' : '—', style: TextStyle(fontSize: 11,
               fontWeight: FontWeight.w700,
               color: hasStock ? dotColor : Colors.green)),
           const SizedBox(width: 8),
@@ -1549,7 +1549,7 @@ class _MetricStrip extends StatelessWidget {
       _MetricDef(
         label: 'Sold Today',
         value: '${data.todayDelivered}',
-        sub: '${data.todayDeliveredKgLedger.toStringAsFixed(0)} kg',
+        sub: '${data.todayDeliveredKgLedger.toStringAsFixed(3)} kg',
         icon: Icons.local_shipping_outlined,
         grad: [const Color(0xFFD97706), const Color(0xFFB45309)],
         trend: null,
@@ -1557,7 +1557,7 @@ class _MetricStrip extends StatelessWidget {
       _MetricDef(
         label: 'Dispatch Pending',
         value: '${data.activeDeliveries}',
-        sub: '${data.todayDcWeight.toStringAsFixed(0)} kg on road',
+        sub: '${data.todayDcWeight.toStringAsFixed(3)} kg on road',
         icon: Icons.local_shipping_rounded,
         grad: [const Color(0xFF1D4ED8), const Color(0xFF1E40AF)],
         trend: null,
@@ -1953,7 +1953,7 @@ class _BusinessHealthCard extends StatelessWidget {
                 Row(children: [
                   Expanded(child: Text(r['product_name'] as String? ?? '—',
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800))),
-                  Text('${kg.toStringAsFixed(0)} kg', style: const TextStyle(fontSize: 11, color: kTextSub)),
+                  Text('${kg.toStringAsFixed(3)} kg', style: const TextStyle(fontSize: 11, color: kTextSub)),
                 ]),
                 const SizedBox(height: 6),
                 Row(children: [
@@ -2513,7 +2513,7 @@ class _LiveStockPanel extends StatelessWidget {
                         fontWeight: FontWeight.w500)),
                 const SizedBox(height: 2),
                 Text(
-                    '${stock.fold(0.0, (s, p) => s + p.availableKg).toStringAsFixed(2)} Kg',
+                    '${stock.fold(0.0, (s, p) => s + p.availableKg).toStringAsFixed(3)} Kg',
                     style: const TextStyle(fontSize: 10, color: _kText3,
                         fontWeight: FontWeight.w700)),
                 if (survival != null) ...[
@@ -2653,7 +2653,7 @@ class _AgentRow extends StatelessWidget {
               padding: const EdgeInsets.only(right: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${agent.todayDcKg.toStringAsFixed(0)} kg',
+                    Text('${agent.todayDcKg.toStringAsFixed(3)} kg',
                         style: const TextStyle(fontSize: 12,
                             fontWeight: FontWeight.w700, color: _kText1)),
                     const Text('loaded',
@@ -3352,7 +3352,7 @@ class _OrderRowState extends State<_OrderRow> {
                   maxLines: 1, overflow: TextOverflow.ellipsis)),
               SizedBox(width: 140,
                   child: Text('${widget.birds} birds  •  ${widget.weight
-                      .toStringAsFixed(0)} kg',
+                      .toStringAsFixed(3)} kg',
                       style: const TextStyle(fontSize: 12, color: _kText2))),
               SizedBox(width: 120, child: Text(Fmt.amount(widget.amount),
                   textAlign: TextAlign.right,

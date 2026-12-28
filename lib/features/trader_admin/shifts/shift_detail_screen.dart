@@ -214,7 +214,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                         padding: const EdgeInsets.only(top: 2, bottom: 2),
                         child: Text(
                             '\u26a0 $unconfirmedCount deliver${unconfirmedCount == 1 ? 'y' : 'ies'} '
-                                '(${unconfirmedKg.toStringAsFixed(1)} kg) had no Bird Count entered '
+                                '(${unconfirmedKg.toStringAsFixed(3)} kg) had no Bird Count entered '
                                 '\u2014 the birds figure above may be overstated by up to that many birds.',
                             style: const TextStyle(
                                 fontSize: 10,
@@ -238,9 +238,9 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                   child: Text(
                       totalLossKg > 0
                           ? 'Approving will:\n'
-                          '\u2022 Record ${totalLossKg.toStringAsFixed(2)} kg total loss in audit log\n'
-                          '\u2022 Classify: ${mortKg.toStringAsFixed(2)} kg mortality + '
-                          '${lossKg.toStringAsFixed(2)} kg weight variance\n'
+                          '\u2022 Record ${totalLossKg.toStringAsFixed(3)} kg total loss in audit log\n'
+                          '\u2022 Classify: ${mortKg.toStringAsFixed(3)} kg mortality + '
+                          '${lossKg.toStringAsFixed(3)} kg weight variance\n'
                           '\u2022 Reset agent stock to zero\n'
                           '\u2022 Mark shift as approved'
                           : 'No loss. All stock fully accounted for.\n'
@@ -281,8 +281,8 @@ class _S extends ConsumerState<ShiftDetailScreen> {
       if (mounted) {
         showSuccess(context,
           'Shift approved \u2713\n'
-              'Mortality: ${mortResult.toStringAsFixed(2)} kg\n'
-              'Weight Variance: ${lossResult.toStringAsFixed(2)} kg\n'
+              'Mortality: ${mortResult.toStringAsFixed(3)} kg\n'
+              'Weight Variance: ${lossResult.toStringAsFixed(3)} kg\n'
               '${resetBirds > 0 ? 'Stock reset: $resetBirds birds' : 'Stock fully settled'}',
         );
       }
@@ -311,7 +311,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
     // prefix could render a confusing double sign like "+-10".)
     final String birdsStr = birds != null ? '${prefix ?? ""}${birds.abs()} birds' : '';
     final String kgStr    = kg != null
-        ? '${prefix ?? ""}${kg.abs().toStringAsFixed(2)} kg${suffix ?? ""}'
+        ? '${prefix ?? ""}${kg.abs().toStringAsFixed(3)} kg${suffix ?? ""}'
         : '';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -549,7 +549,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                                 style: const TextStyle(
                                     fontSize: 13, fontWeight: FontWeight.w600)),
                             subtitle: Text(
-                                '${ch['bird_count'] ?? 0} birds · ${(ch['net_weight'] as num?)?.toStringAsFixed(1) ?? 0} kg · ${ch['crates_count'] ?? 0} crates',
+                                '${ch['bird_count'] ?? 0} birds · ${(ch['net_weight'] as num?)?.toStringAsFixed(3) ?? 0} kg · ${ch['crates_count'] ?? 0} crates',
                                 style: const TextStyle(fontSize: 11)),
                             trailing: date != null
                                 ? Text(DateFormat('d MMM').format(date),
@@ -562,7 +562,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                         _trow('Total DC Birds',
                             '${totals?['total_dc_birds'] ?? 0} birds'),
                         _trow('Total DC Weight',
-                            '${(totals?['total_dc_weight_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg'),
+                            '${(totals?['total_dc_weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg'),
                       ])),
             const SizedBox(height: 10),
 
@@ -602,14 +602,14 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                             'Birds', '${totals?['total_birds'] ?? 0}', Colors.blue),
                         _sbox(
                             'Weight',
-                            '${(totals?['total_weight_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                            '${(totals?['total_weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
                             Colors.teal),
                       ]),
                       const SizedBox(height: 8),
                       Row(children: [
                         _sbox('Mortality',
                             '${totals?['total_mortality'] ?? 0}b  '
-                                '${(totals?['total_mortality_kg'] as num?)?.toStringAsFixed(1) ?? '0'} kg',
+                                '${(totals?['total_mortality_kg'] as num?)?.toStringAsFixed(3) ?? '0'} kg',
                             Colors.red),
                         _sbox('Customer Returns',
                             '${totals?['total_returned'] ?? 0} b',
@@ -640,7 +640,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                               style: TextStyle(fontSize: 11, color: Colors.indigo.shade700,
                                   fontWeight: FontWeight.w600),
                             )),
-                            Text('$liveB birds  ·  ${liveKg.toStringAsFixed(1)} kg',
+                            Text('$liveB birds  ·  ${liveKg.toStringAsFixed(3)} kg',
                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
                                     color: Colors.indigo.shade700)),
                           ]),
@@ -856,7 +856,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                       Text('$birds birds', style: const TextStyle(
                           fontSize: 12, fontWeight: FontWeight.w700,
                           color: kTextMain)),
-                      Text('${kg.toStringAsFixed(1)} kg', style: const TextStyle(
+                      Text('${kg.toStringAsFixed(3)} kg', style: const TextStyle(
                           fontSize: 11, color: kTextSub)),
                     ]),
                   ]),
@@ -910,7 +910,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                               padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                               child: Row(children: [
                                 Text(
-                                    '$birds birds · ${weight.toStringAsFixed(1)} kg',
+                                    '$birds birds · ${weight.toStringAsFixed(3)} kg',
                                     style: const TextStyle(
                                         fontSize: 11, color: kTextSub)),
                                 const Spacer(),
@@ -1345,7 +1345,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
               '$mortBirds birds',
               Icons.warning_amber_rounded,
               mortBirds > 0 ? Colors.red : Colors.green,
-              sub: '${mortKg.toStringAsFixed(1)} kg')),
+              sub: '${mortKg.toStringAsFixed(3)} kg')),
       const SizedBox(width: 14),
       Expanded(
           child: _desktopKpi('Net Cash to Hand', Fmt.amount(netCash),
@@ -1608,7 +1608,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
           Text('$prefix${birds.abs()} b',
               style:
               TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: c)),
-          Text('$prefix${kg.abs().toStringAsFixed(1)} kg',
+          Text('$prefix${kg.abs().toStringAsFixed(3)} kg',
               style: TextStyle(fontSize: 12, color: c.withValues(alpha: 0.8))),
         ]),
       );
@@ -1621,7 +1621,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
         icon: Icons.receipt_long_outlined,
         trailing: Text(
             '${totals?['total_dc_birds'] ?? 0} birds · '
-                '${(totals?['total_dc_weight_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                '${(totals?['total_dc_weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
             style: const TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w700, color: kTextSub)),
         child: Column(
@@ -1690,7 +1690,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                           const SizedBox(height: 4),
                           Text(
                               '${ch['bird_count'] ?? 0} birds · '
-                                  '${(ch['net_weight'] as num?)?.toStringAsFixed(1) ?? 0} kg · '
+                                  '${(ch['net_weight'] as num?)?.toStringAsFixed(3) ?? 0} kg · '
                                   '${ch['crates_count'] ?? 0} crates',
                               style: const TextStyle(
                                   fontSize: 12, color: kTextSub)),
@@ -1739,7 +1739,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
           Expanded(
               child: _desktopStatBox(
                   'Weight',
-                  '${(totals?['total_weight_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                  '${(totals?['total_weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
                   Colors.teal)),
         ]),
         const SizedBox(height: 12),
@@ -1748,7 +1748,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
               child: _desktopStatBox(
                   'Mortality',
                   '${totals?['total_mortality'] ?? 0}b  '
-                      '${(totals?['total_mortality_kg'] as num?)?.toStringAsFixed(1) ?? '0'} kg',
+                      '${(totals?['total_mortality_kg'] as num?)?.toStringAsFixed(3) ?? '0'} kg',
                   Colors.red)),
           Expanded(
               child: _desktopStatBox('Customer Returns',
@@ -1781,7 +1781,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                           fontSize: 12,
                           color: Colors.indigo.shade700,
                           fontWeight: FontWeight.w600))),
-              Text('$liveB birds  ·  ${liveKg.toStringAsFixed(1)} kg',
+              Text('$liveB birds  ·  ${liveKg.toStringAsFixed(3)} kg',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -1880,7 +1880,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: kTextMain)),
-                Text('${kg.toStringAsFixed(1)} kg',
+                Text('${kg.toStringAsFixed(3)} kg',
                     style: const TextStyle(fontSize: 12, color: kTextSub)),
               ]),
             ]),
@@ -1931,7 +1931,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                       ]),
                       const SizedBox(height: 8),
                       Row(children: [
-                        Text('$birds birds · ${weight.toStringAsFixed(1)} kg',
+                        Text('$birds birds · ${weight.toStringAsFixed(3)} kg',
                             style: const TextStyle(
                                 fontSize: 12, color: kTextSub)),
                         const Spacer(),
@@ -2771,7 +2771,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                 Expanded(
                     child: Text(
                         isHighLoss
-                            ? 'High Weight Variance: ${lossPct.toStringAsFixed(1)}%  (${lossKg.toStringAsFixed(2)} kg)'
+                            ? 'High Weight Variance: ${lossPct.toStringAsFixed(1)}%  (${lossKg.toStringAsFixed(3)} kg)'
                             : 'All stock accounted for',
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
@@ -2837,7 +2837,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                     padding: const EdgeInsets.only(top: 2, bottom: 2),
                     child: Text(
                         '\u26a0 $unconfirmedCount deliver${unconfirmedCount == 1 ? 'y' : 'ies'} '
-                            '(${unconfirmedKg.toStringAsFixed(1)} kg) had no Bird Count entered '
+                            '(${unconfirmedKg.toStringAsFixed(3)} kg) had no Bird Count entered '
                             '\u2014 the birds figure above may be overstated by up to that many birds.',
                         style: const TextStyle(
                             fontSize: 10,
@@ -2994,7 +2994,7 @@ class _S extends ConsumerState<ShiftDetailScreen> {
                   textAlign: TextAlign.right,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c))),
           SizedBox(width: 72,
-              child: Text('$prefix${kg.abs().toStringAsFixed(1)} kg',
+              child: Text('$prefix${kg.abs().toStringAsFixed(3)} kg',
                   textAlign: TextAlign.right,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c))),
         ]),

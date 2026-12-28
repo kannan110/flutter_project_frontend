@@ -621,7 +621,7 @@ class _S extends ConsumerState<PurchaseScreen>
                         Icons.pets_outlined),
                     _ovKpi(
                         'Available Weight',
-                        '${((_stockVal!['total_available_kg'] as num?)?.toDouble() ?? 0).toStringAsFixed(0)} kg',
+                        '${((_stockVal!['total_available_kg'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg',
                         Colors.blue,
                         Icons.monitor_weight_outlined),
                     _ovKpi(
@@ -738,7 +738,7 @@ class _S extends ConsumerState<PurchaseScreen>
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w700))),
             Text(
-                '${kg.toStringAsFixed(0)} kg  @  Rs.${cost.toStringAsFixed(2)}/kg',
+                '${kg.toStringAsFixed(3)} kg  @  Rs.${cost.toStringAsFixed(2)}/kg',
                 style: const TextStyle(fontSize: 10, color: kTextSub)),
             const SizedBox(width: 10),
             Text(Fmt.amount(val),
@@ -904,7 +904,7 @@ class _S extends ConsumerState<PurchaseScreen>
           const SizedBox(height: 6),
           Row(children: [
             _hStat('Total DCs', '$dcs', kPrimary),
-            _hStat('Weight', '${kg.toStringAsFixed(0)} kg', Colors.teal),
+            _hStat('Weight', '${kg.toStringAsFixed(3)} kg', Colors.teal),
             _hStat('Pending Rate', '$pendRate',
                 pendRate > 0 ? Colors.orange : Colors.green),
             _hStat('', '', Colors.transparent),
@@ -992,15 +992,15 @@ class _S extends ConsumerState<PurchaseScreen>
                 Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: _miniAlert(
-                        'Shortage: ${shortage.toStringAsFixed(1)} kg',
+                        'Shortage: ${shortage.toStringAsFixed(3)} kg',
                         Colors.red)),
               const SizedBox(height: 8),
               Row(children: [
                 _pStat('Birds', '${p['bird_count'] ?? 0}', kPrimary),
-                _pStat('Farm Wt', '${kg.toStringAsFixed(1)} kg', Colors.blue),
+                _pStat('Farm Wt', '${kg.toStringAsFixed(3)} kg', Colors.blue),
                 _pStat(
                     'Arrival',
-                    arrWt > 0 ? '${arrWt.toStringAsFixed(1)} kg' : '--',
+                    arrWt > 0 ? '${arrWt.toStringAsFixed(3)} kg' : '--',
                     Colors.teal),
                 _pStat(
                     'Rate',
@@ -1496,9 +1496,9 @@ class _S extends ConsumerState<PurchaseScreen>
                         Row(children: [
                           _pStat(
                               'DC Weight',
-                              '${(c['dc_weight_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                              '${(c['dc_weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
                               Colors.blue),
-                          _pStat('Delivered', '${delKg.toStringAsFixed(1)} kg',
+                          _pStat('Delivered', '${delKg.toStringAsFixed(3)} kg',
                               Colors.teal),
                           _pStat(
                               'Cost/kg',
@@ -1509,7 +1509,7 @@ class _S extends ConsumerState<PurchaseScreen>
                           _pStat(
                               'Sale/kg',
                               revKg != null
-                                  ? 'Rs.${revKg.toStringAsFixed(2)}'
+                                  ? 'Rs.${revKg.toStringAsFixed(3)}'
                                   : '--',
                               Colors.purple),
                         ]),
@@ -1697,7 +1697,7 @@ class _S extends ConsumerState<PurchaseScreen>
                                 Text(
                                     '${e['farmer_name'] ?? e['farm_farmer_name'] ?? '--'}'
                                         '  |  ${dt != null ? DateFormat("d MMM").format(dt) : "--"}'
-                                        '  |  ${(e['net_weight_kg'] as num?)?.toStringAsFixed(0) ?? 0} kg',
+                                        '  |  ${(e['net_weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
                                     style: const TextStyle(
                                         fontSize: 10, color: kTextHint)),
                               ])),
@@ -1988,7 +1988,7 @@ class _S extends ConsumerState<PurchaseScreen>
         text: (p['other_cost'] as num? ?? 0).toStringAsFixed(0));
     final arrWtCtrl = TextEditingController(
         text: (p['arrival_weight_kg'] as num? ?? 0) > 0
-            ? (p['arrival_weight_kg'] as num).toStringAsFixed(2)
+            ? kgText(p['arrival_weight_kg'] as num)
             : '');
     final arrBirdCtrl = TextEditingController(
         text: (p['arrival_birds'] as num? ?? 0) > 0
@@ -2040,7 +2040,7 @@ class _S extends ConsumerState<PurchaseScreen>
                                             fontSize: 16,
                                             fontWeight: FontWeight.w800)),
                                     Text(
-                                        'DC: ${p['dc_number']}  |  ${p['farmer_name'] ?? '--'}  |  ${kg.toStringAsFixed(1)} kg',
+                                        'DC: ${p['dc_number']}  |  ${p['farmer_name'] ?? '--'}  |  ${kg.toStringAsFixed(3)} kg',
                                         style: const TextStyle(
                                             fontSize: 10, color: kTextHint)),
                                   ])),
@@ -2177,7 +2177,7 @@ class _S extends ConsumerState<PurchaseScreen>
                                     color: Colors.red, size: 14),
                                 const SizedBox(width: 6),
                                 Text(
-                                    'Weighment shortage: ${shortage.toStringAsFixed(2)} kg detected',
+                                    'Weighment shortage: ${shortage.toStringAsFixed(3)} kg detected',
                                     style: const TextStyle(
                                         fontSize: 10,
                                         color: Colors.red,
@@ -2337,14 +2337,14 @@ class _S extends ConsumerState<PurchaseScreen>
                           _detailRow(
                               'Farm Birds', '${p['bird_count'] ?? 0} birds'),
                           _detailRow(
-                              'Farm Weight', '${kg.toStringAsFixed(2)} kg'),
+                              'Farm Weight', '${kg.toStringAsFixed(3)} kg'),
                           _detailRow(
                               'Arrival Birds', '${p['arrival_birds'] ?? '--'}'),
                           _detailRow('Arrival Weight',
-                              '${arrWt > 0 ? arrWt.toStringAsFixed(2) : '--'} kg'),
+                              '${arrWt > 0 ? arrWt.toStringAsFixed(3) : '--'} kg'),
                           if ((p['shortage_kg'] as num? ?? 0) > 0)
                             _detailRow('Shortage',
-                                '${(p['shortage_kg'] as num).toStringAsFixed(2)} kg  (${p['shortage_birds']} birds)',
+                                '${(p['shortage_kg'] as num).toStringAsFixed(3)} kg  (${p['shortage_birds']} birds)',
                                 highlight: Colors.red),
                         ]),
                         _detailSection('COSTING', [
@@ -3325,7 +3325,7 @@ class _S extends ConsumerState<PurchaseScreen>
     lines.writeln(
         'Total DCs:         ${aggs?["pending_rate"] is num ? ((aggs?["total_birds"] as num?)?.toInt() ?? 0) : 0} birds');
     lines.writeln(
-        'Total Weight:      ${(aggs?["total_weight_kg"] as num?)?.toStringAsFixed(1) ?? 0} kg');
+        'Total Weight:      ${(aggs?["total_weight_kg"] as num?)?.toStringAsFixed(3) ?? 0} kg');
     lines.writeln(
         'Total Purchase:    ${Fmt.amount((aggs?["total_amount"] as num?)?.toDouble() ?? 0)}');
     lines.writeln(
@@ -3345,7 +3345,7 @@ class _S extends ConsumerState<PurchaseScreen>
           '| ${(e["dc_date"] as String? ?? "").padRight(9)}'
           '| ${(e["farmer_name"] as String? ?? "—").padRight(13)}'
           '| ${(e["bird_count"] as num? ?? 0).toString().padRight(6)}'
-          '| ${((e["net_weight_kg"] as num?)?.toStringAsFixed(1) ?? "0").padRight(7)}'
+          '| ${((e["net_weight_kg"] as num?)?.toStringAsFixed(3) ?? "0").padRight(7)}'
           '| ${((e["purchase_rate_per_kg"] as num?)?.toStringAsFixed(2) ?? "—").padRight(8)}'
           '| ${Fmt.amount((e["total_landed_cost"] as num?)?.toDouble() ?? 0).padRight(11)}'
           '| ${e["status"] ?? "—"}');

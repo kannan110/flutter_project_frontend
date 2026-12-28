@@ -161,10 +161,12 @@ class _ShiftVerificationScreenState
       (_dcSummary['verified_challans'] as num?)?.toInt() ?? 0;
 
   // ── Ensure form controllers exist for an item ───────────────────────────────
+  static String _weightText(num? kg) => kg == null ? '' : kgText(kg);
+
   void _ensureDeliveryControllers(String id, Map<String, dynamic> d) {
     _wt.putIfAbsent(id, () => TextEditingController(
-        text: (d['trader_adjusted_weight'] as num?)?.toStringAsFixed(1) ??
-            (d['delivered_total_weight'] as num?)?.toStringAsFixed(1) ?? ''));
+        text: _weightText(
+            (d['trader_adjusted_weight'] ?? d['delivered_total_weight']) as num?)));
     _birds.putIfAbsent(id, () => TextEditingController(
         text: (d['trader_adjusted_birds'] as num?)?.toString() ??
             (d['delivered_bird_count'] as num?)?.toString() ?? ''));
@@ -176,8 +178,8 @@ class _ShiftVerificationScreenState
 
   void _ensureChallanControllers(String id, Map<String, dynamic> dc) {
     _dcWt.putIfAbsent(id, () => TextEditingController(
-        text: (dc['dc_adjusted_weight'] as num?)?.toStringAsFixed(1) ??
-            (dc['net_weight'] as num?)?.toStringAsFixed(1) ?? ''));
+        text: _weightText(
+            (dc['dc_adjusted_weight'] ?? dc['net_weight']) as num?)));
     _dcBirds.putIfAbsent(id, () => TextEditingController(
         text: (dc['dc_adjusted_birds'] as num?)?.toString() ??
             (dc['bird_count'] as num?)?.toString() ?? ''));
@@ -299,7 +301,7 @@ class _ShiftVerificationScreenState
         final stockUpdated = (res as Map?)?['stock_updated'] == true;
         final parts = <String>[];
         if (adjustedBirds != null) parts.add('$adjustedBirds birds');
-        if (adjustedWt    != null) parts.add('${adjustedWt.toStringAsFixed(1)} kg');
+        if (adjustedWt    != null) parts.add('${adjustedWt.toStringAsFixed(3)} kg');
         final msg = stockUpdated
             ? '✅ Confirmed ${parts.join(' · ')} — agent stock updated'
             : parts.isNotEmpty
@@ -570,8 +572,8 @@ class _ShiftVerificationScreenState
                 color: kTextHint, letterSpacing: 0.8)),
         const SizedBox(height: 12),
         Row(children: [
-          _kpi('DC Weight', '${dcKg.toStringAsFixed(1)} kg',   Colors.blue),
-          _kpi('Delivered', '${totalKg.toStringAsFixed(1)} kg', kNavy),
+          _kpi('DC Weight', '${dcKg.toStringAsFixed(3)} kg',   Colors.blue),
+          _kpi('Delivered', '${totalKg.toStringAsFixed(3)} kg', kNavy),
           _kpi('Cash',     Fmt.amount(totalCash),               Colors.green),
         ]),
         if (hasDisc || hasAdj) ...[
@@ -583,7 +585,7 @@ class _ShiftVerificationScreenState
                 '$_discrepancyCount discrepancy(s) flagged — review before approving'),
           if (hasAdj)
             _alertRow(Icons.edit_outlined, Colors.blue,
-                'Trader adjustments: ${adjKg.toStringAsFixed(1)} kg corrected'),
+                'Trader adjustments: ${adjKg.toStringAsFixed(3)} kg corrected'),
         ],
         if (!_verificationComplete) ...[
           const SizedBox(height: 8),
@@ -671,8 +673,8 @@ class _ShiftVerificationScreenState
                             fontSize: 13, fontWeight: FontWeight.w800)),
                     Text('$farmerName  ·  $birds birds'
                         '${adjBirds != null ? ' → $adjBirds birds' : ''}'
-                        '  ·  ${netWt.toStringAsFixed(1)} kg'
-                        '${adjWt != null ? ' → ${adjWt.toStringAsFixed(1)} kg' : ''}',
+                        '  ·  ${netWt.toStringAsFixed(3)} kg'
+                        '${adjWt != null ? ' → ${adjWt.toStringAsFixed(3)} kg' : ''}',
                         style: const TextStyle(fontSize: 11, color: kTextSub)),
                   ])),
               if (verified)
@@ -755,9 +757,9 @@ class _ShiftVerificationScreenState
 
                   // DC details
                   if (grossWt != null)
-                    _detailRow('Gross weight', '${grossWt.toStringAsFixed(1)} kg'),
+                    _detailRow('Gross weight', '${grossWt.toStringAsFixed(3)} kg'),
                   _detailRow('Bird count (recorded)', '$birds birds'),
-                  _detailRow('Net weight (recorded)', '${netWt.toStringAsFixed(1)} kg'),
+                  _detailRow('Net weight (recorded)', '${netWt.toStringAsFixed(3)} kg'),
                   if (dc['dc_verification_notes'] != null)
                     _detailRow('Previous notes',
                         dc['dc_verification_notes'] as String),
@@ -787,7 +789,7 @@ class _ShiftVerificationScreenState
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                       labelText: 'Confirmed Net Weight (kg)',
-                      hintText: netWt.toStringAsFixed(1),
+                      hintText: netWt.toStringAsFixed(3),
                       suffixText: 'kg',
                       helperText: 'Edit only if DC weight differs from weighment slip',
                     ),
@@ -957,8 +959,8 @@ class _ShiftVerificationScreenState
                             ),
                         ]),
                         Text(
-                          '$birds birds  ·  ${wt.toStringAsFixed(1)} kg'
-                              '${adjWt != null ? ' → ${adjWt.toStringAsFixed(1)} kg' : ''}'
+                          '$birds birds  ·  ${wt.toStringAsFixed(3)} kg'
+                              '${adjWt != null ? ' → ${adjWt.toStringAsFixed(3)} kg' : ''}'
                               '  ·  ${Fmt.amount(cash)}',
                           style: const TextStyle(fontSize: 11, color: kTextSub),
                         ),
@@ -1032,7 +1034,7 @@ class _ShiftVerificationScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Delivery details
-                  _detailRow('Agent entered', '${wt.toStringAsFixed(1)} kg  ·  $birds birds'),
+                  _detailRow('Agent entered', '${wt.toStringAsFixed(3)} kg  ·  $birds birds'),
                   if (d['mortality_birds'] != null && mortalityB > 0)
                     _detailRow('Mortality', '$mortalityB birds'),
                   if (lossPct > 0)

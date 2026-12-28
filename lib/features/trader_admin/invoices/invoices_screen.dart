@@ -198,7 +198,7 @@ class _S extends ConsumerState<InvoicesScreen> {
           width:     90,
           alignment: Alignment.centerRight,
           cellBuilder: (inv) => Text(
-            '${(inv['quantity_kg'] as num?)?.toStringAsFixed(1) ?? '0'} kg',
+            '${(inv['quantity_kg'] as num?)?.toStringAsFixed(3) ?? '0'} kg',
             style: const TextStyle(fontSize: 13, color: kTextSub),
           ),
         ),
@@ -345,7 +345,7 @@ class _InvoiceCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 11, color: kTextHint)),
             Text(
               '${invoice['bird_count'] ?? 0} birds · '
-                  '${(invoice['quantity_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                  '${(invoice['quantity_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
               style: const TextStyle(fontSize: 11, color: kTextSub),
             ),
           ])),

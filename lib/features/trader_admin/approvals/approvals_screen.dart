@@ -435,7 +435,7 @@ class _S extends ConsumerState<ApprovalsScreen> {
             final w = ((d['received_total_weight'] ?? d['delivered_total_weight']) as num?)
                 ?.toDouble() ?? 0;
             return Text(
-              w > 0 ? '${w.toStringAsFixed(1)} kg' : '—',
+              w > 0 ? '${w.toStringAsFixed(3)} kg' : '—',
               style: const TextStyle(fontSize: 13, color: kTextSub),
             );
           },
@@ -665,7 +665,7 @@ class _ApprovalCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Row(children: [
-              _chip('${w.toStringAsFixed(1)} kg', Icons.scale_outlined, Colors.teal),
+              _chip('${w.toStringAsFixed(3)} kg', Icons.scale_outlined, Colors.teal),
               if (birds > 0) ...[const SizedBox(width: 8),
                 _chip('$birds birds', Icons.egg_alt_outlined, kNavy)],
               if (cash > 0) ...[const SizedBox(width: 8),

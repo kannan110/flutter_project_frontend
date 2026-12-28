@@ -408,7 +408,7 @@ class _S extends ConsumerState<StockScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('birds available now',
                     style: TextStyle(fontSize: 13, color: kTextSub)),
-                Text('${p.availableKg.toStringAsFixed(1)} kg available',
+                Text('${p.availableKg.toStringAsFixed(3)} kg available',
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -444,17 +444,17 @@ class _S extends ConsumerState<StockScreen> {
                       _stockStat(
                           'In-House',
                           '${p.inHouseBirds}',
-                          '${p.inHouseKg.toStringAsFixed(0)} kg',
+                          '${p.inHouseKg.toStringAsFixed(3)} kg',
                           p.inHouseBirds > 0 ? Colors.teal : kTextHint),
                       _stockStat(
                           'With Agents',
                           '${p.agentBirds}',
-                          '${p.agentKg.toStringAsFixed(0)} kg',
+                          '${p.agentKg.toStringAsFixed(3)} kg',
                           p.agentBirds > 0 ? Colors.orange : kTextHint),
                       _stockStat(
                           'Total Available',
                           '${p.availableBirds}',
-                          '${p.availableKg.toStringAsFixed(0)} kg',
+                          '${p.availableKg.toStringAsFixed(3)} kg',
                           p.isNegative
                               ? Colors.red
                               : p.hasLowStock
@@ -466,15 +466,15 @@ class _S extends ConsumerState<StockScreen> {
               // Secondary: system-wide totals
               Row(children: [
                 _stockStat('Total Purchased', '${p.totalInBirds}',
-                    '${p.totalInKg.toStringAsFixed(0)} kg', Colors.blue),
+                    '${p.totalInKg.toStringAsFixed(3)} kg', Colors.blue),
                 _stockStat('Total Sold', '${p.totalOutBirds}',
-                    '${p.totalOutKg.toStringAsFixed(0)} kg', kPrimary),
+                    '${p.totalOutKg.toStringAsFixed(3)} kg', kPrimary),
                 _stockStat('Mortality', '${p.mortalityBirds}', '',
                     p.mortalityBirds > 0 ? Colors.red : kTextHint),
                 _stockStat(
                     'Shrinkage',
                     p.shrinkageKg > 0
-                        ? '${p.shrinkageKg.toStringAsFixed(1)} kg'
+                        ? '${p.shrinkageKg.toStringAsFixed(3)} kg'
                         : '—',
                     '',
                     p.shrinkageKg > 0 ? Colors.deepOrange : kTextHint),
@@ -627,7 +627,7 @@ class _S extends ConsumerState<StockScreen> {
                                 fontWeight: FontWeight.w700,
                                 color: c)),
                         if (kg > 0)
-                          Text('${kg.toStringAsFixed(1)} kg',
+                          Text('${kg.toStringAsFixed(3)} kg',
                               style: const TextStyle(
                                   fontSize: 10, color: kTextHint)),
                         if (date != null)
@@ -768,7 +768,7 @@ class _S extends ConsumerState<StockScreen> {
                             bottom: Radius.circular(12))),
                     child: Row(children: [
                       _dcStat('Birds', '$birds', kPrimary),
-                      _dcStat('Net Wt', '${net.toStringAsFixed(1)} kg',
+                      _dcStat('Net Wt', '${net.toStringAsFixed(3)} kg',
                           Colors.teal),
                       _dcStat('Crates', '$crates', Colors.blue),
                       _dcStat(

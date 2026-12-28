@@ -305,7 +305,7 @@ class _S extends ConsumerState<AgentMyOrdersScreen> {
         ]),
         const SizedBox(height: 8),
         Text(
-            '${birds != null ? '$birds birds · ' : ''}${weight.toStringAsFixed(1)} kg'
+            '${birds != null ? '$birds birds · ' : ''}${weight.toStringAsFixed(3)} kg'
                 '${amount > 0 ? ' · ${Fmt.amount(amount)}' : ''}',
             style: const TextStyle(fontSize: 12, color: kTextSub)),
         if (bucket == _Bucket.cancelled && notes != null && notes.isNotEmpty)

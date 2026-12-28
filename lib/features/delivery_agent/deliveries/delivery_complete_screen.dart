@@ -348,7 +348,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
 
                     showSuccess(
                       context,
-                      '✓ Weight loaded: ${result.totalNetWt.toStringAsFixed(2)} kg',
+                      '✓ Weight loaded: ${result.totalNetWt.toStringAsFixed(3)} kg',
                     );
                   });
                 })));
@@ -454,7 +454,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                                           fontSize: 16,
                                           fontWeight: FontWeight.w800)),
                                   Text(
-                                      '$_remainingBirds birds · ${_remainingWeight.toStringAsFixed(1)} kg remaining',
+                                      '$_remainingBirds birds · ${_remainingWeight.toStringAsFixed(3)} kg remaining',
                                       style: const TextStyle(
                                           fontSize: 12, color: kTextSub)),
                                 ])),
@@ -758,8 +758,8 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
       final ok = await confirmDialog(context,
           title: 'Partial Delivery',
           message:
-          'Delivering: $_deliveryBirds birds · ${weight.toStringAsFixed(1)} kg\n\n'
-              'Remaining: $_remainingBirds birds · ${_remainingWeight.toStringAsFixed(1)} kg\n\n'
+          'Delivering: $_deliveryBirds birds · ${weight.toStringAsFixed(3)} kg\n\n'
+              'Remaining: $_remainingBirds birds · ${_remainingWeight.toStringAsFixed(3)} kg\n\n'
               'The remaining will be queued as a new delivery for this shop.',
           confirmText: 'Confirm Partial',
           confirmColor: Colors.orange);
@@ -1013,7 +1013,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                                             color: Colors.orange,
                                             fontSize: 13)),
                                     Text(
-                                        'Remaining: $_orderBirds birds · ${_orderWeight.toStringAsFixed(1)} kg to deliver',
+                                        'Remaining: $_orderBirds birds · ${_orderWeight.toStringAsFixed(3)} kg to deliver',
                                         style: const TextStyle(
                                             fontSize: 11, color: Colors.orange)),
                                   ])),
@@ -1033,7 +1033,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                             child: Text(
-                                '${isAlreadyPartial ? 'Remaining' : 'Order'}: $_orderBirds birds · ${_orderWeight.toStringAsFixed(1)} kg',
+                                '${isAlreadyPartial ? 'Remaining' : 'Order'}: $_orderBirds birds · ${_orderWeight.toStringAsFixed(3)} kg',
                                 style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.purple,
@@ -1055,7 +1055,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                               child: Text(
-                                  'Batch DC: $_dcBirds birds · ${_dcWeight.toStringAsFixed(1)} kg'
+                                  'Batch DC: $_dcBirds birds · ${_dcWeight.toStringAsFixed(3)} kg'
                                       '${_avgBirdWeightG > 0 ? ' · Avg ${_avgBirdWeightG.toStringAsFixed(0)}g/bird' : ''}',
                                   style: const TextStyle(
                                       fontSize: 12,
@@ -1301,7 +1301,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                               Row(children: [
                                 _splitStat(
                                     '✅ Delivering Now',
-                                    '$_deliveryBirds birds\n${_deliveryWeight.toStringAsFixed(1)} kg',
+                                    '$_deliveryBirds birds\n${_deliveryWeight.toStringAsFixed(3)} kg',
                                     Colors.green),
                                 Container(
                                     width: 1,
@@ -1311,7 +1311,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                                         horizontal: 10)),
                                 _splitStat(
                                     '⏳ Remaining (queued)',
-                                    '$_remainingBirds birds\n${_remainingWeight.toStringAsFixed(1)} kg',
+                                    '$_remainingBirds birds\n${_remainingWeight.toStringAsFixed(3)} kg',
                                     _remainingBirds > 0
                                         ? Colors.orange
                                         : Colors.grey),
@@ -1372,15 +1372,15 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                           Row(children: [
                             _lossStat(
                                 'Batch DC Wt',
-                                '${_dcWeightForLoss.toStringAsFixed(1)} kg',
+                                '${_dcWeightForLoss.toStringAsFixed(3)} kg',
                                 Colors.blue),
                             _lossStat(
                                 'Delivered',
-                                '${_deliveryWeight.toStringAsFixed(1)} kg',
+                                '${_deliveryWeight.toStringAsFixed(3)} kg',
                                 kPrimary),
                             _lossStat(
                                 'Est. Loss',
-                                '${_transportLossKg.toStringAsFixed(2)} kg',
+                                '${_transportLossKg.toStringAsFixed(3)} kg',
                                 Colors.orange),
                             _lossStat(
                                 'Est. %',
@@ -1469,7 +1469,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                                 color: Colors.red.shade50,
                                 borderRadius: BorderRadius.circular(8)),
                             child: Text(
-                                'Mortality weight ≈ ${_mortalityWtKg.toStringAsFixed(2)} kg'
+                                'Mortality weight ≈ ${_mortalityWtKg.toStringAsFixed(3)} kg'
                                     '${_avgBirdWeightG > 0 ? ' ($_mortalityBirds × ${_avgBirdWeightG.toStringAsFixed(0)}g)' : ''}',
                                 style: const TextStyle(
                                     fontSize: 12,
@@ -2020,7 +2020,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
         // Order info
         Row(children: [
           _simpleHeroStat('📦', '$_orderBirds', 'birds'),
-          _simpleHeroStat('⚖️', _orderWeight.toStringAsFixed(1), 'kg'),
+          _simpleHeroStat('⚖️', _orderWeight.toStringAsFixed(3), 'kg'),
           if (_dcBirds > 0) _simpleHeroStat('📋', '$_dcBirds', 'DC birds'),
         ]),
         if (isAlreadyPartial) ...[
@@ -2146,7 +2146,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                       _selectedOrderItemId = itemId;
                       // Auto-populate delivery fields with this item's ordered qty
                       _birdsCtrl.text = birds.toString();
-                      _weightCtrl.text = kg.toStringAsFixed(1);
+                      _weightCtrl.text = kgText(kg);
                     });
                   },
                   child: Container(
@@ -2174,7 +2174,7 @@ class _S extends ConsumerState<DeliveryCompleteScreen> {
                           Text(name,
                               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
                                   color: isSelected ? color : kTextMain)),
-                          Text('$birds birds  ·  ${kg.toStringAsFixed(1)} kg ordered',
+                          Text('$birds birds  ·  ${kg.toStringAsFixed(3)} kg ordered',
                               style: const TextStyle(fontSize: 11, color: kTextSub)),
                         ],
                       )),

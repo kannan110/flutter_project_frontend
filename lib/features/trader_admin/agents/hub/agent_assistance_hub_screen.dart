@@ -215,7 +215,7 @@ class _AgentAssistanceHubScreenState
           type: 'dc',
           label: 'DC: ${dc['dc_number'] ?? '—'} — ${dc['farmer_name'] ?? '—'}',
           detail:
-          '${(dc['bird_count'] as num?)?.toInt() ?? 0} birds · ${((dc['net_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(1)} kg',
+          '${(dc['bird_count'] as num?)?.toInt() ?? 0} birds · ${((dc['net_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg',
           time: DateTime.tryParse(dc['created_at'] as String? ?? ''),
           actorType: 'agent',
           color: Colors.blue,
@@ -248,7 +248,7 @@ class _AgentAssistanceHubScreenState
           label: 'Delivered → $shop',
           detail:
           '${(d['delivered_bird_count'] as num?)?.toInt() ?? 0} birds · '
-              '${((d['delivered_total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(1)} kg · '
+              '${((d['delivered_total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg · '
               '${Fmt.amount(((d['collected_amount'] as num?)?.toDouble() ?? 0))}',
           time: DateTime.tryParse(d['delivered_at'] as String? ?? ''),
           actorType: actor,
@@ -275,7 +275,7 @@ class _AgentAssistanceHubScreenState
           label: isOut ? 'Transferred OUT birds' : 'Received IN birds',
           detail:
           '${(t['bird_count'] as num?)?.toInt() ?? 0} birds · '
-              '${((t['weight_kg'] as num?)?.toDouble() ?? 0).toStringAsFixed(1)} kg',
+              '${((t['weight_kg'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg',
           time: DateTime.tryParse(t['created_at'] as String? ?? ''),
           actorType: 'agent',
           color: Colors.purple,
@@ -431,7 +431,7 @@ class _AgentAssistanceHubScreenState
                   final birds =
                       (o['estimated_birds'] as num?)?.toInt() ?? 0;
                   final kg = (o['total_quantity'] as num?)
-                      ?.toStringAsFixed(1) ?? '—';
+                      ?.toStringAsFixed(3) ?? '—';
                   return Material(type: MaterialType.transparency, child: ListTile(
                     leading: CircleAvatar(
                       backgroundColor:
@@ -925,7 +925,7 @@ class _AgentAssistanceHubScreenState
             Row(
               children: [
                 _heroStat('🐔', '$_stockBirds', 'Stock',
-                    subValue: '${_stockKg.toStringAsFixed(2)} Kg'),
+                    subValue: '${_stockKg.toStringAsFixed(3)} Kg'),
                 _heroStat('🚛', '$_todayDelivered', 'Delivered'),
                 _heroStat(
                     '💰', Fmt.amount(_todayCash), 'Collected'),
@@ -993,7 +993,7 @@ class _AgentAssistanceHubScreenState
                                         style: const TextStyle(
                                             fontSize: 11,
                                             color: Colors.white70)),
-                                    Text('• ${kg.toStringAsFixed(2)} Kg',
+                                    Text('• ${kg.toStringAsFixed(3)} Kg',
                                         style: const TextStyle(
                                             fontSize: 11,
                                             color: Colors.white70)),
@@ -1667,7 +1667,7 @@ class _AgentAssistanceHubScreenState
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w700)),
                 Text(
-                    '$birds birds · ${weight.toStringAsFixed(1)} kg',
+                    '$birds birds · ${weight.toStringAsFixed(3)} kg',
                     style: const TextStyle(
                         fontSize: 11, color: kTextHint)),
               ],
@@ -2241,7 +2241,7 @@ class _InstantOrderSheetState extends ConsumerState<_InstantOrderSheet> {
       context,
       title: 'Create Instant Order',
       message: '${_selRetailer!['shop_name']}\n'
-          'Birds: $_birds  ·  Weight: ${_weight.toStringAsFixed(1)} kg\n'
+          'Birds: $_birds  ·  Weight: ${_weight.toStringAsFixed(3)} kg\n'
           '${_rate > 0 ? 'Amount: ${Fmt.amount(_total)}\n' : ''}'
           'Payment: $_payMode\n\n'
           'Acting on behalf of ${widget.agentName}.',

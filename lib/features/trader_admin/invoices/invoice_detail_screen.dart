@@ -242,7 +242,7 @@ class _S extends State<InvoiceDetailScreen> {
 
         buf.writeln('🐔 *$name*');
         if (birds > 0) buf.writeln('   Birds: $birds');
-        buf.writeln('   Weight: ${wt.toStringAsFixed(2)} kg');
+        buf.writeln('   Weight: ${wt.toStringAsFixed(3)} kg');
         buf.writeln('   Rate:   $rLabel');
         buf.writeln('   Amount: ${Fmt.amount(lineT)}');
         buf.writeln();
@@ -252,7 +252,7 @@ class _S extends State<InvoiceDetailScreen> {
       final rate = (inv['price_per_kg'] as num?)?.toDouble() ?? 0;
       final birds = (inv['bird_count'] as num?)?.toInt() ?? 0;
       if (birds > 0) buf.writeln('🐔 Birds: $birds');
-      buf.writeln('⚖️  Weight: ${kg.toStringAsFixed(2)} kg');
+      buf.writeln('⚖️  Weight: ${kg.toStringAsFixed(3)} kg');
       buf.writeln('💰 Rate:   ₹${rate.toStringAsFixed(2)}/kg');
       buf.writeln();
     }
@@ -377,7 +377,7 @@ class _S extends State<InvoiceDetailScreen> {
                   return pw.TableRow(children: [
                     _pdfCell(name, PdfColors.white),
                     _pdfCell(birds > 0 ? '$birds' : '—', PdfColors.white),
-                    _pdfCell(wt.toStringAsFixed(2), PdfColors.white),
+                    _pdfCell(wt.toStringAsFixed(3), PdfColors.white),
                     _pdfCell(rLabel, PdfColors.white, fontSize: 8),
                     _pdfCell('₹${lineT.toStringAsFixed(2)}', PdfColors.white),
                   ]);
@@ -386,7 +386,7 @@ class _S extends State<InvoiceDetailScreen> {
                 pw.TableRow(children: [
                   _pdfCell(inv['product_name'] as String? ?? 'Broiler', bgLight),
                   _pdfCell('${(inv['bird_count'] as num?)?.toInt() ?? 0}', bgLight),
-                  _pdfCell((inv['quantity_kg'] as num?)?.toStringAsFixed(2) ?? '0', bgLight),
+                  _pdfCell((inv['quantity_kg'] as num?)?.toStringAsFixed(3) ?? '0', bgLight),
                   _pdfCell('₹${(inv['price_per_kg'] as num?)?.toStringAsFixed(2) ?? '0'}/kg', bgLight),
                   _pdfCell('₹${sub.toStringAsFixed(2)}', bgLight),
                 ]),
@@ -404,10 +404,10 @@ class _S extends State<InvoiceDetailScreen> {
                 decoration: pw.BoxDecoration(color: bgLight, borderRadius: pw.BorderRadius.circular(4)),
                 child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceAround, children: [
                   if (boxCount != null) _pdfWeightStat('Box Count', '$boxCount', grey),
-                  if (grossWtInv != null) _pdfWeightStat('Gross Weight', '${grossWtInv.toStringAsFixed(2)} kg', grey),
-                  if (emptyWtInv != null) _pdfWeightStat('Empty Weight', '${emptyWtInv.toStringAsFixed(2)} kg', grey),
+                  if (grossWtInv != null) _pdfWeightStat('Gross Weight', '${grossWtInv.toStringAsFixed(3)} kg', grey),
+                  if (emptyWtInv != null) _pdfWeightStat('Empty Weight', '${emptyWtInv.toStringAsFixed(3)} kg', grey),
                   if (grossWtInv != null && emptyWtInv != null)
-                    _pdfWeightStat('Net Weight', '${WeightCalc.net(grossWtInv, emptyWtInv).toStringAsFixed(2)} kg', primary),
+                    _pdfWeightStat('Net Weight', '${WeightCalc.net(grossWtInv, emptyWtInv).toStringAsFixed(3)} kg', primary),
                 ]),
               ),
               pw.SizedBox(height: 16),
@@ -758,7 +758,7 @@ class _S extends State<InvoiceDetailScreen> {
                   // Stats row
                   Row(children: [
                     if (iBirds > 0) _itemCol('Birds', '$iBirds', kSuccess),
-                    _itemCol('Weight', '${iWt.toStringAsFixed(2)} kg', kNavy),
+                    _itemCol('Weight', '${iWt.toStringAsFixed(3)} kg', kNavy),
                   ]),
                   const SizedBox(height: 6),
 
@@ -785,7 +785,7 @@ class _S extends State<InvoiceDetailScreen> {
                         color: kNavy.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(6)),
                     child: Text(
-                        '${iWt.toStringAsFixed(2)} kg × '
+                        '${iWt.toStringAsFixed(3)} kg × '
                             '₹${((item['applied_rate'] as num?)?.toStringAsFixed(2) ?? '0')} = ${Fmt.amount(iTotal)}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
@@ -811,10 +811,10 @@ class _S extends State<InvoiceDetailScreen> {
           if (hasWeightBreakdown) ...[
             const Divider(height: 18),
             if (boxCount != null) InfoRow('Box Count', '$boxCount'),
-            if (grossWtInv != null) InfoRow('Gross Weight', '${grossWtInv.toStringAsFixed(2)} kg'),
-            if (emptyWtInv != null) InfoRow('Empty Weight', '${emptyWtInv.toStringAsFixed(2)} kg'),
+            if (grossWtInv != null) InfoRow('Gross Weight', '${grossWtInv.toStringAsFixed(3)} kg'),
+            if (emptyWtInv != null) InfoRow('Empty Weight', '${emptyWtInv.toStringAsFixed(3)} kg'),
             if (grossWtInv != null && emptyWtInv != null)
-              InfoRow('Net Weight', '${WeightCalc.net(grossWtInv, emptyWtInv).toStringAsFixed(2)} kg'),
+              InfoRow('Net Weight', '${WeightCalc.net(grossWtInv, emptyWtInv).toStringAsFixed(3)} kg'),
           ],
 
           // Summary totals
@@ -888,7 +888,7 @@ class _S extends State<InvoiceDetailScreen> {
                   Row(children: [
                     Expanded(
                       child: _returnStat('Total Returned',
-                          '${totalReturnedBirds > 0 ? '$totalReturnedBirds birds · ' : ''}${totalReturnedKg.toStringAsFixed(1)} kg',
+                          '${totalReturnedBirds > 0 ? '$totalReturnedBirds birds · ' : ''}${totalReturnedKg.toStringAsFixed(3)} kg',
                           Colors.orange),
                     ),
                     Expanded(
@@ -897,7 +897,7 @@ class _S extends State<InvoiceDetailScreen> {
                     ),
                   ]),
                   const SizedBox(height: 8),
-                  _returnStat('Net Delivered Quantity', '${netKg.toStringAsFixed(1)} kg', kSuccess),
+                  _returnStat('Net Delivered Quantity', '${netKg.toStringAsFixed(3)} kg', kSuccess),
                   const Divider(height: 18),
                   ..._creditNotesForInvoice.map((cn) {
                     final ret = cn['return_entries'] as Map<String, dynamic>?;

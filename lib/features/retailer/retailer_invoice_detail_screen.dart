@@ -177,7 +177,7 @@ class _RetailerInvoiceDetailScreenState extends State<RetailerInvoiceDetailScree
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: kPrimary)),
                   ]),
                   const SizedBox(height: 4),
-                  Text('${birds > 0 ? "$birds birds · " : ""}${weight.toStringAsFixed(2)} kg',
+                  Text('${birds > 0 ? "$birds birds · " : ""}${weight.toStringAsFixed(3)} kg',
                       style: const TextStyle(fontSize: 11, color: kTextSub)),
                   if (it['rate_label'] != null)
                     Text(it['rate_label'] as String,
@@ -197,10 +197,10 @@ class _RetailerInvoiceDetailScreenState extends State<RetailerInvoiceDetailScree
                     border: Border.all(color: kBorderLight)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (boxCount != null) _row('Box Count', '$boxCount'),
-                  if (grossWt != null) _row('Gross Weight', '${grossWt.toStringAsFixed(2)} kg'),
-                  if (emptyWt != null) _row('Empty Weight', '${emptyWt.toStringAsFixed(2)} kg'),
+                  if (grossWt != null) _row('Gross Weight', '${grossWt.toStringAsFixed(3)} kg'),
+                  if (emptyWt != null) _row('Empty Weight', '${emptyWt.toStringAsFixed(3)} kg'),
                   if (grossWt != null && emptyWt != null)
-                    _row('Net Weight', '${WeightCalc.net(grossWt, emptyWt).toStringAsFixed(2)} kg'),
+                    _row('Net Weight', '${WeightCalc.net(grossWt, emptyWt).toStringAsFixed(3)} kg'),
                 ])),
           ],
 

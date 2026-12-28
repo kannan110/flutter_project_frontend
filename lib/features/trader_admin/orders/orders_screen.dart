@@ -506,7 +506,7 @@ class _OrderCard extends StatelessWidget {
                 _stat(Icons.egg_alt_outlined, '$birds birds', kNavy),
               if (weight > 0) ...[
                 const SizedBox(width: 14),
-                _stat(Icons.scale_outlined, '${weight.toStringAsFixed(1)} kg',
+                _stat(Icons.scale_outlined, '${weight.toStringAsFixed(3)} kg',
                     Colors.teal),
               ],
               const Spacer(),

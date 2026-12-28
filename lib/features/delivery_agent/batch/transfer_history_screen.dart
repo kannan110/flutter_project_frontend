@@ -179,7 +179,7 @@ class _S extends ConsumerState<TransferHistoryScreen> {
                               Row(children: [
                                 _chip('$birds birds', Icons.set_meal_outlined),
                                 const SizedBox(width: 12),
-                                _chip('${weight.toStringAsFixed(1)} kg',
+                                _chip('${weight.toStringAsFixed(3)} kg',
                                     Icons.balance_outlined),
                               ]),
                               if (reason != null && reason.isNotEmpty) ...[

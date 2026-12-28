@@ -753,7 +753,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
 
     final itemSummary = activeLines
         .map((l) =>
-    '${l.product!['name']}: ${l.birds > 0 ? '${l.birds} birds, ' : ''}${l.weight.toStringAsFixed(1)} kg'
+    '${l.product!['name']}: ${l.birds > 0 ? '${l.birds} birds, ' : ''}${l.weight.toStringAsFixed(3)} kg'
         '${l.billRate != null ? ' @ ₹${_fmtRate(l.billRate!)}/kg${l.rateEdited ? ' (edited)' : ''}' : ''}')
         .join('\n');
 
@@ -897,7 +897,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
       if (mounted) {
         _startNextEntry(
             'Delivery saved — ${_selRetailer!['shop_name']}\n'
-                '${activeLines.length} product(s) · ${totalWeight.toStringAsFixed(1)} kg'
+                '${activeLines.length} product(s) · ${totalWeight.toStringAsFixed(3)} kg'
                 '${docNo != null ? ' · Doc No: $docNo' : ''}$approvalNote',
             needsApproval: approvalFailed);
         widget.onDone();
@@ -1131,7 +1131,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
                   borderRadius: BorderRadius.circular(kRadiusInner),
                 ),
                 child: Text(
-                  'Total: $_totalBirds birds · ${_totalWeight.toStringAsFixed(1)} kg',
+                  'Total: $_totalBirds birds · ${_totalWeight.toStringAsFixed(3)} kg',
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w700, color: kNavy),
                 ),
@@ -1469,6 +1469,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 SingleDecimalFormatter(onInvalid: _showDecimalWarning),
+                ...kgInputFormatters,
               ],
               onChanged: () {
                 setState(() {});
@@ -1481,8 +1482,8 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
         Text(
           rootName.isNotEmpty && rootName != name
               ? 'Available for $rootName group: ${family.availableBirds} birds · '
-              '${family.availableKg.toStringAsFixed(1)} kg'
-              : 'Available: ${family.availableBirds} birds · ${family.availableKg.toStringAsFixed(1)} kg',
+              '${family.availableKg.toStringAsFixed(3)} kg'
+              : 'Available: ${family.availableBirds} birds · ${family.availableKg.toStringAsFixed(3)} kg',
           style: TextStyle(
             fontSize: 11,
             color: short ? kError : kTextHint,
@@ -1511,7 +1512,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
                 const Icon(Icons.home_work_outlined, size: 14, color: kTextHint),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text('In-House Stock — $birds Birds · ${kg.toStringAsFixed(2)} Kg',
+                  child: Text('In-House Stock — $birds Birds · ${kg.toStringAsFixed(3)} Kg',
                       style: const TextStyle(
                           fontSize: 11, fontWeight: FontWeight.w700, color: kTextSub)),
                 ),
@@ -1618,7 +1619,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
           const SizedBox(width: 8),
           Expanded(
             child: Text('$name — ${line.birds > 0 ? '${line.birds} birds · ' : ''}'
-                '${line.weight.toStringAsFixed(1)} kg'),
+                '${line.weight.toStringAsFixed(3)} kg'),
           ),
           IconButton(
             onPressed: () => setState(() => _activeIdx = idx),
@@ -1695,7 +1696,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
     final net = _computedNetWeight;
     if (net != null && _lines.length == 1) {
       setState(() {
-        _lines[0].weightCtrl.text = net.toStringAsFixed(2);
+        _lines[0].weightCtrl.text = kgText(net);
         _fetchRate(0);
       });
     }
@@ -1775,7 +1776,7 @@ class _AgentQuickEntrySheetState extends ConsumerState<AgentQuickEntrySheet> {
         if (net != null) ...[
           const SizedBox(height: 8),
           Text(
-            'Net = ${_grossWeight!.toStringAsFixed(2)} − ${_emptyWeight!.toStringAsFixed(2)} = ${net.toStringAsFixed(2)} kg'
+            'Net = ${_grossWeight!.toStringAsFixed(3)} − ${_emptyWeight!.toStringAsFixed(3)} = ${net.toStringAsFixed(3)} kg'
                 '${_lines.length == 1 ? ' (auto-filled into Delivered Weight below)' : _lines.length > 1 ? ' — split manually per product below' : ''}',
             style: const TextStyle(fontSize: 11, color: kNavy, fontWeight: FontWeight.w600),
           ),

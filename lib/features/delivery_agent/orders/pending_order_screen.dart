@@ -241,7 +241,7 @@ class _S extends ConsumerState<PendingOrderScreen> {
       if (!mounted) return;
       showSuccess(context,
           created == 1
-              ? 'Order submitted for approval!\n$retailerName — ${validLines.first.kg.toStringAsFixed(1)} kg'
+              ? 'Order submitted for approval!\n$retailerName — ${validLines.first.kg.toStringAsFixed(3)} kg'
               : '$created orders submitted for approval for $retailerName');
 
       // Stay on this screen and refresh — the agent should see their orders
@@ -483,7 +483,7 @@ class _S extends ConsumerState<PendingOrderScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               _summStat('Birds', '$_totalBirds'),
-              _summStat('Weight', '${_totalKg.toStringAsFixed(1)} kg'),
+              _summStat('Weight', '${_totalKg.toStringAsFixed(3)} kg'),
               _summStat('Est. Total', _totalEst > 0 ? Fmt.amount(_totalEst) : '—'),
             ]),
             const SizedBox(height: 10),
@@ -723,7 +723,7 @@ class _S extends ConsumerState<PendingOrderScreen> {
                               color: isActive ? kPrimary : Colors.black87))),
                   Expanded(
                       flex: 3,
-                      child: Text('${line.b > 0 ? '${line.b} birds · ' : ''}${line.kg.toStringAsFixed(0)} kg',
+                      child: Text('${line.b > 0 ? '${line.b} birds · ' : ''}${line.kg.toStringAsFixed(3)} kg',
                           style: const TextStyle(fontSize: 11, color: kTextSub))),
                   GestureDetector(
                       onTap: () => setState(() => _activeIdx = idx),

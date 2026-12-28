@@ -370,14 +370,14 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
         final name = (item['master_products'] as Map?)?['name'] as String? ?? '—';
         final wt   = _itemDeliveredWeight(item); // ← delivered weight share
         final rate = double.tryParse(_itemRateCtrls[id]?.text.trim() ?? '') ?? 0;
-        return '$name: ${wt.toStringAsFixed(2)} kg × ₹${rate.toStringAsFixed(2)} = ${Fmt.amount(wt * rate)}';
+        return '$name: ${wt.toStringAsFixed(3)} kg × ₹${rate.toStringAsFixed(2)} = ${Fmt.amount(wt * rate)}';
       }).join('\n');
       confirmMsg = '$lines\n─────\nTotal: ${Fmt.amount(_billAmount)}\n'
           'Weight source: $source\n'
           'Invoice date: ${DateFormat('d MMM y').format(_invoiceDate)}';
     } else {
       confirmMsg =
-      '${_billingWeight.toStringAsFixed(2)} kg × ₹${_rate.toStringAsFixed(2)}/kg'
+      '${_billingWeight.toStringAsFixed(3)} kg × ₹${_rate.toStringAsFixed(2)}/kg'
           ' = ${Fmt.amount(_billAmount)}\n'
           'Weight source: $source\n'
           'Invoice date: ${DateFormat('d MMM y').format(_invoiceDate)}';
@@ -657,9 +657,9 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                   const SizedBox(width: 6),
                   Text(
                       _weighNetTotal > 0
-                          ? 'Using BLE row sum: ${_billingWeight.toStringAsFixed(2)} kg'
-                          '${_bleDiscrepancy ? "  ⚠ Session showed ${_weighSessionNetTotal.toStringAsFixed(1)} kg" : ""}'
-                          : 'Using agent entry: ${_billingWeight.toStringAsFixed(2)} kg (no scale data)',
+                          ? 'Using BLE row sum: ${_billingWeight.toStringAsFixed(3)} kg'
+                          '${_bleDiscrepancy ? "  ⚠ Session showed ${_weighSessionNetTotal.toStringAsFixed(3)} kg" : ""}'
+                          : 'Using agent entry: ${_billingWeight.toStringAsFixed(3)} kg (no scale data)',
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -787,7 +787,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                                     style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 14))),
-                            Text('${weight.toStringAsFixed(1)} kg · $birds birds',
+                            Text('${weight.toStringAsFixed(3)} kg · $birds birds',
                                 style:
                                 const TextStyle(fontSize: 11, color: kTextSub)),
                           ]),
@@ -822,7 +822,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                                             fontWeight: FontWeight.w900,
                                             color: kPrimary)),
                                     Text(
-                                        '${weight.toStringAsFixed(1)} × ₹${rate.toStringAsFixed(2)}',
+                                        '${weight.toStringAsFixed(3)} × ₹${rate.toStringAsFixed(2)}',
                                         style: const TextStyle(
                                             fontSize: 10, color: kTextSub)),
                                   ]),
@@ -880,7 +880,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                                '${_billingWeight.toStringAsFixed(2)} kg × ₹${_rateCtrl.text}/kg',
+                                '${_billingWeight.toStringAsFixed(3)} kg × ₹${_rateCtrl.text}/kg',
                                 style:
                                 const TextStyle(fontSize: 12, color: kTextSub)),
                             const SizedBox.shrink(),
@@ -1121,16 +1121,16 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
           const SizedBox(height: 10),
           Row(children: [
             _lossChip('vs Order Expected',
-                '${_transportLoss.toStringAsFixed(2)} kg',
+                '${_transportLoss.toStringAsFixed(3)} kg',
                 Colors.orange),
             const SizedBox(width: 8),
             _lossChip(
                 'Mortality',
-                '$_mortalityBirds birds\n${_mortalityWt.toStringAsFixed(2)} kg',
+                '$_mortalityBirds birds\n${_mortalityWt.toStringAsFixed(3)} kg',
                 Colors.red),
             const SizedBox(width: 8),
             _lossChip('Vs DC (Prelim)',
-                '${_totalLoss.toStringAsFixed(2)} kg',
+                '${_totalLoss.toStringAsFixed(3)} kg',
                 _isHighLoss ? Colors.red : Colors.orange),
           ]),
           const SizedBox(height: 8),
@@ -1174,21 +1174,21 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
       Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(
-                'Expected: ${isHeader ? expected.toStringAsFixed(1) : expected.toStringAsFixed(0)} $unit',
+                'Expected: ${isHeader ? expected.toStringAsFixed(3) : expected.toStringAsFixed(0)} $unit',
                 style: const TextStyle(fontSize: 11, color: kTextSub)),
           ])),
       const SizedBox(width: 8),
       Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(
-                'Delivered: ${isHeader ? actual.toStringAsFixed(1) : actual.toStringAsFixed(0)} $unit',
+                'Delivered: ${isHeader ? actual.toStringAsFixed(3) : actual.toStringAsFixed(0)} $unit',
                 style: const TextStyle(fontSize: 11, color: kTextMain)),
           ])),
       const SizedBox(width: 8),
       SizedBox(
           width: 70,
           child: Text(
-              '${diff >= 0 ? '+' : ''}${isHeader ? diff.toStringAsFixed(1) : diff.toStringAsFixed(0)} $unit',
+              '${diff >= 0 ? '+' : ''}${isHeader ? diff.toStringAsFixed(3) : diff.toStringAsFixed(0)} $unit',
               textAlign: TextAlign.right,
               style: TextStyle(
                   fontSize: 11,
@@ -1265,11 +1265,11 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               color: Colors.blue.shade50,
               child: Row(children: [
-                _wStat('Total Gross', '${totLoad.toStringAsFixed(1)} kg',
+                _wStat('Total Gross', '${totLoad.toStringAsFixed(3)} kg',
                     Colors.blue),
-                _wStat('Total Empty', '${totEmpty.toStringAsFixed(1)} kg',
+                _wStat('Total Empty', '${totEmpty.toStringAsFixed(3)} kg',
                     Colors.grey),
-                _wStat('Net Weight', '${totNet.toStringAsFixed(1)} kg',
+                _wStat('Net Weight', '${totNet.toStringAsFixed(3)} kg',
                     Colors.blue.shade700),
                 _wStat('Birds', '$totBirds', kPrimary),
                 _wStat('Avg/bird', '${(avgWt * 1000).toStringAsFixed(0)}g',
@@ -1298,8 +1298,8 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                           color: Colors.blue, letterSpacing: 0.4)),
                 ]),
                 const SizedBox(height: 6),
-                Text('Individual readings sum: ${_weighRowNetTotal.toStringAsFixed(2)} kg  '
-                    '·  Session total: ${_weighSessionNetTotal.toStringAsFixed(2)} kg',
+                Text('Individual readings sum: ${_weighRowNetTotal.toStringAsFixed(3)} kg  '
+                    '·  Session total: ${_weighSessionNetTotal.toStringAsFixed(3)} kg',
                     style: const TextStyle(fontSize: 11, color: Colors.blue,
                         fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
@@ -1340,9 +1340,9 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                   child: Row(children: [
                     _tCell('$seq', 32, kTextHint),
                     _tCell(time, 50, kTextSub),
-                    _tCell('${loadWt.toStringAsFixed(2)} kg', 70, kTextMain),
-                    _tCell('${emptyWt.toStringAsFixed(2)} kg', 70, kTextSub),
-                    _tCell('${netWt.toStringAsFixed(2)} kg', 70,
+                    _tCell('${loadWt.toStringAsFixed(3)} kg', 70, kTextMain),
+                    _tCell('${emptyWt.toStringAsFixed(3)} kg', 70, kTextSub),
+                    _tCell('${netWt.toStringAsFixed(3)} kg', 70,
                         netWt > 0 ? Colors.green.shade700 : Colors.orange),
                     _tCell('$cageL', 50, kTextSub),
                     _tCell('${(avgW * 1000).toStringAsFixed(0)}g', 56,
@@ -1354,9 +1354,9 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                 child: Row(children: [
                   _tHead('TOTAL', 82),
                   _tHead('', 50),
-                  _tHead('${totLoad.toStringAsFixed(2)} kg', 70, isTotal: true),
-                  _tHead('${totEmpty.toStringAsFixed(2)} kg', 70),
-                  _tHead('${totNet.toStringAsFixed(2)} kg', 70,
+                  _tHead('${totLoad.toStringAsFixed(3)} kg', 70, isTotal: true),
+                  _tHead('${totEmpty.toStringAsFixed(3)} kg', 70),
+                  _tHead('${totNet.toStringAsFixed(3)} kg', 70,
                       isTotal: true, color: Colors.blue.shade700),
                   _tHead('', 50),
                   _tHead('', 56),
@@ -1450,12 +1450,12 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                         style: const TextStyle(fontSize: 12, color: kTextSub)),
                     const SizedBox(height: 6),
                     Row(children: [
-                      _dStat('Gross', '${gross.toStringAsFixed(1)} kg',
+                      _dStat('Gross', '${gross.toStringAsFixed(3)} kg',
                           Colors.blue),
-                      _dStat('Empty', '${empty.toStringAsFixed(1)} kg',
+                      _dStat('Empty', '${empty.toStringAsFixed(3)} kg',
                           Colors.grey),
                       _dStat(
-                          'Net', '${net.toStringAsFixed(1)} kg', Colors.green),
+                          'Net', '${net.toStringAsFixed(3)} kg', Colors.green),
                       _dStat('Birds', '$birds', kPrimary),
                       if (rate != null)
                         _dStat('Rate', '₹${rate.toStringAsFixed(0)}/kg',
@@ -1494,7 +1494,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
               Text(
                   'Total DC: '
                       '${challans.fold(0, (s, c) => s + ((c['bird_count'] as num?)?.toInt() ?? 0))} birds · '
-                      '${challans.fold(0.0, (s, c) => s + ((c['net_weight'] as num?)?.toDouble() ?? 0)).toStringAsFixed(1)} kg',
+                      '${challans.fold(0.0, (s, c) => s + ((c['net_weight'] as num?)?.toDouble() ?? 0)).toStringAsFixed(3)} kg',
                   style: const TextStyle(
                       fontSize: 12,
                       color: Colors.green,
@@ -1543,7 +1543,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                                   fontWeight: FontWeight.w800, fontSize: 13)),
                           if (_mortalityBirds > 0)
                             Text(
-                                '$_mortalityBirds dead birds  |  ${_mortalityWt.toStringAsFixed(2)} kg',
+                                '$_mortalityBirds dead birds  |  ${_mortalityWt.toStringAsFixed(3)} kg',
                                 style:
                                 const TextStyle(fontSize: 11, color: kTextSub)),
                         ])),
@@ -1767,15 +1767,15 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
 
     if (variance >= 0) {
       varColor = Colors.green;
-      varLabel  = orderedWt > 0 ? '+${variance.toStringAsFixed(1)} kg' : 'Delivered';
+      varLabel  = orderedWt > 0 ? '+${variance.toStringAsFixed(3)} kg' : 'Delivered';
       varIcon   = Icons.check_circle_outline;
     } else if (shortagePct <= 3) {
       varColor = Colors.orange;
-      varLabel  = '−${variance.abs().toStringAsFixed(1)} kg  (${shortagePct.toStringAsFixed(1)}%)';
+      varLabel  = '−${variance.abs().toStringAsFixed(3)} kg  (${shortagePct.toStringAsFixed(1)}%)';
       varIcon   = Icons.warning_amber_outlined;
     } else {
       varColor = Colors.red;
-      varLabel  = '−${variance.abs().toStringAsFixed(1)} kg  (${shortagePct.toStringAsFixed(1)}%)';
+      varLabel  = '−${variance.abs().toStringAsFixed(3)} kg  (${shortagePct.toStringAsFixed(1)}%)';
       varIcon   = Icons.cancel_outlined;
     }
 
@@ -1795,9 +1795,9 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: _summaryVal(
-              orderedWt > 0 ? '${orderedWt.toStringAsFixed(1)} kg' : '— kg',
+              orderedWt > 0 ? '${orderedWt.toStringAsFixed(3)} kg' : '— kg',
               kTextMain)),
-          Expanded(child: _summaryVal('${deliveredWt.toStringAsFixed(1)} kg', kTextMain)),
+          Expanded(child: _summaryVal('${deliveredWt.toStringAsFixed(3)} kg', kTextMain)),
           Expanded(child: _summaryVal(varLabel, varColor)),
         ]),
         const SizedBox(height: 12),
@@ -1843,7 +1843,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
               const Icon(Icons.info_outline, size: 13, color: Colors.orange),
               const SizedBox(width: 8),
               Expanded(child: Text(
-                  'Scale reading updated — billing uses ${_weighRowNetTotal.toStringAsFixed(1)} kg '
+                  'Scale reading updated — billing uses ${_weighRowNetTotal.toStringAsFixed(3)} kg '
                       '(from ${_weighRows.length} individual readings). '
                       'Expand the scale log to review.',
                   style: const TextStyle(fontSize: 10, color: Colors.deepOrange,
@@ -1898,7 +1898,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                       style: TextStyle(fontSize: 11, color: kTextHint))
                 else
                   Row(children: [
-                    _bleSummaryChip('Net', '${rowNetSum.toStringAsFixed(1)} kg', Colors.blue.shade700),
+                    _bleSummaryChip('Net', '${rowNetSum.toStringAsFixed(3)} kg', Colors.blue.shade700),
                     const SizedBox(width: 8),
                     _bleSummaryChip('Birds', '$totBirds', kPrimary),
                     const SizedBox(width: 8),
@@ -1969,11 +1969,11 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
             const SizedBox(height: 6),
             _formulaRow(
                 'Session: Net = Load − Empty',
-                '${sessLoad.toStringAsFixed(1)} − ${sessEmpty.toStringAsFixed(1)} = ${sessNetCalc.toStringAsFixed(1)} kg (session: ${sessNet.toStringAsFixed(1)})',
+                '${sessLoad.toStringAsFixed(3)} − ${sessEmpty.toStringAsFixed(3)} = ${sessNetCalc.toStringAsFixed(3)} kg (session: ${sessNet.toStringAsFixed(1)})',
                 sessNetOk),
             _formulaRow(
                 'Row sum vs session net',
-                '${rowNet.toStringAsFixed(2)} kg vs ${sessNet.toStringAsFixed(2)} kg',
+                '${rowNet.toStringAsFixed(3)} kg vs ${sessNet.toStringAsFixed(3)} kg',
                 rowSumMatchesSess),
             _formulaRow(
                 'Avg bird weight (broiler: 1000–3000g)',
@@ -2007,9 +2007,9 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
               child: Row(children: [
                 _tCell('$seq', 28, kTextHint),
                 _tCell(time, 48, kTextSub),
-                _tCell(loadWt.toStringAsFixed(1), 68, kTextMain),
-                _tCell(emptyWt.toStringAsFixed(1), 68, kTextSub),
-                _tCell(netWt.toStringAsFixed(1), 68, Colors.green.shade700),
+                _tCell(loadWt.toStringAsFixed(3), 68, kTextMain),
+                _tCell(emptyWt.toStringAsFixed(3), 68, kTextSub),
+                _tCell(netWt.toStringAsFixed(3), 68, Colors.green.shade700),
                 _tCell('$cageL', 45, kTextSub),
                 SizedBox(width: 56, child: Icon(
                     rowOk ? Icons.check : Icons.warning_amber,
@@ -2027,7 +2027,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
             _tHead('', 48),
             _tHead('', 68),
             _tHead('', 68),
-            _tHead('${rowNet.toStringAsFixed(2)} kg', 68,
+            _tHead('${rowNet.toStringAsFixed(3)} kg', 68,
                 isTotal: true, color: Colors.blue.shade700),
             _tHead('', 45),
             _tHead(rowSumMatchesSess ? '✓' : '⚠', 56,
@@ -2042,7 +2042,7 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
               color: Colors.blue.shade50,
               borderRadius: BorderRadius.circular(6)),
           child: Text(
-              'Billing weight: ${_billingWeight.toStringAsFixed(2)} kg '
+              'Billing weight: ${_billingWeight.toStringAsFixed(3)} kg '
                   '(from ${_weighRows.isNotEmpty ? "row sum" : _agentDeliveredWt > 0 ? "delivery record" : "session total"})',
               style: const TextStyle(fontSize: 10, color: Colors.blue,
                   fontWeight: FontWeight.w700)),
@@ -2116,9 +2116,9 @@ class _S extends ConsumerState<ApprovalDetailScreen> {
                 Text(farm, style: const TextStyle(fontSize: 11, color: kTextSub)),
                 const Divider(height: 14),
                 Row(children: [
-                  _dcStat('Gross', '${gross.toStringAsFixed(1)} kg', Colors.blue),
-                  _dcStat('Empty', '${empty.toStringAsFixed(1)} kg', Colors.grey),
-                  _dcStat('Net', '${net.toStringAsFixed(1)} kg', Colors.green.shade700),
+                  _dcStat('Gross', '${gross.toStringAsFixed(3)} kg', Colors.blue),
+                  _dcStat('Empty', '${empty.toStringAsFixed(3)} kg', Colors.grey),
+                  _dcStat('Net', '${net.toStringAsFixed(3)} kg', Colors.green.shade700),
                   _dcStat('Birds', '$birds', kPrimary),
                 ]),
               ]),

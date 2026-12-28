@@ -235,7 +235,7 @@ class _StuckDeliveryCardState extends ConsumerState<_StuckDeliveryCard> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text('$expectedBirds birds · ${expectedKg.toStringAsFixed(1)} kg',
+                Text('$expectedBirds birds · ${expectedKg.toStringAsFixed(3)} kg',
                     style: const TextStyle(
                         fontSize: 10, color: kTextHint)),
               ]),
@@ -328,7 +328,7 @@ class _ResolveFormState extends ConsumerState<_ResolveForm> {
         (widget.delivery['expected_total_weight'] as num?)?.toDouble() ?? 0;
     _birdsCtrl = TextEditingController(text: '$expectedBirds');
     _weightCtrl =
-        TextEditingController(text: expectedKg.toStringAsFixed(1));
+        TextEditingController(text: kgText(expectedKg));
   }
 
   @override

@@ -571,7 +571,7 @@ class _S extends ConsumerState<ReturnCreateScreen> {
                   style: const TextStyle(fontSize: 12, color: kTextSub)),
               const SizedBox(height: 6),
               Row(children: [
-                _pill('${weight.toStringAsFixed(1)} kg'),
+                _pill('${weight.toStringAsFixed(3)} kg'),
                 const SizedBox(width: 8),
                 _pill('$birds birds'),
               ]),
@@ -624,7 +624,7 @@ class _S extends ConsumerState<ReturnCreateScreen> {
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kNavy)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 6, children: [
-          _pill('Delivered: $deliveredBirds birds · ${deliveredKg.toStringAsFixed(1)} kg'),
+          _pill('Delivered: $deliveredBirds birds · ${deliveredKg.toStringAsFixed(3)} kg'),
           _pill('Invoice rate: ${Fmt.amount(rate)}/kg'),
         ]),
         const SizedBox(height: 10),

@@ -73,7 +73,7 @@ class _S extends ConsumerState<BirdTransferScreen> {
         final totalWeight = deliveries.fold(0.0, (s, d) =>
         s + (((d['orders'] as Map?)?['total_quantity'] as num?)?.toDouble() ?? 0));
         if (_birdsCtrl.text.isEmpty && totalBirds > 0) _birdsCtrl.text = '$totalBirds';
-        if (_weightCtrl.text.isEmpty && totalWeight > 0) _weightCtrl.text = totalWeight.toStringAsFixed(1);
+        if (_weightCtrl.text.isEmpty && totalWeight > 0) _weightCtrl.text = kgText(totalWeight);
         _loading = false;
       });
     } catch (e) {
@@ -93,7 +93,7 @@ class _S extends ConsumerState<BirdTransferScreen> {
 
     final ok = await confirmDialog(context,
         title: 'Confirm Transfer',
-        message: 'Transfer $birds birds (${weight.toStringAsFixed(1)} kg) to '
+        message: 'Transfer $birds birds (${weight.toStringAsFixed(3)} kg) to '
             '${_toAgent!['name']}?\n\n'
             '${_selectedDeliveryIds.isNotEmpty ? '${_selectedDeliveryIds.length} order(s) will be reassigned.' : 'No orders reassigned — stock transfer only.'}',
         confirmText: 'Transfer', confirmColor: kPrimary);
@@ -263,7 +263,7 @@ class _S extends ConsumerState<BirdTransferScreen> {
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(r?['shop_name'] as String? ?? '—',
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                        Text('$birds birds · ${weight.toStringAsFixed(1)} kg · ${r?['address'] ?? '—'}',
+                        Text('$birds birds · ${weight.toStringAsFixed(3)} kg · ${r?['address'] ?? '—'}',
                             style: const TextStyle(fontSize: 11, color: kTextSub)),
                       ])),
                       StatusBadge(d['status'] as String, SC.order(d['status'] as String), small: true),

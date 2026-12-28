@@ -554,7 +554,7 @@ class _DailyStockScreenState extends ConsumerState<DailyStockScreen> {
                         style: TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w900,
                             color: closingB > 0 ? kNavy : kTextHint)),
-                    Text('${closingKg.toStringAsFixed(1)} kg',
+                    Text('${closingKg.toStringAsFixed(3)} kg',
                         style: const TextStyle(
                             fontSize: 9, color: kTextHint)),
                     const Text('CLOSING',
@@ -659,7 +659,7 @@ class _DailyStockScreenState extends ConsumerState<DailyStockScreen> {
         if (purch > 0) _agentStat('DC', '+$purch', Colors.blue),
         _agentStat('Del', '−$deliv', kNavy),
         if (mort > 0) _agentStat('Mort', '−$mort', Colors.red),
-        _agentStat('Close', '$closing birds\n${closKg.toStringAsFixed(1)} kg',
+        _agentStat('Close', '$closing birds\n${closKg.toStringAsFixed(3)} kg',
             closing > 0 ? Colors.green : kTextHint),
       ]),
     );

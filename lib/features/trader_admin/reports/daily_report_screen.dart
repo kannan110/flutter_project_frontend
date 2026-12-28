@@ -168,8 +168,8 @@ class _S extends ConsumerState<DailyReportScreen> {
     buf.writeln('Expenses:       ₹${(d['total_expenses'] as num?)?.toStringAsFixed(0) ?? 0}');
     buf.writeln('Net Profit:     ₹${_netProfit(d).toStringAsFixed(0)}\n');
     buf.writeln('📦 *STOCK*');
-    buf.writeln('Purchased: ${d['birds_purchased'] ?? 0} birds · ${(d['kg_purchased'] as num?)?.toStringAsFixed(0) ?? 0} kg');
-    buf.writeln('Delivered: ${d['birds_delivered'] ?? 0} birds · ${(d['kg_delivered'] as num?)?.toStringAsFixed(0) ?? 0} kg');
+    buf.writeln('Purchased: ${d['birds_purchased'] ?? 0} birds · ${(d['kg_purchased'] as num?)?.toStringAsFixed(3) ?? 0} kg');
+    buf.writeln('Delivered: ${d['birds_delivered'] ?? 0} birds · ${(d['kg_delivered'] as num?)?.toStringAsFixed(3) ?? 0} kg');
     buf.writeln('Mortality: ${d['birds_mortality'] ?? 0} birds');
     buf.writeln('Returns:   ${d['birds_returned'] ?? 0} birds\n');
 
@@ -180,8 +180,8 @@ class _S extends ConsumerState<DailyReportScreen> {
       final highLossCount = _deliveries.where((d) => d['is_high_loss'] == true).length;
       final lossPct = totalDc > 0 ? (totalLoss / totalDc * 100) : 0;
       buf.writeln('⚖️ *LOSS ANALYSIS*');
-      buf.writeln('Total DC Weight:  ${totalDc.toStringAsFixed(1)} kg');
-      buf.writeln('Total Loss:       ${totalLoss.toStringAsFixed(2)} kg (${lossPct.toStringAsFixed(1)}%)');
+      buf.writeln('Total DC Weight:  ${totalDc.toStringAsFixed(3)} kg');
+      buf.writeln('Total Loss:       ${totalLoss.toStringAsFixed(3)} kg (${lossPct.toStringAsFixed(1)}%)');
       if (highLossCount > 0) buf.writeln('⚠️ High Loss Deliveries: $highLossCount');
       buf.writeln('');
     }
@@ -307,8 +307,8 @@ class _S extends ConsumerState<DailyReportScreen> {
       const SizedBox(height: 10),
       WhiteCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SectionHeader('STOCK MOVEMENT'),
-        _row('Purchased (DC)', '${d['birds_purchased'] ?? 0} birds · ${(d['kg_purchased'] as num?)?.toStringAsFixed(0) ?? 0} kg', Colors.blue),
-        _row('Delivered',      '${d['birds_delivered'] ?? 0} birds · ${(d['kg_delivered'] as num?)?.toStringAsFixed(0) ?? 0} kg', kPrimary),
+        _row('Purchased (DC)', '${d['birds_purchased'] ?? 0} birds · ${(d['kg_purchased'] as num?)?.toStringAsFixed(3) ?? 0} kg', Colors.blue),
+        _row('Delivered',      '${d['birds_delivered'] ?? 0} birds · ${(d['kg_delivered'] as num?)?.toStringAsFixed(3) ?? 0} kg', kPrimary),
         _row('Mortality',      '${d['birds_mortality'] ?? 0} birds', Colors.red),
         _row('Returns',        '${d['birds_returned'] ?? 0} birds', Colors.purple),
       ])),
@@ -369,7 +369,7 @@ class _S extends ConsumerState<DailyReportScreen> {
                 const SizedBox(height: 6),
                 Row(children: [
                   _dStat('Birds', '$birds', kPrimary),
-                  _dStat('Weight', '${weight.toStringAsFixed(1)} kg', Colors.teal),
+                  _dStat('Weight', '${weight.toStringAsFixed(3)} kg', Colors.teal),
                   _dStat('Collected', Fmt.amount(collected), Colors.green),
                   _dStat('Loss', '${lossPct.toStringAsFixed(1)}%', isHigh ? Colors.red : kTextSub),
                 ]),
@@ -411,18 +411,18 @@ class _S extends ConsumerState<DailyReportScreen> {
             Text('Overall Loss', style: TextStyle(fontSize: 13, color: lossPct >= 2 ? Colors.red : Colors.green)),
             const SizedBox(height: 12),
             Row(children: [
-              _lossStat2('DC Weight',   '${totalDc.toStringAsFixed(1)} kg',    Colors.blue),
-              _lossStat2('Delivered',   '${totalDel.toStringAsFixed(1)} kg',   kPrimary),
-              _lossStat2('Total Loss',  '${totalLoss.toStringAsFixed(2)} kg',  lossPct >= 2 ? Colors.red : Colors.orange),
+              _lossStat2('DC Weight',   '${totalDc.toStringAsFixed(3)} kg',    Colors.blue),
+              _lossStat2('Delivered',   '${totalDel.toStringAsFixed(3)} kg',   kPrimary),
+              _lossStat2('Total Loss',  '${totalLoss.toStringAsFixed(3)} kg',  lossPct >= 2 ? Colors.red : Colors.orange),
             ]),
           ])),
       const SizedBox(height: 14),
       WhiteCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SectionHeader('LOSS BREAKDOWN'),
-        _row('Transport Loss',   '${totalTransLoss.toStringAsFixed(2)} kg', Colors.orange),
+        _row('Transport Loss',   '${totalTransLoss.toStringAsFixed(3)} kg', Colors.orange),
         _row('Mortality Birds',  '$totalMortBirds birds', Colors.red),
-        _row('Mortality Weight', '${totalMortWt.toStringAsFixed(2)} kg', Colors.red),
-        _row('Total Loss',       '${totalLoss.toStringAsFixed(2)} kg', Colors.red),
+        _row('Mortality Weight', '${totalMortWt.toStringAsFixed(3)} kg', Colors.red),
+        _row('Total Loss',       '${totalLoss.toStringAsFixed(3)} kg', Colors.red),
         const Divider(height: 14),
         _row('High Loss Deliveries', '${highLoss.length} / ${_deliveries.length}',
             highLoss.isNotEmpty ? Colors.orange : Colors.green),
@@ -445,7 +445,7 @@ class _S extends ConsumerState<DailyReportScreen> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r?['shop_name'] as String? ?? '—',
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  Text('Loss: ${pct.toStringAsFixed(1)}% · ${loss.toStringAsFixed(2)} kg',
+                  Text('Loss: ${pct.toStringAsFixed(1)}% · ${loss.toStringAsFixed(3)} kg',
                       style: const TextStyle(fontSize: 12, color: Colors.deepOrange)),
                 ])),
               ]));
@@ -484,7 +484,7 @@ class _S extends ConsumerState<DailyReportScreen> {
               const SizedBox(height: 10),
               Row(children: [
                 _dStat('Deliveries', '${a['deliveries']}', kPrimary),
-                _dStat('DC Weight', '${(a['dc_weight'] as double).toStringAsFixed(1)} kg', Colors.blue),
+                _dStat('DC Weight', '${(a['dc_weight'] as double).toStringAsFixed(3)} kg', Colors.blue),
                 _dStat('Mortality', '${a['mortality_birds']} birds', Colors.red),
                 _dStat('Loss', '${lossPct.toStringAsFixed(1)}%', isHigh ? Colors.red : kTextSub),
               ]),

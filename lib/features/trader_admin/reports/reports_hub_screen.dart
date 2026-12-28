@@ -663,7 +663,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     return _scroll([
       _banner('Closing Stock is read directly from the Stock Point ledger — never a separately hand-calculated total.', _cStockPoint),
       _kpiGrid([
-        _kpi('Closing Stock', '${_d(s,"total_closing_kg").toStringAsFixed(0)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
+        _kpi('Closing Stock', '${_d(s,"total_closing_kg").toStringAsFixed(3)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
         _kpi('Inventory Value', Fmt.amount(_d(s,'total_inventory_value')), Colors.indigo, Icons.currency_rupee, primary: true),
         _kpi('Market Value', Fmt.amount(_d(s,'total_market_value')), Colors.teal, Icons.storefront_outlined, primary: true),
         _kpi('Inventory Loss', Fmt.amount(_d(s,'total_inventory_loss')), Colors.red, Icons.trending_down_outlined, primary: true),
@@ -676,9 +676,9 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
           'Avg Cost','Inventory Value','Market Value','Potential Gain','Valuation Source','Day Closed','Stock Verified'],
         rows.map((r) => [
           _str(r,'product_name'),
-          _d(r,'opening_kg').toStringAsFixed(1), _d(r,'loaded_kg').toStringAsFixed(1),
-          _d(r,'return_kg').toStringAsFixed(1), _d(r,'mortality_kg').toStringAsFixed(1),
-          _d(r,'shrinkage_kg').toStringAsFixed(1), _d(r,'closing_kg').toStringAsFixed(1),
+          _d(r,'opening_kg').toStringAsFixed(3), _d(r,'loaded_kg').toStringAsFixed(3),
+          _d(r,'return_kg').toStringAsFixed(3), _d(r,'mortality_kg').toStringAsFixed(3),
+          _d(r,'shrinkage_kg').toStringAsFixed(3), _d(r,'closing_kg').toStringAsFixed(3),
           r['mwac_per_kg'] == null ? '—' : '₹${_d(r,"mwac_per_kg").toStringAsFixed(2)}',
           r['inventory_value'] == null ? '—' : Fmt.amount(_d(r,'inventory_value')),
           r['market_value'] == null ? '—' : Fmt.amount(_d(r,'market_value')),
@@ -693,12 +693,12 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         landscape: true,
         columnFlex: const [1.2, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 1.1, 1.1, 1.0, 1.3, 0.7, 0.8],
         summary: [
-          ReportSummaryItem('Total Loaded', '${_d(s,"total_loaded_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Return', '${_d(s,"total_return_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Mortality', '${_d(s,"total_mortality_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Shrinkage', '${_d(s,"total_shrinkage_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Theft', '${_d(s,"total_theft_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Closing Stock', '${_d(s,"total_closing_kg").toStringAsFixed(1)} kg'),
+          ReportSummaryItem('Total Loaded', '${_d(s,"total_loaded_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Return', '${_d(s,"total_return_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Mortality', '${_d(s,"total_mortality_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Shrinkage', '${_d(s,"total_shrinkage_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Theft', '${_d(s,"total_theft_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Closing Stock', '${_d(s,"total_closing_kg").toStringAsFixed(3)} kg'),
           ReportSummaryItem('Inventory Value', Fmt.amount(_d(s,'total_inventory_value'))),
           ReportSummaryItem('Market Value', Fmt.amount(_d(s,'total_market_value'))),
           ReportSummaryItem('Inventory Loss', Fmt.amount(_d(s,'total_inventory_loss'))),
@@ -715,8 +715,8 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     final s = _s(); final rows = _rows('daily');
     return _scroll([
       _kpiGrid([
-        _kpi('Opening', '${_d(s,"opening_stock_kg").toStringAsFixed(0)} kg', Colors.grey.shade700, Icons.login_outlined, primary: true),
-        _kpi('Closing',  '${_d(s,"closing_stock_kg").toStringAsFixed(0)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
+        _kpi('Opening', '${_d(s,"opening_stock_kg").toStringAsFixed(3)} kg', Colors.grey.shade700, Icons.login_outlined, primary: true),
+        _kpi('Closing',  '${_d(s,"closing_stock_kg").toStringAsFixed(3)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
         _kpi('Inventory Value', Fmt.amount(_d(s,'inventory_value')), Colors.indigo, Icons.currency_rupee, primary: true),
         _kpi('Market Value', Fmt.amount(_d(s,'market_value')), Colors.teal, Icons.storefront_outlined, primary: true),
       ]),
@@ -725,21 +725,21 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       _tbl(
         ['Date','Closing kg','Purchases kg','Returns kg','Loaded kg','Sold kg','Shrinkage kg','Mortality kg','Inventory Value','Status'],
         rows.map((d) => [
-          _fd(d['dt']), _d(d,'closing_kg').toStringAsFixed(1),
-          _d(d,'purchased_kg').toStringAsFixed(1), _d(d,'returned_kg').toStringAsFixed(1),
-          _d(d,'loaded_kg').toStringAsFixed(1), _d(d,'sold_kg').toStringAsFixed(1),
-          _d(d,'shrinkage_kg').toStringAsFixed(1), _d(d,'mortality_kg').toStringAsFixed(1),
+          _fd(d['dt']), _d(d,'closing_kg').toStringAsFixed(3),
+          _d(d,'purchased_kg').toStringAsFixed(3), _d(d,'returned_kg').toStringAsFixed(3),
+          _d(d,'loaded_kg').toStringAsFixed(3), _d(d,'sold_kg').toStringAsFixed(3),
+          _d(d,'shrinkage_kg').toStringAsFixed(3), _d(d,'mortality_kg').toStringAsFixed(3),
           d['is_estimated'] == true ? 'Not closed yet' : Fmt.amount(_d(d,'inventory_value')),
           d['is_estimated'] == true ? 'Open' : 'Closed',
         ]).toList(),
         hi: [8], cardPrimary: [1, 8],
         summary: [
-          ReportSummaryItem('Total Purchases', '${_d(s,"total_purchases_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Returns', '${_d(s,"total_returns_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Loaded', '${_d(s,"total_loaded_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Sales', '${_d(s,"total_sales_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Shrinkage', '${_d(s,"total_shrinkage_kg").toStringAsFixed(1)} kg'),
-          ReportSummaryItem('Total Mortality', '${_d(s,"total_mortality_kg").toStringAsFixed(1)} kg'),
+          ReportSummaryItem('Total Purchases', '${_d(s,"total_purchases_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Returns', '${_d(s,"total_returns_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Loaded', '${_d(s,"total_loaded_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Sales', '${_d(s,"total_sales_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Shrinkage', '${_d(s,"total_shrinkage_kg").toStringAsFixed(3)} kg'),
+          ReportSummaryItem('Total Mortality', '${_d(s,"total_mortality_kg").toStringAsFixed(3)} kg'),
           ReportSummaryItem('Total Inventory Loss', Fmt.amount(_d(s,'total_inventory_loss'))),
           ReportSummaryItem('Total Market Loss', Fmt.amount(_d(s,'total_market_loss'))),
         ],
@@ -755,7 +755,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     return _scroll([
       _kpiGrid([
         _kpi('Return Birds', '${_i(s,"total_return_birds")}', Colors.teal, Icons.egg_outlined, primary: true),
-        _kpi('Return kg',    '${_d(s,"total_return_kg").toStringAsFixed(0)} kg', Colors.teal.shade700, Icons.scale_outlined, primary: true),
+        _kpi('Return kg',    '${_d(s,"total_return_kg").toStringAsFixed(3)} kg', Colors.teal.shade700, Icons.scale_outlined, primary: true),
         _kpi('Total Value',  Fmt.amount(_d(s,'total_value')), Colors.indigo, Icons.currency_rupee, primary: true),
       ]),
       if (_i(s,'pending_cost_count') > 0)
@@ -765,7 +765,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         ['Date','Product','Birds','Weight kg','Cost/kg','Value','Valuation Source','Movement Type','Remarks'],
         rows.map((r) => [
           _fd(r['entry_date']), _str(r,'product_name'),
-          '${_i(r,"quantity_birds")}', _d(r,'quantity_kg').toStringAsFixed(1),
+          '${_i(r,"quantity_birds")}', _d(r,'quantity_kg').toStringAsFixed(3),
           r['cost_per_kg'] == null ? '—' : '₹${_d(r,"cost_per_kg").toStringAsFixed(2)}',
           r['value'] == null ? '—' : Fmt.amount(_d(r,'value')),
           _str(r,'valuation_source'), _label(_str(r,'movement_type')), _str(r,'notes'),
@@ -773,7 +773,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         hi: [5], cardPrimary: [1, 3, 5],
         summary: [
           ReportSummaryItem('Total Return Birds', '${_i(s,"total_return_birds")}'),
-          ReportSummaryItem('Total Return KG', '${_d(s,"total_return_kg").toStringAsFixed(1)} kg'),
+          ReportSummaryItem('Total Return KG', '${_d(s,"total_return_kg").toStringAsFixed(3)} kg'),
           ReportSummaryItem('Total Value', Fmt.amount(_d(s,'total_value'))),
           ReportSummaryItem('Pending Cost Count', '${_i(s,"pending_cost_count")}'),
         ],
@@ -790,15 +790,15 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       _kpiGrid([
         _kpi('Trips',    '${_i(s,"total_trips")}',   Colors.blue, Icons.local_shipping_outlined, primary: true),
         _kpi('Vehicles', '${_i(s,"vehicle_count")}',  Colors.blueGrey, Icons.directions_car_outlined, primary: true),
-        _kpi('Unaccounted Loss', '${_d(s,"total_unaccounted_loss_kg").toStringAsFixed(1)} kg', const Color(0xFF6A1B9A), Icons.compress_outlined, primary: true),
-        _kpi('Mortality Loss',   '${_d(s,"total_mortality_loss_kg").toStringAsFixed(1)} kg', Colors.red, Icons.health_and_safety_outlined, primary: true),
+        _kpi('Unaccounted Loss', '${_d(s,"total_unaccounted_loss_kg").toStringAsFixed(3)} kg', const Color(0xFF6A1B9A), Icons.compress_outlined, primary: true),
+        _kpi('Mortality Loss',   '${_d(s,"total_mortality_loss_kg").toStringAsFixed(3)} kg', Colors.red, Icons.health_and_safety_outlined, primary: true),
       ]),
       _sec('BY VEHICLE'),
       _tbl(['Vehicle','Trips','DC kg','Delivered kg','Unacc. Loss kg','Mortality Loss kg','Avg Loss%'],
           rows.map((r) => [
             _str(r,'vehicle_no'), '${_i(r,"trips")}',
-            _d(r,'total_dc_kg').toStringAsFixed(0), _d(r,'total_delivered_kg').toStringAsFixed(0),
-            _d(r,'total_unaccounted_loss_kg').toStringAsFixed(1), _d(r,'total_mortality_loss_kg').toStringAsFixed(1),
+            _d(r,'total_dc_kg').toStringAsFixed(3), _d(r,'total_delivered_kg').toStringAsFixed(3),
+            _d(r,'total_unaccounted_loss_kg').toStringAsFixed(3), _d(r,'total_mortality_loss_kg').toStringAsFixed(3),
             '${_d(r,"avg_loss_percent").toStringAsFixed(2)}%',
           ]).toList(),
           hi: [4,5,6], warnC: 6, warnT: 2.0),
@@ -870,17 +870,17 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       )).toList()),
       const SizedBox(height: 8),
       _kpiGrid([
-        _kpi('Opening Stock', '${_d(s,"opening_kg").toStringAsFixed(1)} kg', Colors.grey.shade700, Icons.login_outlined, primary: true),
-        _kpi('Closing Stock', '${_d(s,"closing_kg").toStringAsFixed(1)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
-        _kpi('Sold at Stock Point', '${_d(s,"total_sales_kg").toStringAsFixed(1)} kg', Colors.green.shade700, Icons.storefront_outlined, primary: true),
+        _kpi('Opening Stock', '${_d(s,"opening_kg").toStringAsFixed(3)} kg', Colors.grey.shade700, Icons.login_outlined, primary: true),
+        _kpi('Closing Stock', '${_d(s,"closing_kg").toStringAsFixed(3)} kg', _cStockPoint, Icons.inventory_2_outlined, primary: true),
+        _kpi('Sold at Stock Point', '${_d(s,"total_sales_kg").toStringAsFixed(3)} kg', Colors.green.shade700, Icons.storefront_outlined, primary: true),
         _kpi('Sales Amount', Fmt.amount(_d(s,'total_sales_amount')), Colors.indigo, Icons.currency_rupee, primary: true),
       ]),
       _kpiGrid([
-        _kpi2('Returned by Agents', '${_d(s,"total_from_agent_kg").toStringAsFixed(1)} kg', Colors.teal, Icons.assignment_return_outlined),
-        _kpi2('Loaded to Agents', '${_d(s,"total_to_agent_kg").toStringAsFixed(1)} kg', Colors.orange.shade800, Icons.local_shipping_outlined),
+        _kpi2('Returned by Agents', '${_d(s,"total_from_agent_kg").toStringAsFixed(3)} kg', Colors.teal, Icons.assignment_return_outlined),
+        _kpi2('Loaded to Agents', '${_d(s,"total_to_agent_kg").toStringAsFixed(3)} kg', Colors.orange.shade800, Icons.local_shipping_outlined),
         _kpi2('Avg Sale Rate', avgRate == null ? '—' : '₹${avgRate.toDouble().toStringAsFixed(2)}/kg', Colors.blueGrey, Icons.sell_outlined),
         _kpi2('Loss (Shrink+Mort+Theft)',
-            '${(_d(s,"total_shrinkage_kg") + _d(s,"total_mortality_kg") + _d(s,"total_theft_kg")).toStringAsFixed(1)} kg',
+            '${(_d(s,"total_shrinkage_kg") + _d(s,"total_mortality_kg") + _d(s,"total_theft_kg")).toStringAsFixed(3)} kg',
             Colors.red.shade700, Icons.trending_down_outlined),
       ]),
       _sec('DATE WISE STOCK MOVEMENT (kg)'),
@@ -911,16 +911,16 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     return _scroll([
       _banner('Sourced entirely from the Stock Point valuation ledger — kept separate from Batch/Shift loss figures shown elsewhere, which answer a different question (per-batch and per-shift, not per-Stock-Point).', _cStockPoint),
       _kpiGrid([
-        _kpi('Total Loss', '${_d(s,"total_loss_kg").toStringAsFixed(1)} kg', const Color(0xFF6A1B9A), Icons.compress_outlined, primary: true),
+        _kpi('Total Loss', '${_d(s,"total_loss_kg").toStringAsFixed(3)} kg', const Color(0xFF6A1B9A), Icons.compress_outlined, primary: true),
         _kpi('Inventory Loss', Fmt.amount(_d(s,'total_inventory_loss')), Colors.red, Icons.currency_rupee, primary: true),
         _kpi('Market Loss', Fmt.amount(_d(s,'total_market_loss')), Colors.deepOrange, Icons.storefront_outlined, primary: true),
       ]),
       if (_d(s,'pending_valuation_kg') > 0)
-        _banner('${_d(s,"pending_valuation_kg").toStringAsFixed(1)} kg of loss above has no confirmed cost yet — excluded from Inventory Loss until a cost is available.', Colors.orange),
+        _banner('${_d(s,"pending_valuation_kg").toStringAsFixed(3)} kg of loss above has no confirmed cost yet — excluded from Inventory Loss until a cost is available.', Colors.orange),
       _sec('BY LOSS TYPE'),
       _tbl(['Type','Quantity kg','Inventory Loss','Market Loss'],
           byType.map((t) => [
-            _str(t,'loss_type'), _d(t,'quantity_kg').toStringAsFixed(1),
+            _str(t,'loss_type'), _d(t,'quantity_kg').toStringAsFixed(3),
             t['inventory_loss'] == null ? '—' : Fmt.amount(_d(t,'inventory_loss')),
             Fmt.amount(_d(t,'market_loss')),
           ]).toList(), hi: [2,3]),
@@ -929,16 +929,16 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         ['Date','Product','Loss Type','Quantity kg','Inventory Loss','Market Loss'],
         rows.map((r) => [
           _fd(r['entry_date']), _str(r,'product_name'), _str(r,'loss_type'),
-          _d(r,'quantity_kg').toStringAsFixed(1),
+          _d(r,'quantity_kg').toStringAsFixed(3),
           r['inventory_loss'] == null ? 'Pending' : Fmt.amount(_d(r,'inventory_loss')),
           Fmt.amount(_d(r,'market_loss')),
         ]).toList(),
         hi: [4,5], cardPrimary: [1, 2, 4],
         summary: [
-          ReportSummaryItem('Total Loss', '${_d(s,"total_loss_kg").toStringAsFixed(1)} kg'),
+          ReportSummaryItem('Total Loss', '${_d(s,"total_loss_kg").toStringAsFixed(3)} kg'),
           ReportSummaryItem('Total Inventory Loss', Fmt.amount(_d(s,'total_inventory_loss'))),
           ReportSummaryItem('Total Market Loss', Fmt.amount(_d(s,'total_market_loss'))),
-          ReportSummaryItem('Pending Valuation', '${_d(s,"pending_valuation_kg").toStringAsFixed(1)} kg'),
+          ReportSummaryItem('Pending Valuation', '${_d(s,"pending_valuation_kg").toStringAsFixed(3)} kg'),
         ],
       ),
     ]);
@@ -958,9 +958,9 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       ]),
       _kpiGrid([
         _kpi2('DC Birds',    '${_i(s,"total_birds_dc")}',                              const Color(0xFF283593), Icons.egg_outlined),
-        _kpi2('Gross Wt',    '${_d(s,"total_gross_wt").toStringAsFixed(0)} kg',        Colors.blueGrey,         Icons.scale_outlined),
-        _kpi2('Tare Wt',     '${_d(s,"total_tare_wt").toStringAsFixed(0)} kg',         Colors.brown,            Icons.shopping_basket_outlined),
-        _kpi2('Net Del Wt',  '${_d(s,"total_net_wt").toStringAsFixed(0)} kg',          Colors.teal,             Icons.verified_outlined),
+        _kpi2('Gross Wt',    '${_d(s,"total_gross_wt").toStringAsFixed(3)} kg',        Colors.blueGrey,         Icons.scale_outlined),
+        _kpi2('Tare Wt',     '${_d(s,"total_tare_wt").toStringAsFixed(3)} kg',         Colors.brown,            Icons.shopping_basket_outlined),
+        _kpi2('Net Del Wt',  '${_d(s,"total_net_wt").toStringAsFixed(3)} kg',          Colors.teal,             Icons.verified_outlined),
       ]),
       _banner('Net Delivery Wt = Gross Weight  -  Cage/Tare Weight', Colors.teal),
       _sec('DAILY BREAKDOWN'),
@@ -994,12 +994,12 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
           child: Column(children: [
             _hdr('Stock Reconciliation', Icons.inventory_2_outlined, kSuccess),
             _reconR('Opening Stock',     '${_i(s,"opening")} birds',          '',                                        Colors.grey),
-            _reconR('+ DC Loaded',        '${_i(s,"dc_loaded")} birds',        '${_d(s,"dc_loaded_kg").toStringAsFixed(0)} kg',   Colors.blue),
-            _reconR('- Delivered',        '${_i(s,"delivered")} birds',        '${_d(s,"delivered_kg").toStringAsFixed(0)} kg',   Colors.green),
-            _reconR('+ Returned',         '${_i(s,"returned")} birds',         '${_d(s,"returned_kg").toStringAsFixed(0)} kg',    Colors.teal),
-            _reconR('- Mortality',        '${_i(s,"mortality")} birds',        '${_d(s,"mortality_kg").toStringAsFixed(0)} kg',   Colors.red),
+            _reconR('+ DC Loaded',        '${_i(s,"dc_loaded")} birds',        '${_d(s,"dc_loaded_kg").toStringAsFixed(3)} kg',   Colors.blue),
+            _reconR('- Delivered',        '${_i(s,"delivered")} birds',        '${_d(s,"delivered_kg").toStringAsFixed(3)} kg',   Colors.green),
+            _reconR('+ Returned',         '${_i(s,"returned")} birds',         '${_d(s,"returned_kg").toStringAsFixed(3)} kg',    Colors.teal),
+            _reconR('- Mortality',        '${_i(s,"mortality")} birds',        '${_d(s,"mortality_kg").toStringAsFixed(3)} kg',   Colors.red),
             _reconR('- Transferred Out',  '${_i(s,"transferred_out")} birds',  '',                                        Colors.orange),
-            _reconR('- Shrinkage',        '',                                   '${_d(s,"shrinkage_kg").toStringAsFixed(2)} kg',  const Color(0xFF6A1B9A)),
+            _reconR('- Shrinkage',        '',                                   '${_d(s,"shrinkage_kg").toStringAsFixed(3)} kg',  const Color(0xFF6A1B9A)),
             Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: const Color(0xFF2E7D32).withValues(alpha: 0.07),
@@ -1028,8 +1028,8 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     return _scroll([
       _banner('Shrinkage = DC Loaded kg  -  Delivered Net kg  -  Returned kg  -  Mortality kg', const Color(0xFF6A1B9A)),
       _kpiGrid([
-        _kpi2('DC Loaded',   '${_d(s,"total_dc_kg").toStringAsFixed(0)} kg',       Colors.blue,             Icons.local_shipping_outlined),
-        _kpi2('Shrinkage',   '${_d(s,"total_shrinkage_kg").toStringAsFixed(1)} kg', const Color(0xFF6A1B9A),Icons.compress_outlined),
+        _kpi2('DC Loaded',   '${_d(s,"total_dc_kg").toStringAsFixed(3)} kg',       Colors.blue,             Icons.local_shipping_outlined),
+        _kpi2('Shrinkage',   '${_d(s,"total_shrinkage_kg").toStringAsFixed(3)} kg', const Color(0xFF6A1B9A),Icons.compress_outlined),
         _kpi2('Avg Loss',    '${_d(s,"avg_loss_pct").toStringAsFixed(2)}%',         _d(s,'avg_loss_pct')>2?Colors.red:Colors.green, Icons.percent_outlined),
         _kpi2('High Loss',   '${_i(s,"high_loss_shifts")} shifts',                  Colors.red,              Icons.warning_amber_outlined),
       ]),
@@ -1038,9 +1038,9 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
           rows.map((r){
             final lp=_d(r,'loss_percent');
             return [_fd(r['shift_date']),_str(r,'agent_name'),'${_i(r,"dc_total_birds")}',
-              (_d(r,"dc_total_weight_kg").toStringAsFixed(1)),(_d(r,"delivered_weight_kg").toStringAsFixed(1)),
-              (_d(r,"returned_weight_kg").toStringAsFixed(1)),(_d(r,"mortality_weight_kg").toStringAsFixed(1)),
-              (_d(r,"shrinkage_kg").toStringAsFixed(2)),'${lp.toStringAsFixed(2)}%'];
+              (_d(r,"dc_total_weight_kg").toStringAsFixed(3)),(_d(r,"delivered_weight_kg").toStringAsFixed(3)),
+              (_d(r,"returned_weight_kg").toStringAsFixed(3)),(_d(r,"mortality_weight_kg").toStringAsFixed(3)),
+              (_d(r,"shrinkage_kg").toStringAsFixed(3)),'${lp.toStringAsFixed(2)}%'];
           }).toList(),
           hi:[7,8], warnC:8, warnT:2.0),
     ]);
@@ -1054,7 +1054,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     return _scroll([
       _kpiGrid([
         _kpi('Mort Birds', '${_i(s,"total_mortality_birds")}',                       Colors.red,   Icons.health_and_safety_outlined),
-        _kpi('Mort kg',    '${_d(s,"total_mortality_kg").toStringAsFixed(1)} kg',     Colors.red.shade700, Icons.scale_outlined),
+        _kpi('Mort kg',    '${_d(s,"total_mortality_kg").toStringAsFixed(3)} kg',     Colors.red.shade700, Icons.scale_outlined),
         _kpi('DC Birds',   '${_i(s,"total_dc_birds")}',                              Colors.blue,  Icons.egg_outlined),
         _kpi('Mort Rate',  '${_d(s,"mortality_rate_pct").toStringAsFixed(2)}%',
             _d(s,'mortality_rate_pct')>1?Colors.red:Colors.green, Icons.percent_outlined),
@@ -1066,7 +1066,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         _tbl(['Date','Agent','Shop','DC Birds','Delivered','Dead','Mort kg','Weak','Rejected'],
             rows.map((r)=>[_fd(r['del_date']),_str(r,'agent_name'),_sh(_str(r,'shop_name'),12),
               '${_i(r,"dc_birds")}','${_i(r,"del_birds")}','${_i(r,"mortality_birds")}',
-              (_d(r,"mortality_weight_kg").toStringAsFixed(1)),'${_i(r,"weak_birds")}','${_i(r,"rejected_birds")}']).toList(),
+              (_d(r,"mortality_weight_kg").toStringAsFixed(3)),'${_i(r,"weak_birds")}','${_i(r,"rejected_birds")}']).toList(),
             hi:[5,6], warnC:5, warnT:5),
       ],
     ]);
@@ -1081,9 +1081,9 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       _banner('Net Delivery Weight = Gross Weight  -  Cage/Tare Weight', Colors.teal),
       _kpiGrid([
         _kpi2('Deliveries', '${_i(s,"total_deliveries")}',                         Colors.blue,     Icons.local_shipping_outlined),
-        _kpi2('Gross Wt',   '${_d(s,"total_gross_wt").toStringAsFixed(0)} kg',     Colors.blueGrey, Icons.scale_outlined),
-        _kpi2('Tare Wt',    '${_d(s,"total_tare_wt").toStringAsFixed(0)} kg',      Colors.brown,    Icons.shopping_basket_outlined),
-        _kpi2('Net Del Wt', '${_d(s,"total_net_del_wt").toStringAsFixed(0)} kg',   Colors.teal,     Icons.verified_outlined),
+        _kpi2('Gross Wt',   '${_d(s,"total_gross_wt").toStringAsFixed(3)} kg',     Colors.blueGrey, Icons.scale_outlined),
+        _kpi2('Tare Wt',    '${_d(s,"total_tare_wt").toStringAsFixed(3)} kg',      Colors.brown,    Icons.shopping_basket_outlined),
+        _kpi2('Net Del Wt', '${_d(s,"total_net_del_wt").toStringAsFixed(3)} kg',   Colors.teal,     Icons.verified_outlined),
       ]),
       _sec('DELIVERY RECORDS'),
       _tbl(['Date','Agent','Shop','DC#','Gross Wt','Tare Wt','Net Del Wt','DC Birds','Del Birds','Mort','Collected'],
@@ -1092,8 +1092,8 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
             final shop = _sh(_str(r,'shop_name'),10) + (remarks == null || remarks.isEmpty ? '' : '\n📝 $remarks');
             return [_fd(r['del_date']),_str(r,'agent_name'),shop,
               _sh(_str(r,'dc_number'),8),
-              (_d(r,"gross_weight").toStringAsFixed(0)),(_d(r,"tare_weight").toStringAsFixed(0)),
-              (_d(r,"net_del_weight").toStringAsFixed(0)),
+              (_d(r,"gross_weight").toStringAsFixed(3)),(_d(r,"tare_weight").toStringAsFixed(3)),
+              (_d(r,"net_del_weight").toStringAsFixed(3)),
               '${_i(r,"dc_birds")}','${_i(r,"del_birds")}','${_i(r,"mortality_birds")}',
               Fmt.amount(_d(r,'collected_amount'))];
           }).toList(),
@@ -1140,17 +1140,17 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               Row(children: [
                 _st('Deliveries','${_i(a,"deliveries")}'),
                 _st('Birds','${_i(a,"del_birds")}'),
-                _st('Net kg',_d(a,"del_weight").toStringAsFixed(0)),
+                _st('Net kg',_d(a,"del_weight").toStringAsFixed(3)),
                 _st('Mortality','${_i(a,"mortality")}'),
-                _st('Shrink kg',_d(a,"shrinkage_kg").toStringAsFixed(2)),
+                _st('Shrink kg',_d(a,"shrinkage_kg").toStringAsFixed(3)),
                 _st('Cash',Fmt.amount(_d(a,'cash_collected'))),
               ]),
             ]));
       }),
       _sec('DAILY TREND'),
       _tbl(['Date','Del Birds','Net kg','Mortality','Shrink kg','Collected'],
-          daily.map((d)=>[_fd(d['dt']),'${_i(d,"del_birds")}',(_d(d,"del_weight").toStringAsFixed(0)),
-            '${_i(d,"mortality")}',(_d(d,"shrinkage").toStringAsFixed(2)),Fmt.amount(_d(d,'collected'))]).toList()),
+          daily.map((d)=>[_fd(d['dt']),'${_i(d,"del_birds")}',(_d(d,"del_weight").toStringAsFixed(3)),
+            '${_i(d,"mortality")}',(_d(d,"shrinkage").toStringAsFixed(3)),Fmt.amount(_d(d,'collected'))]).toList()),
     ]);
   }
 
@@ -1190,11 +1190,11 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
                               color: approved?Colors.green:Colors.orange))),
                 ]),
                 const SizedBox(height: 10), const Divider(height:1), const SizedBox(height: 10),
-                _sR('DC Loaded',  '${_d(s,"dc_loaded_kg").toStringAsFixed(0)} kg', Colors.blue),
-                _sR('Delivered',  '${_i(s,"delivered_birds")} birds / ${_d(s,"delivered_kg").toStringAsFixed(0)} kg', Colors.green),
-                _sR('Returned',   '${_d(s,"returned_weight").toStringAsFixed(0)} kg', Colors.teal),
+                _sR('DC Loaded',  '${_d(s,"dc_loaded_kg").toStringAsFixed(3)} kg', Colors.blue),
+                _sR('Delivered',  '${_i(s,"delivered_birds")} birds / ${_d(s,"delivered_kg").toStringAsFixed(3)} kg', Colors.green),
+                _sR('Returned',   '${_d(s,"returned_weight").toStringAsFixed(3)} kg', Colors.teal),
                 _sR('Mortality',  '${_i(s,"total_mortality")} birds', Colors.red),
-                _sR('Weight Variance',  '${_d(s,"shrinkage_kg").toStringAsFixed(2)} kg  (${lp.toStringAsFixed(2)}%)',
+                _sR('Weight Variance',  '${_d(s,"shrinkage_kg").toStringAsFixed(3)} kg  (${lp.toStringAsFixed(2)}%)',
                     lp>2?Colors.red:const Color(0xFF6A1B9A)),
                 const SizedBox(height: 8), const Divider(height:1), const SizedBox(height: 8),
                 Row(children: [
@@ -1212,10 +1212,10 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     final rows = shifts.map((s) => [
       _str(s,'agent_name'), _fd(s['shift_date']),
       (s['shift_approval_status'] == 'approved') ? 'Approved' : 'Pending',
-      _d(s,'dc_loaded_kg').toStringAsFixed(1),
-      '${_i(s,'delivered_birds')}', _d(s,'delivered_kg').toStringAsFixed(1),
-      _d(s,'returned_weight').toStringAsFixed(1), '${_i(s,'total_mortality')}',
-      _d(s,'shrinkage_kg').toStringAsFixed(2), _d(s,'loss_percent').toStringAsFixed(2),
+      _d(s,'dc_loaded_kg').toStringAsFixed(3),
+      '${_i(s,'delivered_birds')}', _d(s,'delivered_kg').toStringAsFixed(3),
+      _d(s,'returned_weight').toStringAsFixed(3), '${_i(s,'total_mortality')}',
+      _d(s,'shrinkage_kg').toStringAsFixed(3), _d(s,'loss_percent').toStringAsFixed(2),
       Fmt.amount(_d(s,'total_cash_collected')), Fmt.amount(_d(s,'total_expenses')),
       _d(s,'distance_km').toStringAsFixed(0),
     ]).toList();
@@ -1754,7 +1754,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       _rpBirdTypeFilter(),
       _kpiGrid([
         _kpi2('Orders',    '${_i(s,"total_orders")}',                              Colors.blue,   Icons.shopping_cart_outlined),
-        _kpi2('Total kg',  _d(s,"total_kg").toStringAsFixed(0),               Colors.teal,   Icons.scale_outlined),
+        _kpi2('Total kg',  _d(s,"total_kg").toStringAsFixed(3),               Colors.teal,   Icons.scale_outlined),
         _kpi2('Billed',    Fmt.amount(_d(s,'total_billed')),                       Colors.indigo, Icons.receipt_outlined),
         _kpi2('Pending',   money(s, 'total_pending'),                              Colors.orange, Icons.pending_outlined),
       ]),
@@ -1771,7 +1771,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         _sec('BY RETAILER'),
         _tbl(['Shop','Dc.No','Phone','Orders','Birds','Total kg','Avg Wt','Rate','Billed','Collected','Outstanding'],
             ret.map((r)=>[_str(r,'shop_name'),(r['doc_nos'] as String?) ?? '',_str(r,'phone'),'${_i(r,"orders")}',
-              '${_i(r,"total_birds")}',(_d(r,"total_kg").toStringAsFixed(0)),
+              '${_i(r,"total_birds")}',(_d(r,"total_kg").toStringAsFixed(3)),
               _i(r,'total_birds') > 0 ? (_d(r,'total_kg') / _i(r,'total_birds')).toStringAsFixed(3) : '',
               ReportPdfGenerator.retailerPurchaseRate(r),
               Fmt.amount(_d(r,'billed')),
@@ -1782,7 +1782,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               '',
               '${ret.fold<int>(0, (sum, r) => sum + _i(r, "orders"))}',
               '${ret.fold<int>(0, (sum, r) => sum + _i(r, "total_birds"))}',
-              (ret.fold<double>(0, (sum, r) => sum + _d(r, "total_kg")).toStringAsFixed(0)),
+              (ret.fold<double>(0, (sum, r) => sum + _d(r, "total_kg")).toStringAsFixed(3)),
               '',
               '',
               Fmt.amount(ret.fold<double>(0, (sum, r) => sum + _d(r, 'billed'))),
@@ -1798,7 +1798,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       _sec('ORDER HISTORY'),
       _tbl(['Date','Shop','kg','Birds','Rate','Billed','Collected'],
           day.map((d)=>[_fd(d['order_date']),_sh(_str(d,'shop_name'),10),
-            (_d(d,"kg").toStringAsFixed(0)),'${_i(d,"birds")}',
+            (_d(d,"kg").toStringAsFixed(3)),'${_i(d,"birds")}',
             (_d(d,"rate").toStringAsFixed(2)),Fmt.amount(_d(d,'billed')),money(d,'collected')]).toList(),
           hi:[5]),
       _rpSheetTotals(sheet),
@@ -2640,7 +2640,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       const SizedBox(height: 4),
       _kpiGrid([
         _kpi('Total Revenue', Fmt.amount(totalRev), const Color(0xFF1A237E), Icons.currency_rupee),
-        _kpi('Total Sold',    '${totalKg.toStringAsFixed(0)} kg', const Color(0xFF006064), Icons.scale_outlined),
+        _kpi('Total Sold',    '${totalKg.toStringAsFixed(3)} kg', const Color(0xFF006064), Icons.scale_outlined),
       ]),
       const SizedBox(height: 12),
 
@@ -2691,7 +2691,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               const SizedBox(height: 8),
               Row(children: [
                 _st('Revenue', Fmt.amount(rev)),
-                _st('Weight', '${kg.toStringAsFixed(0)} kg'),
+                _st('Weight', '${kg.toStringAsFixed(3)} kg'),
                 _st('Avg Rate', '${Fmt.amount(rate)}/kg'),
                 _st('Invoices', '$invCnt'),
               ]),
@@ -2710,10 +2710,10 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     final rows = summary.map((p) {
       final rev = _d(p,'total_revenue');
       final pct = totalRev > 0 ? rev/totalRev*100 : 0.0;
-      return [_str(p,'product_name'), Fmt.amount(rev), _d(p,'total_kg').toStringAsFixed(1),
+      return [_str(p,'product_name'), Fmt.amount(rev), _d(p,'total_kg').toStringAsFixed(3),
         Fmt.amount(_d(p,'avg_rate')), '${_i(p,'invoice_count')}', '${pct.toStringAsFixed(1)}%'];
     }).toList();
-    final tots = ['Total', Fmt.amount(totalRev), totalKg.toStringAsFixed(1),
+    final tots = ['Total', Fmt.amount(totalRev), totalKg.toStringAsFixed(3),
       Fmt.amount(totalKg>0?totalRev/totalKg:0), '$totalInv', '100%'];
     final ds = ReportDataSet(title: _sel.label, headers: heads, rows: rows, totals: tots,
         fromDate: _from, toDate: _to, highlightColumns: const [1]);
@@ -2783,7 +2783,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               const SizedBox(height: 8),
               Row(children: [
                 _st('Revenue', Fmt.amount(rev)),
-                _st('Weight', '${kg.toStringAsFixed(0)} kg'),
+                _st('Weight', '${kg.toStringAsFixed(3)} kg'),
                 _st('Avg Rate', '${Fmt.amount(rate)}/kg'),
               ]),
             ]),
@@ -2793,7 +2793,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
           _sec('ZONE × PRODUCT BREAKDOWN'),
           ...byZoneProd.map((zp) => _sR(
             '${_str(zp, "zone_name")} · ${_str(zp, "product_name")}',
-            '${Fmt.amount(_d(zp, "total_revenue"))} (${_d(zp, "total_kg").toStringAsFixed(0)} kg)',
+            '${Fmt.amount(_d(zp, "total_revenue"))} (${_d(zp, "total_kg").toStringAsFixed(3)} kg)',
             const Color(0xFF006064),
           )),
         ],
@@ -2804,10 +2804,10 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     final rows = byZone.map((z) {
       final rev = _d(z,'total_revenue');
       final pct = totalRev > 0 ? rev/totalRev*100 : 0.0;
-      return [_str(z,'zone_name'), Fmt.amount(rev), _d(z,'total_kg').toStringAsFixed(1),
+      return [_str(z,'zone_name'), Fmt.amount(rev), _d(z,'total_kg').toStringAsFixed(3),
         Fmt.amount(_d(z,'avg_rate')), '${pct.toStringAsFixed(1)}%'];
     }).toList();
-    final tots = ['Total', Fmt.amount(totalRev), totalKgZ.toStringAsFixed(1),
+    final tots = ['Total', Fmt.amount(totalRev), totalKgZ.toStringAsFixed(3),
       Fmt.amount(totalKgZ>0?totalRev/totalKgZ:0), '100%'];
     final ds = ReportDataSet(title: _sel.label, headers: heads, rows: rows, totals: tots,
         fromDate: _from, toDate: _to, highlightColumns: const [1]);
@@ -2835,7 +2835,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         _kpi('Avg / kg', '${Fmt.amount(avgPerKg)}/kg', Colors.deepOrange, Icons.straighten_outlined),
       ]),
       _kpiGrid([
-        _kpi2('Kg Discounted', '${totalKg.toStringAsFixed(0)} kg', Colors.orange, Icons.scale_outlined),
+        _kpi2('Kg Discounted', '${totalKg.toStringAsFixed(3)} kg', Colors.orange, Icons.scale_outlined),
         _kpi2('Customers',     '$custCount', Colors.brown, Icons.person_outline),
       ]),
       const SizedBox(height: 12),
@@ -2860,7 +2860,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(_str(r, 'shop_name'),
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: kNavy)),
-                Text('${_d(r, "total_kg").toStringAsFixed(0)} kg · ${Fmt.amount(_d(r, "avg_per_kg"))}/kg avg',
+                Text('${_d(r, "total_kg").toStringAsFixed(3)} kg · ${Fmt.amount(_d(r, "avg_per_kg"))}/kg avg',
                     style: const TextStyle(fontSize: 11, color: kTextSub)),
               ])),
               Text('−${Fmt.amount(_d(r, "discount_given"))}',
@@ -2872,7 +2872,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
           _sec('BY PRODUCT'),
           ...byProduct.map((p) => _sR(
             _str(p, 'product_name'),
-            '−${Fmt.amount(_d(p, "discount_given"))} (${_d(p, "total_kg").toStringAsFixed(0)} kg)',
+            '−${Fmt.amount(_d(p, "discount_given"))} (${_d(p, "total_kg").toStringAsFixed(3)} kg)',
             const Color(0xFFBF360C),
           )),
         ],
@@ -2950,7 +2950,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
               const SizedBox(height: 8),
               Row(children: [
                 _st('Revenue', Fmt.amount(rev)),
-                _st('Weight', '${kg.toStringAsFixed(0)} kg'),
+                _st('Weight', '${kg.toStringAsFixed(3)} kg'),
                 _st('Avg Rate', totalRev > 0 && kg > 0
                     ? '${Fmt.amount(rev / kg)}/kg' : '—'),
               ]),
@@ -3055,7 +3055,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_str(p, 'product_name'),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: kNavy)),
-              Text('${_d(p, "total_kg").toStringAsFixed(0)} kg · ${Fmt.amount(_d(p, "avg_rate"))}/kg',
+              Text('${_d(p, "total_kg").toStringAsFixed(3)} kg · ${Fmt.amount(_d(p, "avg_rate"))}/kg',
                   style: const TextStyle(fontSize: 11, color: kTextSub)),
             ])),
             Text(Fmt.amount(_d(p, 'total_revenue')),
@@ -3154,7 +3154,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
             const SizedBox(height: 8),
             Row(children: [
               _st('Revenue', Fmt.amount(rev)),
-              _st('kg', kg.toStringAsFixed(0)),
+              _st('kg', kg.toStringAsFixed(3)),
               _st('Cost', cost == null ? (pending ? 'Pending' : '₹0') : Fmt.amount(cost.toDouble())),
               _st('Profit', gp == null ? 'Pending' : Fmt.amount(gp.toDouble())),
               _st('Margin', margin == null ? '—' : '${margin.toStringAsFixed(1)}%'),
@@ -3219,7 +3219,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
   int    _i(Map m, String k) => (m[k] as num?)?.toInt()??0;
   String _str(Map m, String k) => m[k] as String? ?? '—';
   String _sh(String s, int mx) => s.length>mx?'${s.substring(0,mx)}…':s;
-  String _kg(Map m, String k) => _d(m,k).toStringAsFixed(0);
+  String _kg(Map m, String k) => _d(m,k).toStringAsFixed(3);
   String _fd(dynamic s) {
     if (s==null) return '—';
     try { return DateFormat('d MMM').format(DateTime.parse(s.toString())); }

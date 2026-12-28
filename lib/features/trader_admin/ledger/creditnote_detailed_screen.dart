@@ -124,7 +124,7 @@ class _S extends State<CreditNoteDetailScreen> {
               .toList()),
           pw.TableRow(children: [
             pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('$birds')),
-            pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(qty.toStringAsFixed(2))),
+            pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(qty.toStringAsFixed(3))),
             pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('₹${rate.toStringAsFixed(2)}/kg')),
             pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('₹${total.toStringAsFixed(2)}')),
           ]),
@@ -237,7 +237,7 @@ class _S extends State<CreditNoteDetailScreen> {
             const SectionHeader('RETURN DETAILS'),
             const SizedBox(height: 10),
             if (birds > 0) InfoRow('Birds', '$birds'),
-            InfoRow('Weight', '${qty.toStringAsFixed(2)} kg'),
+            InfoRow('Weight', '${qty.toStringAsFixed(3)} kg'),
             InfoRow('Rate', '₹${rate.toStringAsFixed(2)} per kg'),
             if (ret?['reason'] != null) InfoRow('Reason', ret!['reason'] as String),
             if (ret?['return_type'] != null)

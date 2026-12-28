@@ -83,7 +83,7 @@ class _S extends State<DcViewScreen> {
               const SizedBox(height: 10),
               Row(children: [
                 _summStat('Total Birds',  '$totalBirds',                              Colors.blue),
-                _summStat('Total Weight', '${totalWeight.toStringAsFixed(1)} kg',    kPrimary),
+                _summStat('Total Weight', '${totalWeight.toStringAsFixed(3)} kg',    kPrimary),
                 _summStat('DCs',          '${_challans.length}',                      Colors.teal),
                 _summStat('Vehicle',      agent?['vehicle_no'] as String? ?? '—',    kTextSub),
               ]),
@@ -156,9 +156,9 @@ class _S extends State<DcViewScreen> {
                       color: kTextHint, letterSpacing: 0.8)),
                   const SizedBox(height: 6),
                   Row(children: [
-                    _wStat('Gross',    '${gross.toStringAsFixed(2)} kg',  Colors.blue),
-                    _wStat('Empty Crates', '${empty.toStringAsFixed(2)} kg', Colors.orange),
-                    _wStat('Net Weight', '${net.toStringAsFixed(2)} kg',  kPrimary),
+                    _wStat('Gross',    '${gross.toStringAsFixed(3)} kg',  Colors.blue),
+                    _wStat('Empty Crates', '${empty.toStringAsFixed(3)} kg', Colors.orange),
+                    _wStat('Net Weight', '${net.toStringAsFixed(3)} kg',  kPrimary),
                   ]),
 
                   const SizedBox(height: 10),
@@ -221,7 +221,7 @@ class _S extends State<DcViewScreen> {
                             color: kPrimary.withValues(alpha: 0.07),
                             borderRadius: BorderRadius.circular(8)),
                         child: Text(
-                            'Farm Amount: ₹${(rate * net).toStringAsFixed(2)}  (${net.toStringAsFixed(2)} kg × ₹${rate.toStringAsFixed(2)})',
+                            'Farm Amount: ₹${(rate * net).toStringAsFixed(2)}  (${net.toStringAsFixed(3)} kg × ₹${rate.toStringAsFixed(2)})',
                             textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: kPrimary))),
                   ],

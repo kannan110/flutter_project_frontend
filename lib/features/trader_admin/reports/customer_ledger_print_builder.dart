@@ -810,8 +810,8 @@ class CustomerLedgerPrintBuilder {
       final v = double.tryParse(raw.replaceAll(',', ''));
       if (raw.isNotEmpty && v != null) {
         out[_kgsCol] = raw.contains(',')
-            ? NumberFormat('#,##0.00').format(v)
-            : v.toStringAsFixed(2);
+            ? NumberFormat('#,##0.000').format(v)
+            : v.toStringAsFixed(3);
       }
     }
     return out;

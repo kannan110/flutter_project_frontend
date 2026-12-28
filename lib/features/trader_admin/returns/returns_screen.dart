@@ -156,7 +156,7 @@ class _S extends ConsumerState<ReturnsScreen> {
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.6)),
                         Text(
-                            '$_totalReturnedBirds birds · ${_totalReturnedKg.toStringAsFixed(1)} kg',
+                            '$_totalReturnedBirds birds · ${_totalReturnedKg.toStringAsFixed(3)} kg',
                             style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w900,
@@ -276,7 +276,7 @@ class _S extends ConsumerState<ReturnsScreen> {
                         const SizedBox(height: 2),
                         Row(children: [
                           Text(
-                              '${r['bird_count'] ?? 0} birds · ${(r['weight_kg'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                              '${r['bird_count'] ?? 0} birds · ${(r['weight_kg'] as num?)?.toStringAsFixed(3) ?? 0} kg',
                               style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700)),

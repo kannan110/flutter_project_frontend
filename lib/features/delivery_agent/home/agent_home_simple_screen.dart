@@ -507,14 +507,14 @@ class _BatchCard extends StatelessWidget {
               child: _statBox(
                   t('REQUIRED', 'தேவை'),
                   '$reqBirds birds',
-                  '${reqWeight.toStringAsFixed(1)} kg',
+                  '${reqWeight.toStringAsFixed(3)} kg',
                   const Color(0xFF93C5FD))),
           const SizedBox(width: 10),
           Expanded(
               child: _statBox(
                   t('IN STOCK', 'கையிருப்பு'),
                   '$availBirds birds',
-                  '${availKg.toStringAsFixed(1)} kg',
+                  '${availKg.toStringAsFixed(3)} kg',
                   availBirds >= reqBirds
                       ? const Color(0xFF86EFAC)
                       : const Color(0xFFFCD34D))),
@@ -544,7 +544,7 @@ class _BatchCard extends StatelessWidget {
                   Container(width: 7, height: 7,
                       decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
                   const SizedBox(width: 5),
-                  Text('$name: $birds b  ${kg.toStringAsFixed(1)} kg',
+                  Text('$name: $birds b  ${kg.toStringAsFixed(3)} kg',
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
                 ]),
               );
@@ -800,7 +800,7 @@ class _NextDeliveryCard extends StatelessWidget {
                   final pBirds = (item['bird_count'] as num?)?.toInt() ?? 0;
                   final pWt    = (item['total_weight'] as num?)?.toDouble() ?? 0;
                   return _simpleProductBadge(
-                      '$pName · $pBirds ${t("b", "கோ")}  ${pWt.toStringAsFixed(0)} kg', pCat);
+                      '$pName · $pBirds ${t("b", "கோ")}  ${pWt.toStringAsFixed(3)} kg', pCat);
                 }).toList(),
               ),
             ],
@@ -811,7 +811,7 @@ class _NextDeliveryCard extends StatelessWidget {
                   '$birds ${t("QTY", "எண்")}', const Color(0xFF1B6CA8)),
               const SizedBox(width: 12),
               _delivStat(t('TARGET WEIGHT', 'எடை'),
-                  '${weight.toStringAsFixed(1)} KG', kGold),
+                  '${weight.toStringAsFixed(3)} KG', kGold),
             ]),
             const SizedBox(height: 18),
             // COMPLETE button
@@ -1031,7 +1031,7 @@ class _PendingListCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(5),
                           border: Border.all(color: pColor.withValues(alpha: 0.3)),
                         ),
-                        child: Text('$pName · $pBirds ${t("b", "கோ")}  ${pWt.toStringAsFixed(0)} kg',
+                        child: Text('$pName · $pBirds ${t("b", "கோ")}  ${pWt.toStringAsFixed(3)} kg',
                             style: TextStyle(fontSize: 11,
                                 fontWeight: FontWeight.w800, color: pColor)),
                       );
@@ -1260,7 +1260,7 @@ class _PerfSnap extends StatelessWidget {
             _snap(Icons.egg_alt_rounded, '$birds ${t("birds", "கோழி")}',
                 t('DELIVERED', 'டெலிவரி'), const Color(0xFF1A7A3C)),
             _div(),
-            _snap(Icons.scale_rounded, '${weight.toStringAsFixed(1)} kg',
+            _snap(Icons.scale_rounded, '${weight.toStringAsFixed(3)} kg',
                 t('WEIGHT', 'எடை'), const Color(0xFF1B6CA8)),
           ]),
           const SizedBox(height: 12),

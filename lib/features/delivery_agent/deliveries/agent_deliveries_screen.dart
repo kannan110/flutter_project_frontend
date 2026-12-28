@@ -329,7 +329,7 @@ class _S extends ConsumerState<AgentDeliveriesScreen> {
         Row(children: [
           _simpleStat(isDelivered ? '$delivBirds🐔' : '$orderBirds🐔', isDelivered ? 'Delivered' : 'Ordered'),
           const SizedBox(width: 6),
-          _simpleStat(isDelivered ? '${delivWeight.toStringAsFixed(1)}kg' : '${orderWeight.toStringAsFixed(1)}kg', 'Weight'),
+          _simpleStat(isDelivered ? '${delivWeight.toStringAsFixed(3)}kg' : '${orderWeight.toStringAsFixed(3)}kg', 'Weight'),
           const SizedBox(width: 6),
           if (collected > 0)
             _simpleStat('₹${collected.toStringAsFixed(0)}', 'Collected', color: Colors.green.shade700)
@@ -480,12 +480,12 @@ class _S extends ConsumerState<AgentDeliveriesScreen> {
               const SizedBox(width: 4),
               Text(
                   showDelivered
-                      ? '${delivWeight.toStringAsFixed(1)} kg delivered'
-                      : '${orderWeight.toStringAsFixed(1)} kg (est.)',
+                      ? '${delivWeight.toStringAsFixed(3)} kg delivered'
+                      : '${orderWeight.toStringAsFixed(3)} kg (est.)',
                   style: TextStyle(fontSize: 11, color: showDelivered ? kTextSub : kTextHint)),
             ]),
             if (dcWt > 0 && isDelivered)
-              Text('DC: ${dcWt.toStringAsFixed(1)} kg loaded',
+              Text('DC: ${dcWt.toStringAsFixed(3)} kg loaded',
                   style: const TextStyle(fontSize: 10, color: kTextHint)),
           ])),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -569,7 +569,7 @@ class _S extends ConsumerState<AgentDeliveriesScreen> {
                       const SizedBox(width: 6),
                       Expanded(child: Text(
                           'Partial — ${(d['partial_birds'] as num?)?.toInt() ?? 0} birds · '
-                              '${(d['partial_quantity'] as num?)?.toStringAsFixed(1) ?? '0'} kg remaining',
+                              '${(d['partial_quantity'] as num?)?.toStringAsFixed(3) ?? '0'} kg remaining',
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.orange))),
                     ]))),
             Padding(

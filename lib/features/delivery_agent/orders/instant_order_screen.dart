@@ -335,7 +335,7 @@ class _S extends ConsumerState<InstantOrderScreen> {
       final n = validLines.length;
       showSuccess(context,
           n == 1
-              ? 'Instant order created!\n$retailerName · ${validLines.first.kg.toStringAsFixed(2)} kg'
+              ? 'Instant order created!\n$retailerName · ${validLines.first.kg.toStringAsFixed(3)} kg'
               : '$n instant orders created for $retailerName');
 
       if (createdDeliveryIds.length == 1) {
@@ -578,7 +578,7 @@ class _S extends ConsumerState<InstantOrderScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               _summStat('Birds', '$_totalBirds'),
-              _summStat('Weight', '${_totalKg.toStringAsFixed(1)} kg'),
+              _summStat('Weight', '${_totalKg.toStringAsFixed(3)} kg'),
               _summStat('Products', '${_lines.where((l) => l.product != null).length}'),
             ]),
             const SizedBox(height: 10),
@@ -801,7 +801,7 @@ class _S extends ConsumerState<InstantOrderScreen> {
                               color: isActive ? const Color(0xFFEA580C) : Colors.black87))),
                   Expanded(
                       flex: 3,
-                      child: Text('${line.b > 0 ? '${line.b} birds · ' : ''}${line.kg.toStringAsFixed(0)} kg',
+                      child: Text('${line.b > 0 ? '${line.b} birds · ' : ''}${line.kg.toStringAsFixed(3)} kg',
                           style: const TextStyle(fontSize: 11, color: kTextSub))),
                   GestureDetector(
                       onTap: () => setState(() => _activeIdx = idx),

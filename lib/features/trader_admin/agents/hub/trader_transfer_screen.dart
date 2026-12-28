@@ -173,7 +173,7 @@ class _TraderTransferScreenState
           _birdsCtrl.text = '$totalBirds';
         }
         if (totalWeight > 0 && _weightCtrl.text.isEmpty) {
-          _weightCtrl.text = totalWeight.toStringAsFixed(1);
+          _weightCtrl.text = kgText(totalWeight);
         }
       });
     } catch (e) {
@@ -211,7 +211,7 @@ class _TraderTransferScreenState
     final ok = await confirmDialog(
       context,
       title: 'Confirm Transfer',
-      message: 'Transfer $birds birds (${weight.toStringAsFixed(1)} kg)\n'
+      message: 'Transfer $birds birds (${weight.toStringAsFixed(3)} kg)\n'
           'From: ${widget.fromAgentName}\n'
           'To: ${_toAgent!['name']}\n\n'
           '${_selectedDeliveryIds.isNotEmpty ? '${_selectedDeliveryIds.length} order(s) will be reassigned.' : 'Stock transfer only — no order reassignment.'}'
@@ -463,7 +463,7 @@ class _TraderTransferScreenState
                                           fontWeight: FontWeight.w700)),
                                   Text(
                                       '$birds birds · '
-                                          '${weight.toStringAsFixed(1)} kg',
+                                          '${weight.toStringAsFixed(3)} kg',
                                       style: const TextStyle(
                                           fontSize: 11,
                                           color: kTextHint)),

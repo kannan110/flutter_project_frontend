@@ -108,9 +108,9 @@ class _S extends ConsumerState<DeliveryHistoryScreen> {
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
               Row(children: [
-                _pStat('Total', '$totalBirds birds\n${totalWeight.toStringAsFixed(1)} kg', Colors.blue),
-                _pStat('Delivered', '$doneBirds birds\n${doneWeight.toStringAsFixed(1)} kg', Colors.green),
-                _pStat('Remaining', '$remBirds birds\n${remWeight.toStringAsFixed(1)} kg',
+                _pStat('Total', '$totalBirds birds\n${totalWeight.toStringAsFixed(3)} kg', Colors.blue),
+                _pStat('Delivered', '$doneBirds birds\n${doneWeight.toStringAsFixed(3)} kg', Colors.green),
+                _pStat('Remaining', '$remBirds birds\n${remWeight.toStringAsFixed(3)} kg',
                     remBirds > 0 ? Colors.orange : Colors.grey),
               ]),
             ])),
@@ -178,13 +178,13 @@ class _S extends ConsumerState<DeliveryHistoryScreen> {
                   // Stats
                   Row(children: [
                     _aStat('Delivered', '$birds birds', Colors.teal),
-                    _aStat('Weight', '${weight.toStringAsFixed(1)} kg', kPrimary),
+                    _aStat('Weight', '${weight.toStringAsFixed(3)} kg', kPrimary),
                     _aStat('Collected', Fmt.amount(cash), Colors.green),
                     if (partial) _aStat('Remaining', '$remB birds', Colors.orange),
                   ]),
                   if (partial && remW > 0) Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('${remW.toStringAsFixed(1)} kg remaining after this delivery',
+                      child: Text('${remW.toStringAsFixed(3)} kg remaining after this delivery',
                           style: const TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.w600))),
                   if ((h['notes'] as String?)?.isNotEmpty == true) Padding(
                       padding: const EdgeInsets.only(top: 6),
@@ -200,7 +200,7 @@ class _S extends ConsumerState<DeliveryHistoryScreen> {
                               color: Colors.orange.shade50,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.orange.shade200)),
-                          child: Text('⏳ Pending: $remB birds · ${remW.toStringAsFixed(1)} kg — awaiting next delivery',
+                          child: Text('⏳ Pending: $remB birds · ${remW.toStringAsFixed(3)} kg — awaiting next delivery',
                               textAlign: TextAlign.center,
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.orange)))),
                 ])),
@@ -371,7 +371,7 @@ class _S extends ConsumerState<DeliveryHistoryScreen> {
               // Stats
               Row(children: [
                 _simpleStat('🐔', '$birds', 'birds'),
-                _simpleStat('⚖️', weight.toStringAsFixed(1), 'kg'),
+                _simpleStat('⚖️', weight.toStringAsFixed(3), 'kg'),
                 _simpleStat('💰', Fmt.amount(cash), 'cash'),
                 if (partial) _simpleStat('⏳', '$remB', 'left'),
               ]),
@@ -399,7 +399,7 @@ class _S extends ConsumerState<DeliveryHistoryScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.orange.shade200),
                   ),
-                  child: Text('⏳ Pending: $remB birds · ${remW.toStringAsFixed(1)} kg',
+                  child: Text('⏳ Pending: $remB birds · ${remW.toStringAsFixed(3)} kg',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.orange)),
                 ),

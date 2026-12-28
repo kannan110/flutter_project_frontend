@@ -290,7 +290,7 @@ class _S extends ConsumerState<AnalyticsScreen>
               ]),
               const SizedBox(height: 12),
               Row(children: [
-                _statCol('Available', '$birds birds', '${kg.toStringAsFixed(1)} kg', Colors.blue),
+                _statCol('Available', '$birds birds', '${kg.toStringAsFixed(3)} kg', Colors.blue),
                 _statCol('Daily avg', '${avgBirds.toStringAsFixed(0)} birds/day',
                     avgBirds > 0 ? '7-day avg' : 'No sales', kPrimary),
                 _statCol('Last DC',
@@ -489,7 +489,7 @@ class _S extends ConsumerState<AnalyticsScreen>
             rank: i + 1,
             label: r['shop_name'] as String? ?? '—',
             value: Fmt.amount(rev),
-            sub: '${kg.toStringAsFixed(0)} kg · ₹${avg.toStringAsFixed(0)}/kg · ${col.toStringAsFixed(0)}% collected',
+            sub: '${kg.toStringAsFixed(3)} kg · ₹${avg.toStringAsFixed(0)}/kg · ${col.toStringAsFixed(0)}% collected',
             barPct: maxRev > 0 ? rev / maxRev : 0,
             color: col >= 80 ? Colors.green : col >= 50 ? Colors.orange : Colors.red,
           );
@@ -518,7 +518,7 @@ class _S extends ConsumerState<AnalyticsScreen>
       MetricStrip(metrics: [
         MetricCard(label: 'Total Deliveries', value: '$totalDel',
             icon: Icons.local_shipping_outlined),
-        MetricCard(label: 'Total KG', value: '${totalKg.toStringAsFixed(0)} kg',
+        MetricCard(label: 'Total KG', value: '${totalKg.toStringAsFixed(3)} kg',
             color: kPrimary, icon: Icons.scale_outlined),
         MetricCard(label: 'Cash Collected', value: Fmt.amount(totalCash),
             color: Colors.green, icon: Icons.payments_outlined),
@@ -594,7 +594,7 @@ class _S extends ConsumerState<AnalyticsScreen>
                       bottom: Radius.circular(kRadiusCard))),
               child: Row(children: [
                 _agentStat('Deliveries', '$del',         kPrimary),
-                _agentStat('KG',         '${kg.toStringAsFixed(0)} kg', Colors.teal),
+                _agentStat('KG',         '${kg.toStringAsFixed(3)} kg', Colors.teal),
                 _agentStat('Cash',       Fmt.amount(cash), Colors.green),
                 _agentStat('Loss%',
                     '${loss.toStringAsFixed(1)}%',         lossColor),
@@ -952,7 +952,7 @@ class _AgentBarChart extends StatelessWidget {
                             borderRadius: BorderRadius.circular(3))),
                   ),
                   Positioned.fill(child: Center(child: Text(
-                      '${kg.toStringAsFixed(0)} kg',
+                      '${kg.toStringAsFixed(3)} kg',
                       style: const TextStyle(fontSize: 9,
                           fontWeight: FontWeight.w800,
                           color: Colors.white)))),

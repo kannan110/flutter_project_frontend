@@ -291,7 +291,7 @@ class _RS extends ConsumerState<RetailerScreen>
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('${(lastDel['pickup_bird_count'] as num?)?.toInt() ?? 0} birds  |  '
-                            '${(lastDel['delivered_total_weight'] as num?)?.toStringAsFixed(1) ?? 0} kg',
+                            '${(lastDel['delivered_total_weight'] as num?)?.toStringAsFixed(3) ?? 0} kg',
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
                         if (lastDel['delivered_at'] != null)
                           Text(DateFormat('d MMM, hh:mm a').format(
@@ -364,7 +364,7 @@ class _RS extends ConsumerState<RetailerScreen>
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(birds > 0 ? '$birds birds' : '${qty.toStringAsFixed(0)} kg',
+                        Text(birds > 0 ? '$birds birds' : '${qty.toStringAsFixed(3)} kg',
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
                         if (dt != null) Text(DateFormat('d MMM yyyy').format(dt.toLocal()),
                             style: const TextStyle(fontSize: 10, color: kTextHint)),
@@ -699,7 +699,7 @@ if (_ledgerData?['opening_balance'] == null && rows.isNotEmpty) {
                             style: const TextStyle(fontWeight: FontWeight.w900, color: kPrimary)))),
                     const SizedBox(width: 10),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${birds > 0 ? "$birds birds" : "${kg.toStringAsFixed(0)} kg"}'
+                      Text('${birds > 0 ? "$birds birds" : "${kg.toStringAsFixed(3)} kg"}'
                           '${inv != null ? "  |  $inv" : ""}',
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                       Text('${dt != null ? DateFormat("d MMM yyyy").format(dt) : "—"}  |  '
@@ -866,7 +866,7 @@ if (_ledgerData?['opening_balance'] == null && rows.isNotEmpty) {
         ?? (products.isNotEmpty ? products.first['id'] as String? : null);
     final qtyCtrl  = TextEditingController(
         text: reorderFrom != null
-            ? (reorderFrom['total_quantity'] as num?)?.toStringAsFixed(0) ?? '' : '');
+            ? (reorderFrom['total_quantity'] as num?)?.toStringAsFixed(3) ?? '' : '');
     final noteCtrl = TextEditingController();
     String mode        = 'kg';
     String deliverySlot = 'today';   // 'today' or 'tomorrow'
@@ -1134,7 +1134,7 @@ if (_ledgerData?['opening_balance'] == null && rows.isNotEmpty) {
                         onPressed: () => Navigator.of(ctx, rootNavigator: true).pop()),
                   ]),
                   _detailRow(Icons.shopping_bag_outlined, 'Quantity',
-                      birds > 0 ? '$birds birds' : '${qty.toStringAsFixed(0)} kg'),
+                      birds > 0 ? '$birds birds' : '${qty.toStringAsFixed(3)} kg'),
                   _detailRow(Icons.flag_outlined, 'Status', status.toUpperCase().replaceAll('_',' ')),
                   if (notes.isNotEmpty) _detailRow(Icons.notes_outlined, 'Remarks', notes),
                   const SizedBox(height: 10),
@@ -1154,7 +1154,7 @@ if (_ledgerData?['opening_balance'] == null && rows.isNotEmpty) {
                     if (delivery['delivered_bird_count'] != null || delivery['delivered_total_weight'] != null)
                       _detailRow(Icons.scale_outlined, 'Delivered Qty',
                           '${(delivery['delivered_bird_count'] as num?)?.toInt() ?? 0} birds · '
-                              '${((delivery['delivered_total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(1)} kg'),
+                              '${((delivery['delivered_total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg'),
                   ],
                   // Invoice linkage — business date, payment status,
                   // corrected-invoice reference, and a way through to the

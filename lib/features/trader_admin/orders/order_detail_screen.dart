@@ -204,13 +204,13 @@ class _S extends ConsumerState<OrderDetailScreen> {
         ),
         const SizedBox(height: 16),
         Row(children: [
-          _pCol('Ordered',   '$totalBirds birds',    '${totalKg.toStringAsFixed(1)} kg',   Colors.blue),
+          _pCol('Ordered',   '$totalBirds birds',    '${totalKg.toStringAsFixed(3)} kg',   Colors.blue),
           Container(width: 1, height: 50, color: Colors.orange.shade200,
               margin: const EdgeInsets.symmetric(horizontal: 10)),
-          _pCol('Delivered', '$fulfilledB birds',    '${fulfilledKg.toStringAsFixed(1)} kg', Colors.green),
+          _pCol('Delivered', '$fulfilledB birds',    '${fulfilledKg.toStringAsFixed(3)} kg', Colors.green),
           Container(width: 1, height: 50, color: Colors.orange.shade200,
               margin: const EdgeInsets.symmetric(horizontal: 10)),
-          _pCol('Remaining', '$backorderB birds',    '${backorderKg.toStringAsFixed(1)} kg',
+          _pCol('Remaining', '$backorderB birds',    '${backorderKg.toStringAsFixed(3)} kg',
               backorderB > 0 ? Colors.orange : Colors.grey),
         ]),
       ]),
@@ -386,7 +386,7 @@ class _S extends ConsumerState<OrderDetailScreen> {
                           style: const TextStyle(fontSize: 14,
                               fontWeight: FontWeight.w900, color: kNavy)),
                     if (w != null)
-                      Text('${w.toStringAsFixed(2)} kg',
+                      Text('${w.toStringAsFixed(3)} kg',
                           style: const TextStyle(fontSize: 12, color: kTextSub,
                               fontWeight: FontWeight.w600)),
                   ]),
@@ -433,9 +433,9 @@ class _S extends ConsumerState<OrderDetailScreen> {
           ]),
           const Divider(height: 20, color: kBorderLight),
           if (birds > 0)   _amtRow('Birds ordered',     '$birds'),
-          if (totalKg > 0) _amtRow('Weight ordered',    '${totalKg.toStringAsFixed(2)} kg'),
+          if (totalKg > 0) _amtRow('Weight ordered',    '${totalKg.toStringAsFixed(3)} kg'),
           if (hasInv) ...[
-            _amtRow('Delivered weight', '${(invKg ?? 0).toStringAsFixed(2)} kg'),
+            _amtRow('Delivered weight', '${(invKg ?? 0).toStringAsFixed(3)} kg'),
             // FIX: was always showing invoices.price_per_kg (a blended
             // Total ÷ Weight average) labeled simply "Rate" — for multi-product
             // orders this hides each product's real rate behind one misleading

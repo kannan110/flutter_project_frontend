@@ -267,7 +267,7 @@ class _S extends ConsumerState<DispatchScreen> with SingleTickerProviderStateMix
             child: Row(children: [
               Expanded(child: _sheetStat('${orders.length}', 'Orders')),
               Expanded(child: _sheetStat('$birds', 'Birds')),
-              Expanded(child: _sheetStat('${weight.toStringAsFixed(0)} kg', 'Weight')),
+              Expanded(child: _sheetStat('${weight.toStringAsFixed(3)} kg', 'Weight')),
               Expanded(child: _sheetStat(Fmt.amount(amount), 'Amount')),
             ]),
           ),
@@ -443,7 +443,7 @@ class _S extends ConsumerState<DispatchScreen> with SingleTickerProviderStateMix
           Expanded(
             child: Text(
               '${_confirmedOrders.length} orders · $_totalPendingBirds birds · '
-                  '${_totalPendingWeight.toStringAsFixed(0)}kg · ${Fmt.amount(_totalPendingAmount)}',
+                  '${_totalPendingWeight.toStringAsFixed(3)}kg · ${Fmt.amount(_totalPendingAmount)}',
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: kTextSub, fontWeight: FontWeight.w700),
             ),
@@ -644,7 +644,7 @@ class _S extends ConsumerState<DispatchScreen> with SingleTickerProviderStateMix
                 Wrap(spacing: 8, runSpacing: 1, children: [
                   _statChip(Icons.receipt_long_rounded, '${g.orders.length}'),
                   _statChip(Icons.egg_alt_rounded, '$birds'),
-                  _statChip(Icons.scale_rounded, '${weight.toStringAsFixed(0)} kg'),
+                  _statChip(Icons.scale_rounded, '${weight.toStringAsFixed(3)} kg'),
                   _statChip(Icons.currency_rupee_rounded, Fmt.amount(amount).replaceFirst('₹', '')),
                 ]),
               ]),
@@ -776,7 +776,7 @@ class _S extends ConsumerState<DispatchScreen> with SingleTickerProviderStateMix
                 title: Text(r?['shop_name'] as String? ?? '—',
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 subtitle: Text(
-                    '${o['estimated_birds'] ?? 0} birds · ${((o['total_quantity'] as num?)?.toStringAsFixed(0)) ?? '—'} kg',
+                    '${o['estimated_birds'] ?? 0} birds · ${((o['total_quantity'] as num?)?.toStringAsFixed(3)) ?? '—'} kg',
                     style: const TextStyle(fontSize: 11, color: kTextHint)),
                 secondary: IconButton(
                     visualDensity: VisualDensity.compact,
@@ -803,7 +803,7 @@ class _S extends ConsumerState<DispatchScreen> with SingleTickerProviderStateMix
           Text('${_cart.length} orders selected',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
           const SizedBox(height: 2),
-          Text('$_cartBirds birds · ${_cartWeight.toStringAsFixed(0)} kg · ${Fmt.amount(_cartAmount)}',
+          Text('$_cartBirds birds · ${_cartWeight.toStringAsFixed(3)} kg · ${Fmt.amount(_cartAmount)}',
               style: const TextStyle(fontSize: 11, color: Color(0xFFB4C6F4), fontWeight: FontWeight.w600)),
         ]),
       ),
@@ -945,7 +945,7 @@ class _LiveBatchCard extends StatelessWidget {
           Row(children: [
             Expanded(child: _kpi('Orders', '$orders', Colors.blue)),
             Expanded(child: _kpi('Birds', '$birds', kPrimary)),
-            Expanded(child: _kpi('Weight', '${weight.toStringAsFixed(1)} kg', Colors.teal)),
+            Expanded(child: _kpi('Weight', '${weight.toStringAsFixed(3)} kg', Colors.teal)),
           ]),
         ]),
       ),

@@ -273,7 +273,7 @@ class _AgentSimpleEntrySheetState extends ConsumerState<AgentSimpleEntrySheet> {
     if (user == null) return;
 
     final itemSummary = activeLines
-        .map((l) => '${l.product!['name']}: ${l.birds > 0 ? '${l.birds} birds, ' : ''}${l.weight.toStringAsFixed(1)} kg')
+        .map((l) => '${l.product!['name']}: ${l.birds > 0 ? '${l.birds} birds, ' : ''}${l.weight.toStringAsFixed(3)} kg')
         .join('\n');
 
     final ok = await confirmDialog(
@@ -520,7 +520,7 @@ class _AgentSimpleEntrySheetState extends ConsumerState<AgentSimpleEntrySheet> {
                   borderRadius: BorderRadius.circular(kRadiusInner),
                 ),
                 child: Text(
-                  'Total: $_totalBirds birds · ${_totalWeight.toStringAsFixed(1)} kg',
+                  'Total: $_totalBirds birds · ${_totalWeight.toStringAsFixed(3)} kg',
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w700, color: kNavy),
                 ),

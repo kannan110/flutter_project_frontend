@@ -347,12 +347,12 @@ class _TraderShiftCloseScreenState
         switch (mt) {
           case 'transferred_in':
             if (note.isNotEmpty && seen.add(note)) {
-              tNotes.add('IN: $b birds (${k.toStringAsFixed(1)} kg) — $note');
+              tNotes.add('IN: $b birds (${k.toStringAsFixed(3)} kg) — $note');
             }
           case 'transferred_out':
             toB += b; toK += k;
             if (note.isNotEmpty && seen.add(note)) {
-              tNotes.add('OUT: $b birds (${k.toStringAsFixed(1)} kg) — $note');
+              tNotes.add('OUT: $b birds (${k.toStringAsFixed(3)} kg) — $note');
             }
         }
       }
@@ -475,19 +475,19 @@ class _TraderShiftCloseScreenState
     if (user?.traderId == null) return;
 
     final st  = _status;
-    var msg = 'Delivered: $_deliveredBirds birds · ${_deliveredKg.toStringAsFixed(1)} kg\n'
+    var msg = 'Delivered: $_deliveredBirds birds · ${_deliveredKg.toStringAsFixed(3)} kg\n'
         'Cash: ${Fmt.amount(_totalCash)}\n'
-        'Returning: $_returnBirds birds · ${_returnWt.toStringAsFixed(1)} kg\n'
+        'Returning: $_returnBirds birds · ${_returnWt.toStringAsFixed(3)} kg\n'
         'Expenses: ${Fmt.amount(_totalExpenses)}';
     if (_totalMortalityBirds > 0) {
       msg += '\nMortality: $_totalMortalityBirds birds · '
-          '${_totalMortalityKg.toStringAsFixed(2)} kg';
+          '${_totalMortalityKg.toStringAsFixed(3)} kg';
     }
     if (_transferInBirds > 0 || _transferOutBirds > 0) {
       msg += '\nTransfers: IN $_transferInBirds · OUT $_transferOutBirds birds';
     }
     if (_shrinkageKg > 0.01) {
-      msg += '\nShrinkage: ${_shrinkageKg.toStringAsFixed(2)} kg '
+      msg += '\nShrinkage: ${_shrinkageKg.toStringAsFixed(3)} kg '
           '(${_shrinkagePct.toStringAsFixed(1)}%)'
           '${_totalMortalityKg > 0 ? ' incl. mortality' : ''}';
     }
@@ -769,7 +769,7 @@ class _TraderShiftCloseScreenState
             child: Row(children: [
               _kpi('Done',   '${done.length}',                          Colors.teal),
               _kpi('Birds',  '$totBirds',                               kNavy),
-              _kpi('Weight', '${totKg.toStringAsFixed(1)} kg',          Colors.blue),
+              _kpi('Weight', '${totKg.toStringAsFixed(3)} kg',          Colors.blue),
               _kpi('Cash',   Fmt.amount(totCash),                       Colors.green),
             ])),
         if (totMort > 0) ...[
@@ -801,7 +801,7 @@ class _TraderShiftCloseScreenState
                 Expanded(child: Text(shop,
                     style: const TextStyle(
                         fontSize: 11, fontWeight: FontWeight.w600))),
-                Text('$b birds · ${k.toStringAsFixed(1)} kg · ${Fmt.amount(cash)}',
+                Text('$b birds · ${k.toStringAsFixed(3)} kg · ${Fmt.amount(cash)}',
                     style: const TextStyle(fontSize: 10, color: kTextSub)),
               ]),
             );
@@ -821,7 +821,7 @@ class _TraderShiftCloseScreenState
       expanded: _showRecon,
       onToggle: () => setState(() => _showRecon = !_showRecon),
       badge: _shrinkageKg > 0.01
-          ? '${_shrinkageKg.toStringAsFixed(1)} kg shrinkage' : 'Balanced',
+          ? '${_shrinkageKg.toStringAsFixed(3)} kg shrinkage' : 'Balanced',
       badgeColor: sc,
       child: Column(children: [
         // ★ CHANGED (Loaded Stock audit): Loaded Stock breakdown — Farm DC
@@ -835,10 +835,10 @@ class _TraderShiftCloseScreenState
           child: Text('LOADED STOCK', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: kTextHint)),
         ),
         _rrow('Farm DC', '+$_dcBirds birds',
-            '+${_dcKg.toStringAsFixed(1)} kg', Colors.blue, true),
+            '+${_dcKg.toStringAsFixed(3)} kg', Colors.blue, true),
         if (_transferInBirds > 0)
           _rrow('In-House Loaded', '+$_transferInBirds birds',
-              '+${_transferInKg.toStringAsFixed(1)} kg', Colors.teal, true),
+              '+${_transferInKg.toStringAsFixed(3)} kg', Colors.teal, true),
         const Padding(padding: EdgeInsets.symmetric(vertical: 4),
             child: Divider(height: 1)),
         Padding(
@@ -850,7 +850,7 @@ class _TraderShiftCloseScreenState
             Text('+$_totalLoadedBirds birds',
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kNavy)),
             const SizedBox(width: 8),
-            SizedBox(width: 84, child: Text('+${_totalLoadedKg.toStringAsFixed(1)} kg',
+            SizedBox(width: 84, child: Text('+${_totalLoadedKg.toStringAsFixed(3)} kg',
                 textAlign: TextAlign.right,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kNavy))),
           ]),
@@ -859,17 +859,17 @@ class _TraderShiftCloseScreenState
             child: Divider(height: 1)),
         if (_transferOutBirds > 0)
           _rrow('Transfer Out', '−$_transferOutBirds birds',
-              '−${_transferOutKg.toStringAsFixed(1)} kg', Colors.indigo, false),
+              '−${_transferOutKg.toStringAsFixed(3)} kg', Colors.indigo, false),
         _rrow('Delivered', '−$_deliveredBirds birds',
-            '−${_deliveredKg.toStringAsFixed(1)} kg', kNavy, false),
+            '−${_deliveredKg.toStringAsFixed(3)} kg', kNavy, false),
         if (_mortalityBirds > 0)
           _rrow('Mortality (shift)', '−$_mortalityBirds birds',
-              '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
+              '${_mortalityKg.toStringAsFixed(3)} kg', Colors.red, false),
         if (_mortReturnBirds > 0)
           _rrow('Mortality (return)', '−$_mortReturnBirds birds',
-              '${_mortReturnWtEffective.toStringAsFixed(2)} kg', Colors.deepOrange, false),
+              '${_mortReturnWtEffective.toStringAsFixed(3)} kg', Colors.deepOrange, false),
         _rrow('Returned', '−$_returnBirds birds',
-            '−${_returnWt.toStringAsFixed(1)} kg', Colors.purple, false),
+            '−${_returnWt.toStringAsFixed(3)} kg', Colors.purple, false),
         const Padding(padding: EdgeInsets.symmetric(vertical: 6),
             child: Divider(height: 1)),
         Container(
@@ -889,14 +889,14 @@ class _TraderShiftCloseScreenState
                 children: [
                   Text('TRANSPORT SHRINKAGE', style: TextStyle(fontSize: 9,
                       fontWeight: FontWeight.w800, color: sc, letterSpacing: 0.6)),
-                  Text('${_shrinkageKg.toStringAsFixed(2)} kg  '
+                  Text('${_shrinkageKg.toStringAsFixed(3)} kg  '
                       '(${_shrinkagePct.toStringAsFixed(1)}%)',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900,
                           color: sc)),
                   if (_totalMortalityKg > 0)
-                    Text('Includes mortality: ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                    Text('Includes mortality: ${_totalMortalityKg.toStringAsFixed(3)} kg',
                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: sc)),
-                  Text('Base: ${_totalLoadedKg.toStringAsFixed(1)} kg loaded',
+                  Text('Base: ${_totalLoadedKg.toStringAsFixed(3)} kg loaded',
                       style: TextStyle(fontSize: 9, color: sc.withValues(alpha: 0.7))),
                 ])),
           ]),
@@ -968,7 +968,7 @@ class _TraderShiftCloseScreenState
                 const SizedBox(width: 8),
                 Expanded(child: Text(
                     'Expected return: $_stockBirds birds · '
-                        '${_stockKg.toStringAsFixed(1)} kg',
+                        '${_stockKg.toStringAsFixed(3)} kg',
                     style: const TextStyle(fontSize: 11, color: Colors.blue))),
               ])),
         // ★ NEW (Batch Loss UI audit): live Missing/Unaccounted, computed as
@@ -988,7 +988,7 @@ class _TraderShiftCloseScreenState
                   Expanded(child: Text(
                       'Returned: $_returnBirds birds  ·  '
                           'Missing/Unaccounted: ${_stockBirds - _returnBirds} birds'
-                          '${(_stockKg - _returnWt) > 0 ? '  ·  ${(_stockKg - _returnWt).toStringAsFixed(1)} kg' : ''}',
+                          '${(_stockKg - _returnWt) > 0 ? '  ·  ${(_stockKg - _returnWt).toStringAsFixed(3)} kg' : ''}',
                       style: TextStyle(fontSize: 11, color: Colors.orange.shade900, fontWeight: FontWeight.w600))),
                 ])),
           ),
@@ -1045,7 +1045,7 @@ class _TraderShiftCloseScreenState
                   border: Border.all(color: Colors.red.shade200)),
               child: Row(children: [
                 _kpi('Dead Birds', '$_mortalityBirds', Colors.red),
-                _kpi('Weight', '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red),
+                _kpi('Weight', '${_mortalityKg.toStringAsFixed(3)} kg', Colors.red),
               ])),
           const SizedBox(height: 8),
           TextField(
@@ -1120,7 +1120,7 @@ class _TraderShiftCloseScreenState
                 const SizedBox(width: 8),
                 Text(
                     'Total mortality: $_totalMortalityBirds birds · '
-                        '${_totalMortalityKg.toStringAsFixed(2)} kg'
+                        '${_totalMortalityKg.toStringAsFixed(3)} kg'
                         '${_mortReturnBirds > 0 && _mortReturnWt <= 0 ? ' (auto weight)' : ''}',
                     style: const TextStyle(fontSize: 11,
                         fontWeight: FontWeight.w700, color: Colors.red)),

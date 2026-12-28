@@ -199,7 +199,7 @@ class _S extends ConsumerState<StockDetailScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('CURRENT AVAILABLE STOCK',
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: kTextSub)),
-              Text('$_liveBalanceBirds Birds  •  ${_liveBalanceKg.toStringAsFixed(1)} kg',
+              Text('$_liveBalanceBirds Birds  •  ${_liveBalanceKg.toStringAsFixed(3)} kg',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: c, height: 1.1)),
             ])),
             _statusBadge(),
@@ -262,25 +262,25 @@ class _S extends ConsumerState<StockDetailScreen> {
   Widget _buildFlowCard() {
     final rows = <_FlowRow>[
       if (_openingBirds > 0)
-        _FlowRow('Opening Stock',    '+$_openingBirds birds',   '${_openingKg.toStringAsFixed(1)} kg',  true,  Colors.blue.shade700,  Icons.home_outlined),
+        _FlowRow('Opening Stock',    '+$_openingBirds birds',   '${_openingKg.toStringAsFixed(3)} kg',  true,  Colors.blue.shade700,  Icons.home_outlined),
       if (_purchasedBirds > 0)
-        _FlowRow('Farm DC Loaded',   '+$_purchasedBirds birds', '${_purchasedKg.toStringAsFixed(1)} kg', true, Colors.green.shade700, Icons.add_shopping_cart),
+        _FlowRow('Farm DC Loaded',   '+$_purchasedBirds birds', '${_purchasedKg.toStringAsFixed(3)} kg', true, Colors.green.shade700, Icons.add_shopping_cart),
       if (_transferInBirds > 0)
-        _FlowRow('Transfer In',      '+$_transferInBirds birds','${_transferInKg.toStringAsFixed(1)} kg', true, Colors.teal,           Icons.swap_horiz),
+        _FlowRow('Transfer In',      '+$_transferInBirds birds','${_transferInKg.toStringAsFixed(3)} kg', true, Colors.teal,           Icons.swap_horiz),
       if (_returnedBirds > 0)
-        _FlowRow('Customer Return',  '+$_returnedBirds birds',  '${_returnedKg.toStringAsFixed(1)} kg',  true, Colors.purple,         Icons.assignment_return_outlined),
+        _FlowRow('Customer Return',  '+$_returnedBirds birds',  '${_returnedKg.toStringAsFixed(3)} kg',  true, Colors.purple,         Icons.assignment_return_outlined),
       if (_deliveredBirds > 0)
-        _FlowRow('Delivered',        '−$_deliveredBirds birds', '${_deliveredKg.toStringAsFixed(1)} kg',  false, kPrimary,            Icons.local_shipping_outlined),
+        _FlowRow('Delivered',        '−$_deliveredBirds birds', '${_deliveredKg.toStringAsFixed(3)} kg',  false, kPrimary,            Icons.local_shipping_outlined),
       if (_transferOutBirds > 0)
-        _FlowRow('Transfer Out',     '−$_transferOutBirds birds','${_transferOutKg.toStringAsFixed(1)} kg',false,Colors.indigo,        Icons.swap_horiz),
+        _FlowRow('Transfer Out',     '−$_transferOutBirds birds','${_transferOutKg.toStringAsFixed(3)} kg',false,Colors.indigo,        Icons.swap_horiz),
       if (_mortalityBirds > 0)
-        _FlowRow('Mortality',        '−$_mortalityBirds birds', '${_mortalityKg.toStringAsFixed(1)} kg',  false, Colors.red,          Icons.sentiment_very_dissatisfied_outlined),
+        _FlowRow('Mortality',        '−$_mortalityBirds birds', '${_mortalityKg.toStringAsFixed(3)} kg',  false, Colors.red,          Icons.sentiment_very_dissatisfied_outlined),
       if (_shrinkBirds > 0 || _shrinkKg > 0)
-        _FlowRow('Shrinkage',        '−$_shrinkBirds birds',    '${_shrinkKg.toStringAsFixed(1)} kg',     false, Colors.deepOrange,   Icons.compress_outlined),
+        _FlowRow('Shrinkage',        '−$_shrinkBirds birds',    '${_shrinkKg.toStringAsFixed(3)} kg',     false, Colors.deepOrange,   Icons.compress_outlined),
       if (_shiftReturnBirds > 0)
-        _FlowRow('Shift Return',     '−$_shiftReturnBirds birds','${_shiftReturnKg.toStringAsFixed(1)} kg',false,Colors.purple,       Icons.assignment_return_outlined),
+        _FlowRow('Shift Return',     '−$_shiftReturnBirds birds','${_shiftReturnKg.toStringAsFixed(3)} kg',false,Colors.purple,       Icons.assignment_return_outlined),
       if (_closingBirds > 0)
-        _FlowRow('Write-Off',        '−$_closingBirds birds',   '${_closingKg.toStringAsFixed(1)} kg',    false, Colors.grey,         Icons.lock_outline),
+        _FlowRow('Write-Off',        '−$_closingBirds birds',   '${_closingKg.toStringAsFixed(3)} kg',    false, Colors.grey,         Icons.lock_outline),
     ];
 
     if (rows.isEmpty) return const SizedBox.shrink();
@@ -344,7 +344,7 @@ class _S extends ConsumerState<StockDetailScreen> {
                 const SizedBox(width: 10),
                 const Text('LIVE BALANCE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kPrimary, letterSpacing: 0.5)),
                 const Spacer(),
-                Text('$_liveBalanceBirds birds  •  ${_liveBalanceKg.toStringAsFixed(1)} kg',
+                Text('$_liveBalanceBirds birds  •  ${_liveBalanceKg.toStringAsFixed(3)} kg',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: kPrimary)),
               ])),
         ]));
@@ -429,7 +429,7 @@ class _S extends ConsumerState<StockDetailScreen> {
                     Text(hasStock ? '${a.liveStockBirds} birds' : '—',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
                             color: hasStock ? Colors.orange.shade800 : Colors.green)),
-                    if (hasStock) Text('${a.liveStockKg.toStringAsFixed(1)} kg',
+                    if (hasStock) Text('${a.liveStockKg.toStringAsFixed(3)} kg',
                         style: const TextStyle(fontSize: 10, color: kTextSub)),
                   ]),
                   const SizedBox(width: 10),
@@ -460,7 +460,7 @@ class _S extends ConsumerState<StockDetailScreen> {
                     style: const TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.w600)),
                 const Spacer(),
                 Text('${withStock.fold(0,(s,a)=>s+a.liveStockBirds)} birds  •  '
-                    '${withStock.fold(0.0,(s,a)=>s+a.liveStockKg).toStringAsFixed(1)} kg',
+                    '${withStock.fold(0.0,(s,a)=>s+a.liveStockKg).toStringAsFixed(3)} kg',
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.orange)),
               ])),
         ]));
@@ -603,7 +603,7 @@ class _S extends ConsumerState<StockDetailScreen> {
                                   fontSize: 13, fontWeight: FontWeight.w800,
                                   color: isIn ? Colors.green.shade700 : Colors.red.shade700)),
                           if (kg > 0)
-                            Text('${kg.toStringAsFixed(1)} kg',
+                            Text('${kg.toStringAsFixed(3)} kg',
                                 style: const TextStyle(fontSize: 10, color: kTextSub)),
                           if (date != null)
                             Text(DateFormat('d MMM').format(date),

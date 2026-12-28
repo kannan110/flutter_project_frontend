@@ -350,7 +350,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                           onChanged: (_) => setSheetState(() {}))),
                     ]),
                     const SizedBox(height: 8),
-                    Text('Net = ${gross.toStringAsFixed(2)} − ${empty.toStringAsFixed(2)} = ${net.toStringAsFixed(2)} kg',
+                    Text('Net = ${gross.toStringAsFixed(3)} − ${empty.toStringAsFixed(3)} = ${net.toStringAsFixed(3)} kg',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kNavy)),
                     const SizedBox(height: 10),
                     TextField(controller: reasonCtrl, maxLines: 2,
@@ -954,7 +954,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                                         Colors.blue),
                                     _miniStat(
                                         'Expected Weight',
-                                        '${_expectedWeight.toStringAsFixed(0)} kg',
+                                        '${_expectedWeight.toStringAsFixed(3)} kg',
                                         Colors.teal),
                                     _miniStat(
                                         'Orders',
@@ -983,7 +983,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600))),
                                       Text(
-                                          '${birds > 0 ? '$birds birds' : ''}${birds > 0 && weight > 0 ? ' · ' : ''}${weight > 0 ? '${weight.toStringAsFixed(0)} kg' : ''}',
+                                          '${birds > 0 ? '$birds birds' : ''}${birds > 0 && weight > 0 ? ' · ' : ''}${weight > 0 ? '${weight.toStringAsFixed(3)} kg' : ''}',
                                           style: const TextStyle(
                                               fontSize: 11, color: kTextSub)),
                                     ]));
@@ -1023,7 +1023,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                                               fontWeight: FontWeight.w600,
                                               fontSize: 12)),
                                       Text(
-                                          '$birds birds · ${net.toStringAsFixed(1)} kg · $crates crates · $src',
+                                          '$birds birds · ${net.toStringAsFixed(3)} kg · $crates crates · $src',
                                           style: const TextStyle(
                                               fontSize: 11, color: kTextSub)),
                                     ])),
@@ -1060,7 +1060,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                               child: Text(
                                   'Total picked up: '
                                       '${_existingDCs.fold(0, (s, c) => s + ((c['bird_count'] as num?)?.toInt() ?? 0))} birds · '
-                                      '${_existingDCs.fold(0.0, (s, c) => s + ((c['net_weight'] as num?)?.toDouble() ?? 0)).toStringAsFixed(1)} kg',
+                                      '${_existingDCs.fold(0.0, (s, c) => s + ((c['net_weight'] as num?)?.toDouble() ?? 0)).toStringAsFixed(3)} kg',
                                   style: const TextStyle(
                                       fontSize: 12,
                                       color: kPrimary,
@@ -1175,7 +1175,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                                                   fontWeight: FontWeight.w700,
                                                   color: kNavy))),
                                       Text(
-                                          'Available: $birds Birds | ${kg.toStringAsFixed(2)} Kg',
+                                          'Available: $birds Birds | ${kg.toStringAsFixed(3)} Kg',
                                           style: const TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
@@ -1526,7 +1526,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                                       : Colors.orange),
                               const SizedBox(width: 8),
                               Text(
-                                  'Net = ${_grossWtVal.toStringAsFixed(2)} − ${_emptyWtVal.toStringAsFixed(2)} = ${_netWt.toStringAsFixed(2)} kg',
+                                  'Net = ${_grossWtVal.toStringAsFixed(3)} − ${_emptyWtVal.toStringAsFixed(3)} = ${_netWt.toStringAsFixed(3)} kg',
                                   style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -1593,13 +1593,13 @@ class _S extends ConsumerState<BatchPickupScreen> {
                                     'DC Birds', '$_totalDcBirds', Colors.blue),
                                 _miniStat(
                                     'DC Weight',
-                                    '${_totalDcWeight.toStringAsFixed(1)} kg',
+                                    '${_totalDcWeight.toStringAsFixed(3)} kg',
                                     Colors.teal),
                                 _miniStat(
                                     'Need Birds', '$_expectedBirds', kPrimary),
                                 _miniStat(
                                     'Need Weight',
-                                    '${_expectedWeight.toStringAsFixed(0)} kg',
+                                    '${_expectedWeight.toStringAsFixed(3)} kg',
                                     kPrimary),
                               ]),
                               if (_totalDcBirds < _expectedBirds &&
@@ -1727,7 +1727,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                         emoji: '✅',
                         title: '${_existingDCs.length} DC(s) already added',
                         subtitle: '${_totalDcBirds - _birdCount} birds · '
-                            '${(_totalDcWeight - _netWt).toStringAsFixed(1)} kg',
+                            '${(_totalDcWeight - _netWt).toStringAsFixed(3)} kg',
                         color: Colors.green,
                       ),
                       const SizedBox(height: 12),
@@ -1913,7 +1913,7 @@ class _S extends ConsumerState<BatchPickupScreen> {
                             child: Row(children: [
                               const Text('⚖️', style: TextStyle(fontSize: 22)),
                               const SizedBox(width: 10),
-                              Text('Net = ${_netWt.toStringAsFixed(2)} kg',
+                              Text('Net = ${_netWt.toStringAsFixed(3)} kg',
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w900,

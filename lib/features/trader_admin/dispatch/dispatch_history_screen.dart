@@ -128,7 +128,7 @@ class _S extends ConsumerState<DispatchHistoryScreen> with SingleTickerProviderS
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(a?['name'] as String? ?? '—', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                     Text('$deliveries orders · ${(b['total_birds'] ?? 0)} birds · '
-                        '${((b['total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(0)} kg',
+                        '${((b['total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg',
                         style: const TextStyle(fontSize: 12, color: kTextSub)),
                   ]),
                 ),

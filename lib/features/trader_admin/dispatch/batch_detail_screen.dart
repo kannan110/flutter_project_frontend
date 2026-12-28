@@ -427,7 +427,7 @@ class _S extends ConsumerState<BatchDetailScreen> {
                 if (match.isEmpty) return;
                 final availBirds = (match.first['in_house_birds'] as num?)?.toInt() ?? 0;
                 final availKg = (match.first['in_house_kg'] as num?)?.toDouble() ?? 0;
-                grossWtCtrl.text = availKg.toStringAsFixed(2);
+                grossWtCtrl.text = kgText(availKg);
                 emptyWtCtrl.text = '0';
                 birdsCtrl.text = availBirds.toString();
               }
@@ -585,7 +585,7 @@ class _S extends ConsumerState<BatchDetailScreen> {
                                                             FontWeight.w700,
                                                             color: kNavy))),
                                                 Text(
-                                                    'Available: $birds Birds | ${kg.toStringAsFixed(2)} Kg',
+                                                    'Available: $birds Birds | ${kg.toStringAsFixed(3)} Kg',
                                                     style: const TextStyle(
                                                         fontSize: 11,
                                                         fontWeight:
@@ -1309,7 +1309,7 @@ class _S extends ConsumerState<BatchDetailScreen> {
                     borderRadius: BorderRadius.circular(8)),
                 child: Row(children: [
                   _miniStat('Total Birds', '$dcBirds', kPrimary),
-                  _miniStat('Total Weight', '${dcWeight.toStringAsFixed(1)} kg',
+                  _miniStat('Total Weight', '${dcWeight.toStringAsFixed(3)} kg',
                       Colors.teal),
                   _miniStat('DCs', '${_challans.length}', Colors.blue),
                 ]))),
@@ -1353,7 +1353,7 @@ class _S extends ConsumerState<BatchDetailScreen> {
             final o = d['orders'] as Map<String, dynamic>?;
             final r = o?['retailers'] as Map<String, dynamic>?;
             final dStat = d['status'] as String? ?? '';
-            final kg = (o?['total_quantity'] as num?)?.toStringAsFixed(1) ??
+            final kg = (o?['total_quantity'] as num?)?.toStringAsFixed(3) ??
                 '—';
             final birds = (o?['estimated_birds'] as num?)?.toInt() ?? 0;
             return Container(
@@ -1432,7 +1432,7 @@ class _S extends ConsumerState<BatchDetailScreen> {
                       fontSize: 13)),
                   subtitle: Text('${o['estimated_birds'] ??
                       0} birds · ${(o['total_quantity'] as num?)
-                      ?.toStringAsFixed(0) ?? '—'} kg',
+                      ?.toStringAsFixed(3) ?? '—'} kg',
                       style: const TextStyle(fontSize: 11)),
                   trailing: IconButton(
                       icon: const Icon(Icons.add_circle_outline,
@@ -1601,8 +1601,8 @@ class _DcCardState extends State<_DcCard> {
                     ]),
                     Text(
                         '${ch['farmer_name'] ?? '—'} · $displayBirds birds · ${displayWt
-                            .toStringAsFixed(1)} kg'
-                            '${isReconciled ? ' (DC: $birds · ${net.toStringAsFixed(1)} kg)' : ''}',
+                            .toStringAsFixed(3)} kg'
+                            '${isReconciled ? ' (DC: $birds · ${net.toStringAsFixed(3)} kg)' : ''}',
                         style: const TextStyle(fontSize: 11, color: kTextSub)),
                   ])),
                   Row(children: [
@@ -1630,10 +1630,10 @@ class _DcCardState extends State<_DcCard> {
                         color: const Color(0xFFF5F7FF),
                         borderRadius: BorderRadius.circular(8)),
                     child: Column(children: [
-                      _row('Gross Weight', '${gross.toStringAsFixed(2)} kg'),
+                      _row('Gross Weight', '${gross.toStringAsFixed(3)} kg'),
                       _row('Empty Crate Weight',
-                          '${empty.toStringAsFixed(2)} kg'),
-                      _row('Net Weight', '${net.toStringAsFixed(2)} kg',
+                          '${empty.toStringAsFixed(3)} kg'),
+                      _row('Net Weight', '${net.toStringAsFixed(3)} kg',
                           kPrimary),
                       _row('Bird Count', '$birds birds'),
                       _row('Crates', '$crates'),
@@ -1829,7 +1829,10 @@ class _DcCardState extends State<_DcCard> {
     final birdsCtrl = TextEditingController(
         text: ((ch['dc_adjusted_birds'] as num?) ?? (ch['bird_count'] as num?))?.toString() ?? '');
     final weightCtrl = TextEditingController(
-        text: ((ch['dc_adjusted_weight'] as num?) ?? (ch['net_weight'] as num?))?.toStringAsFixed(2) ?? '');
+        text: switch ((ch['dc_adjusted_weight'] ?? ch['net_weight']) as num?) {
+          final w? => kgText(w),
+          null => '',
+        });
     final notesCtrl = TextEditingController();
     bool submitting = false;
 

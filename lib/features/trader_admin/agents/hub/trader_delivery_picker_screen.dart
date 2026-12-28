@@ -150,7 +150,7 @@ class TraderDeliveryPickerScreen extends StatelessWidget {
                               fontSize: 11, color: kTextHint)),
                         const SizedBox(height: 4),
                         Text(
-                          '$birds birds · ${weight.toStringAsFixed(1)} kg',
+                          '$birds birds · ${weight.toStringAsFixed(3)} kg',
                           style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,

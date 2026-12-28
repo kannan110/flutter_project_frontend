@@ -614,7 +614,7 @@ class _LedgerTable extends StatelessWidget {
         _cell(3, Text(ref, style: _cellSubStyle)),
         _cell(4, Text(type, style: _cellSubStyle)),
         _cell(5, Text(desc, style: style, overflow: TextOverflow.ellipsis, maxLines: 1)),
-        _cell(6, Text(kg == null ? '' : kg.toStringAsFixed(2), style: _cellStyle)),
+        _cell(6, Text(kg == null ? '' : kg.toStringAsFixed(3), style: _cellStyle)),
         _cell(7, Text(rate == null ? '' : rate.toStringAsFixed(0), style: _cellStyle)),
         _cell(8, Text(sale == null ? '' : Fmt.plainAmount(sale), style: _cellStyle)),
         _cell(9, Text(payment == null ? '' : Fmt.plainAmount(payment), style: _cellStyle)),

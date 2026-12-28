@@ -635,7 +635,7 @@ class _S extends ConsumerState<InHouseSaleScreen> {
         if (line.availKg != null) ...[
           const SizedBox(height: 8),
           Text(
-            'In-house available: ${line.availBirds} birds · ${line.availKg!.toStringAsFixed(1)} kg',
+            'In-house available: ${line.availBirds} birds · ${line.availKg!.toStringAsFixed(3)} kg',
             style: TextStyle(
               fontSize: 11,
               color: short ? kError : kTextHint,
@@ -668,7 +668,7 @@ class _S extends ConsumerState<InHouseSaleScreen> {
           Text(_placeholderEmojiFor(name), style: const TextStyle(fontSize: 18)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('$name — ${birds > 0 ? '$birds birds · ' : ''}${kg.toStringAsFixed(1)} kg'),
+            child: Text('$name — ${birds > 0 ? '$birds birds · ' : ''}${kg.toStringAsFixed(3)} kg'),
           ),
           IconButton(
             onPressed: () => setState(() => _activeIdx = idx),
@@ -839,7 +839,7 @@ class _S extends ConsumerState<InHouseSaleScreen> {
                     style: const TextStyle(
                         fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF16A34A))),
                 if (_totalBirds > 0 || _totalKg > 0)
-                  Text('$_totalBirds birds · ${_totalKg.toStringAsFixed(1)} kg',
+                  Text('$_totalBirds birds · ${_totalKg.toStringAsFixed(3)} kg',
                       style: const TextStyle(fontSize: 11, color: kTextHint)),
               ],
             ),

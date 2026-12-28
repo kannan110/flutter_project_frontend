@@ -436,7 +436,7 @@ class _SupplierStatementScreenState extends ConsumerState<SupplierStatementScree
     final wt = row['weight_kg'] as num?;
     final rate = row['rate_per_kg'] as num?;
     if (birds != null) parts.add('${birds.toInt()} birds');
-    if (wt != null) parts.add('${wt.toStringAsFixed(2)} kg');
+    if (wt != null) parts.add('${wt.toStringAsFixed(3)} kg');
     if (rate != null) parts.add('₹${rate.toStringAsFixed(0)}/kg');
 
     return _tile(

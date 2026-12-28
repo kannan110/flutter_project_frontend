@@ -279,7 +279,7 @@ class _S extends ConsumerState<CreateOrderScreen> {
       // print a misleading "0 birds" for those.
       final bits = <String>[
         if (birds > 0) '$birds birds',
-        if (wt > 0) '${wt.toStringAsFixed(0)} kg',
+        if (wt > 0) '${wt.toStringAsFixed(3)} kg',
       ];
       return '${p['name']}${bits.isEmpty ? '' : ' · ${bits.join(' · ')}'}';
     });
@@ -303,7 +303,7 @@ class _S extends ConsumerState<CreateOrderScreen> {
       final birds = (it['bird_count'] as num?)?.toInt() ?? 0;
       final wt = (it['total_weight'] as num?)?.toDouble() ?? 0;
       if (birds > 0) line.birds.text = '$birds';
-      if (wt > 0) line.totalWt.text = wt.toStringAsFixed(2);
+      if (wt > 0) line.totalWt.text = kgText(wt);
       newLines.add(line);
     }
     setState(() {
@@ -1352,7 +1352,7 @@ class _S extends ConsumerState<CreateOrderScreen> {
                               color: isActive ? kPrimary : Colors.black87))),
                   Expanded(
                       flex: 2,
-                      child: Text('${line.b} birds · ${line.kg.toStringAsFixed(0)} kg',
+                      child: Text('${line.b} birds · ${line.kg.toStringAsFixed(3)} kg',
                           style: const TextStyle(fontSize: 11, color: kTextSub))),
                   Expanded(
                       flex: 2,
@@ -1396,7 +1396,7 @@ class _S extends ConsumerState<CreateOrderScreen> {
   Widget _createButtonBlock() => Column(mainAxisSize: MainAxisSize.min, children: [
     Row(children: [
       _summStat('Birds', '$_totalBirds'),
-      _summStat('Weight', '${_totalKg.toStringAsFixed(1)} kg'),
+      _summStat('Weight', '${_totalKg.toStringAsFixed(3)} kg'),
       _summStat('Total', Fmt.amount(_totalAmt)),
     ]),
     const SizedBox(height: 10),
@@ -1464,12 +1464,12 @@ class _S extends ConsumerState<CreateOrderScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _sheetRow('Zone', snap['zone'] as String? ?? '—'),
                         _sheetRow('Birds', '${snap['birds'] ?? 0}'),
-                        _sheetRow('Weight', '${((snap['kg'] as num?)?.toDouble() ?? 0).toStringAsFixed(1)} kg'),
+                        _sheetRow('Weight', '${((snap['kg'] as num?)?.toDouble() ?? 0).toStringAsFixed(3)} kg'),
                         const Divider(height: 18),
                         ...List<Map<String, dynamic>>.from(snap['items'] ?? []).map((it) => Padding(
                             padding: const EdgeInsets.only(bottom: 4),
                             child: Text(
-                                '${it['name']} · ${it['birds']} birds · ${(it['kg'] as num).toStringAsFixed(0)} kg',
+                                '${it['name']} · ${it['birds']} birds · ${(it['kg'] as num).toStringAsFixed(3)} kg',
                                 style: const TextStyle(fontSize: 12, color: kTextSub)))),
                       ])),
                   const SizedBox(height: 20),
@@ -1544,7 +1544,7 @@ class _S extends ConsumerState<CreateOrderScreen> {
         const Text('Summary', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
         _summaryRow('Birds', '$_totalBirds'),
-        _summaryRow('Weight', '${_totalKg.toStringAsFixed(1)} kg'),
+        _summaryRow('Weight', '${_totalKg.toStringAsFixed(3)} kg'),
         if (_selRetailer != null)
           _summaryRow('Outstanding', _outstanding > 0 ? Fmt.amount(_outstanding) : '—',
               warn: _outstanding > 50000),

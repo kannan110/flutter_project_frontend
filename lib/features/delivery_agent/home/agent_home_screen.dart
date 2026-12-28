@@ -204,7 +204,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                     title: Text(dm['shop_name'] as String? ?? '--',
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text('${dm['estimated_birds'] ?? 0} birds  '
-                        '${(dm['total_quantity'] as num?)?.toStringAsFixed(1) ?? '0'} kg'),
+                        '${(dm['total_quantity'] as num?)?.toStringAsFixed(3) ?? '0'} kg'),
                     trailing: const Icon(Icons.chevron_right, size: 16),
                     onTap: () => Navigator.pop(ctx, dm));
               }),
@@ -924,7 +924,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          isCovered ? 'COVERED' : 'SHORT ${shortB}b  ${shortKg.toStringAsFixed(0)}kg',
+                          isCovered ? 'COVERED' : 'SHORT ${shortB}b  ${shortKg.toStringAsFixed(3)}kg',
                           style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
                               color: statusColor),
                         ),
@@ -949,14 +949,14 @@ class _S extends ConsumerState<AgentHomeScreen> {
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('REQUIRED', style: TextStyle(fontSize: 9,
                             color: kTextHint, fontWeight: FontWeight.w700)),
-                        Text('$reqB b  ${reqKg.toStringAsFixed(0)} kg',
+                        Text('$reqB b  ${reqKg.toStringAsFixed(3)} kg',
                             style: const TextStyle(fontSize: 12,
                                 fontWeight: FontWeight.w800, color: kTextMain)),
                       ])),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('IN STOCK', style: TextStyle(fontSize: 9,
                             color: kTextHint, fontWeight: FontWeight.w700)),
-                        Text('$availB b  ${availKg.toStringAsFixed(0)} kg',
+                        Text('$availB b  ${availKg.toStringAsFixed(3)} kg',
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
                                 color: isCovered ? Colors.green.shade700 : Colors.red.shade700)),
                       ])),
@@ -991,7 +991,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                       Container(width: 7, height: 7,
                           decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
                       const SizedBox(width: 5),
-                      Text('$name: $birds b  ${kg.toStringAsFixed(0)} kg',
+                      Text('$name: $birds b  ${kg.toStringAsFixed(3)} kg',
                           style: TextStyle(fontSize: 11,
                               fontWeight: FontWeight.w700, color: color)),
                     ]),
@@ -1034,7 +1034,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                   Expanded(child: Text(
                       'Today DC: ${(_dcToday!['dc_count'] as num?)?.toInt() ?? 0} pickup(s)  '
                           '${(_dcToday!['total_birds'] as num?)?.toInt() ?? 0} birds  '
-                          '${(_dcToday!['total_kg'] as num?)?.toDouble().toStringAsFixed(1) ?? '0'} kg',
+                          '${(_dcToday!['total_kg'] as num?)?.toDouble().toStringAsFixed(3) ?? '0'} kg',
                       style: const TextStyle(fontSize: 12, color: kPrimary,
                           fontWeight: FontWeight.w600))),
                 ]),
@@ -1214,7 +1214,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                 '${(t['delivered_birds'] as num?)?.toInt() ?? 0} birds',
                 kPrimary),
             _todayStat(
-                'Weight', '${weight.toStringAsFixed(1)} kg', Colors.teal),
+                'Weight', '${weight.toStringAsFixed(3)} kg', Colors.teal),
             _todayStat(
                 'Cash',
                 Fmt.amount((t['cash_collected'] as num?)?.toDouble() ?? 0),
@@ -1308,7 +1308,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                             const SizedBox(width: 6),
                             _chip(Icons.egg_alt_outlined, '$pBirds b', Colors.blue),
                             const SizedBox(width: 4),
-                            _chip(Icons.scale_outlined, '${pWt.toStringAsFixed(0)} kg', Colors.teal),
+                            _chip(Icons.scale_outlined, '${pWt.toStringAsFixed(3)} kg', Colors.teal),
                           ]),
                         );
                       })
@@ -1317,7 +1317,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                       Row(children: [
                         _chip(Icons.egg_alt_outlined, '$birds birds', Colors.blue),
                         const SizedBox(width: 6),
-                        _chip(Icons.scale_outlined, '${wt.toStringAsFixed(1)} kg', Colors.teal),
+                        _chip(Icons.scale_outlined, '${wt.toStringAsFixed(3)} kg', Colors.teal),
                       ]),
                     ],
                     const SizedBox(height: 10),
@@ -1559,7 +1559,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                         child: Row(children: [
                           _batchKpi(
                               'Total',
-                              '$reqBirds b  ${reqWt.toStringAsFixed(0)} kg',
+                              '$reqBirds b  ${reqWt.toStringAsFixed(3)} kg',
                               Colors.blue),
                           Container(
                               width: 1,
@@ -1569,7 +1569,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
                               const EdgeInsets.symmetric(horizontal: 10)),
                           _batchKpi(
                               'Remaining',
-                              '$remBirds b  ${remWt.toStringAsFixed(0)} kg',
+                              '$remBirds b  ${remWt.toStringAsFixed(3)} kg',
                               remBirds > 0 ? Colors.orange : Colors.green),
                         ])),
 
@@ -1623,13 +1623,13 @@ class _S extends ConsumerState<AgentHomeScreen> {
                                                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: lightCol)),
                                               ),
                                               const SizedBox(width: 5),
-                                              Text('$pBirds b  ${pWt.toStringAsFixed(0)} kg',
+                                              Text('$pBirds b  ${pWt.toStringAsFixed(3)} kg',
                                                   style: const TextStyle(fontSize: 10, color: Colors.white60)),
                                             ]),
                                           );
                                         })
                                       else
-                                        Text('$birds b  ${wt.toStringAsFixed(1)} kg',
+                                        Text('$birds b  ${wt.toStringAsFixed(3)} kg',
                                             style: const TextStyle(fontSize: 11, color: Colors.white60)),
                                     ])),
                             StatusBadge(dSt, SC.order(dSt), small: true),
@@ -1756,7 +1756,7 @@ class _S extends ConsumerState<AgentHomeScreen> {
         Text('birds',
             style: TextStyle(fontSize: 9, color: c.withValues(alpha: 0.7))),
         const SizedBox(height: 2),
-        Text('${kg.toStringAsFixed(1)} kg',
+        Text('${kg.toStringAsFixed(3)} kg',
             style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

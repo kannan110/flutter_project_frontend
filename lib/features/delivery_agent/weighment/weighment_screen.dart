@@ -1264,7 +1264,7 @@ class _WS extends ConsumerState<WeighmentScreen> {
             borderRadius: BorderRadius.circular(10)),
         child:
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('Net: ${_totalNetWt.toStringAsFixed(2)} kg',
+          Text('Net: ${_totalNetWt.toStringAsFixed(3)} kg',
               style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -1510,12 +1510,12 @@ class _WS extends ConsumerState<WeighmentScreen> {
               Row(children: [
                 Expanded(
                     child: _KV(
-                        'Load WT', '${_totalLoadWt.toStringAsFixed(2)} kg')),
+                        'Load WT', '${_totalLoadWt.toStringAsFixed(3)} kg')),
                 Expanded(
                     child: _KV(
-                        'Empty WT', '${_totalEmptyWt.toStringAsFixed(2)} kg')),
+                        'Empty WT', '${_totalEmptyWt.toStringAsFixed(3)} kg')),
                 Expanded(
-                    child: _KV('Net WT', '${_totalNetWt.toStringAsFixed(2)} kg',
+                    child: _KV('Net WT', '${_totalNetWt.toStringAsFixed(3)} kg',
                         kPrimary)),
               ]),
               const SizedBox(height: 4),
@@ -1817,7 +1817,7 @@ class _WS extends ConsumerState<WeighmentScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Net: ${_totalNetWt.toStringAsFixed(2)} kg  ·  Birds: $_totalBirds  ·  Avg: ${_avgBirdWtG > 0 ? '${_avgBirdWtG.toStringAsFixed(1)}g' : '—'}',
+          'Net: ${_totalNetWt.toStringAsFixed(3)} kg  ·  Birds: $_totalBirds  ·  Avg: ${_avgBirdWtG > 0 ? '${_avgBirdWtG.toStringAsFixed(1)}g' : '—'}',
           style: TextStyle(
             fontSize: 13,
             color: Colors.white.withValues(alpha: 0.8),
@@ -2023,9 +2023,9 @@ class _WS extends ConsumerState<WeighmentScreen> {
                 fontSize: 12, fontWeight: FontWeight.w700, color: kTextHint, letterSpacing: 1)),
         const SizedBox(height: 12),
         Row(children: [
-          _simpleStat('${_totalLoadWt.toStringAsFixed(1)} kg', 'Load WT', Colors.blue),
-          _simpleStat('${_totalEmptyWt.toStringAsFixed(1)} kg', 'Empty WT', Colors.orange),
-          _simpleStat('${_totalNetWt.toStringAsFixed(1)} kg', 'Net WT', Colors.green),
+          _simpleStat('${_totalLoadWt.toStringAsFixed(3)} kg', 'Load WT', Colors.blue),
+          _simpleStat('${_totalEmptyWt.toStringAsFixed(3)} kg', 'Empty WT', Colors.orange),
+          _simpleStat('${_totalNetWt.toStringAsFixed(3)} kg', 'Net WT', Colors.green),
         ]),
         const Divider(height: 20),
         Row(children: [
@@ -2099,11 +2099,11 @@ class _WS extends ConsumerState<WeighmentScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Load: ${r.loadWt.toStringAsFixed(2)} kg · ${r.loadCages} cages',
+                  Text('Load: ${r.loadWt.toStringAsFixed(3)} kg · ${r.loadCages} cages',
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   if (r.emptyFilled)
                     Text(
-                        'Empty: ${r.emptyWt.toStringAsFixed(2)} kg · Net: ${r.netWt.toStringAsFixed(2)} kg',
+                        'Empty: ${r.emptyWt.toStringAsFixed(3)} kg · Net: ${r.netWt.toStringAsFixed(3)} kg',
                         style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
                 ],
               ),

@@ -1093,7 +1093,7 @@ class Fmt {
   }
 
   /// 760.5 → "760.5 kg"
-  static String kg(double v) => '${v.toStringAsFixed(1)} kg';
+  static String kg(double v) => '${v.toStringAsFixed(3)} kg';
 
   /// Parses "1.2L", "85K", "1000" → double
   static double? parseNum(String s) {

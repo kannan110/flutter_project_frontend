@@ -487,7 +487,7 @@ class _StuckDeliveryRowState
                                 fontWeight: FontWeight.w800)),
                         Text(
                             '$expectedBirds birds · '
-                                '${expectedKg.toStringAsFixed(1)} kg · '
+                                '${expectedKg.toStringAsFixed(3)} kg · '
                                 '${hoursStuck}h ago',
                             style: const TextStyle(
                                 fontSize: 10, color: kTextHint)),
@@ -555,7 +555,7 @@ class _MiniResolveFormState
         '${(widget.delivery['expected_bird_count'] as num?)?.toInt() ?? 0}');
     _weightCtrl = TextEditingController(
         text:
-        ((widget.delivery['expected_total_weight'] as num?)?.toDouble() ?? 0).toStringAsFixed(1));
+        kgText((widget.delivery['expected_total_weight'] as num?) ?? 0));
   }
 
   @override

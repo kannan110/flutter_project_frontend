@@ -347,7 +347,7 @@ class _TraderDeliveryScreenState
                         const Text('Handle Remaining Quantity',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                         Text('$_remainingBirds birds · '
-                            '${_remainingWeight.toStringAsFixed(1)} kg remaining',
+                            '${_remainingWeight.toStringAsFixed(3)} kg remaining',
                             style: const TextStyle(fontSize: 12, color: kTextSub)),
                       ])),
                 ]),
@@ -496,9 +496,9 @@ class _TraderDeliveryScreenState
       final ok = await confirmDialog(context,
           title: 'Partial Delivery',
           message: 'Delivering: $_deliveryBirds birds · '
-              '${weight.toStringAsFixed(1)} kg\n\n'
+              '${weight.toStringAsFixed(3)} kg\n\n'
               'Remaining: $_remainingBirds birds · '
-              '${_remainingWeight.toStringAsFixed(1)} kg\n\n'
+              '${_remainingWeight.toStringAsFixed(3)} kg\n\n'
               'The remaining will be queued for this agent.',
           confirmText: 'Confirm Partial',
           confirmColor: Colors.orange);
@@ -734,7 +734,7 @@ class _TraderDeliveryScreenState
                                 color: Colors.orange, fontSize: 13)),
                         Text(
                             'Remaining: $_orderBirds birds · '
-                                '${_orderWeight.toStringAsFixed(1)} kg to deliver',
+                                '${_orderWeight.toStringAsFixed(3)} kg to deliver',
                             style: const TextStyle(
                                 fontSize: 11, color: Colors.orange)),
                       ])),
@@ -756,7 +756,7 @@ class _TraderDeliveryScreenState
                 const SizedBox(width: 8),
                 Expanded(child: Text(
                     '${isAlreadyPartial ? 'Remaining' : 'Order'}: '
-                        '$_orderBirds birds · ${_orderWeight.toStringAsFixed(1)} kg',
+                        '$_orderBirds birds · ${_orderWeight.toStringAsFixed(3)} kg',
                     style: const TextStyle(fontSize: 12,
                         color: Colors.purple, fontWeight: FontWeight.w600))),
               ]),
@@ -778,7 +778,7 @@ class _TraderDeliveryScreenState
                   const SizedBox(width: 8),
                   Expanded(child: Text(
                       'Batch DC: $_dcBirds birds · '
-                          '${_dcWeight.toStringAsFixed(1)} kg'
+                          '${_dcWeight.toStringAsFixed(3)} kg'
                           '${_avgBirdWeightG > 0 ? ' · Avg ${_avgBirdWeightG.toStringAsFixed(0)}g/bird' : ''}',
                       style: const TextStyle(fontSize: 12,
                           color: Colors.blue, fontWeight: FontWeight.w600))),
@@ -927,14 +927,14 @@ class _TraderDeliveryScreenState
                 child: Row(children: [
                   _splitStat('✅ Delivering Now',
                       '$_deliveryBirds birds\n'
-                          '${_deliveryWeight.toStringAsFixed(1)} kg',
+                          '${_deliveryWeight.toStringAsFixed(3)} kg',
                       Colors.green),
                   Container(width: 1, height: 44,
                       color: Colors.orange.shade200,
                       margin: const EdgeInsets.symmetric(horizontal: 10)),
                   _splitStat('⏳ Remaining',
                       '$_remainingBirds birds\n'
-                          '${_remainingWeight.toStringAsFixed(1)} kg',
+                          '${_remainingWeight.toStringAsFixed(3)} kg',
                       _remainingBirds > 0 ? Colors.orange : Colors.grey),
                 ]),
               ),
@@ -996,7 +996,7 @@ class _TraderDeliveryScreenState
                         color: Colors.red.shade50,
                         borderRadius: BorderRadius.circular(8)),
                     child: Text(
-                        'Mortality weight ≈ ${_mortalityWtKg.toStringAsFixed(2)} kg'
+                        'Mortality weight ≈ ${_mortalityWtKg.toStringAsFixed(3)} kg'
                             '${_avgBirdWeightG > 0 ? ' ($_mortalityBirds × ${_avgBirdWeightG.toStringAsFixed(0)}g)' : ''}',
                         style: const TextStyle(
                             fontSize: 12, color: Colors.red,

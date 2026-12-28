@@ -148,9 +148,7 @@ class _S extends ConsumerState<StockAdjustmentScreen> {
         // Pre-fill "after" fields with the current balance so the trader
         // only edits the number(s) that actually changed.
         _birdsAfterCtrl.text = _currentBirds.toString();
-        _kgAfterCtrl.text = _currentKg == _currentKg.roundToDouble()
-            ? _currentKg.toStringAsFixed(0)
-            : _currentKg.toStringAsFixed(1);
+        _kgAfterCtrl.text = kgText(_currentKg);
       });
     } catch (e) {
       if (mounted) setState(() => _loadingBalance = false);
@@ -194,7 +192,7 @@ class _S extends ConsumerState<StockAdjustmentScreen> {
       showSuccess(
         context,
         'Adjustment recorded ✓  (${birdsDelta >= 0 ? '+' : ''}$birdsDelta birds, '
-            '${kgDelta >= 0 ? '+' : ''}${kgDelta.toStringAsFixed(1)} kg)',
+            '${kgDelta >= 0 ? '+' : ''}${kgDelta.toStringAsFixed(3)} kg)',
       );
       await _load();
       if (_selectedProduct != null) await _selectProduct(_selectedProduct!);
@@ -286,7 +284,7 @@ class _S extends ConsumerState<StockAdjustmentScreen> {
             children: [
               _balanceStat('Birds (In-House)', _currentBirds.toString()),
               Container(width: 1, height: 36, color: Colors.white24),
-              _balanceStat('Weight (In-House)', '${_currentKg.toStringAsFixed(1)} kg'),
+              _balanceStat('Weight (In-House)', '${_currentKg.toStringAsFixed(3)} kg'),
             ],
           ),
           const SizedBox(height: 10),
@@ -488,7 +486,7 @@ class _S extends ConsumerState<StockAdjustmentScreen> {
                 ),
               ),
               Text(
-                '${kgDelta >= 0 ? '+' : ''}${kgDelta.toStringAsFixed(1)} kg',
+                '${kgDelta >= 0 ? '+' : ''}${kgDelta.toStringAsFixed(3)} kg',
                 style: TextStyle(
                   fontSize: 12,
                   color: positive ? Colors.green.shade700 : Colors.red.shade700,

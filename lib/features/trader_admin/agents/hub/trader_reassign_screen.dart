@@ -326,7 +326,7 @@ class _TraderReassignScreenState
                             Text(shop, style: const TextStyle(
                                 fontSize: 13, fontWeight: FontWeight.w700)),
                             Text('$birds birds · '
-                                '${weight.toStringAsFixed(1)} kg',
+                                '${weight.toStringAsFixed(3)} kg',
                                 style: const TextStyle(
                                     fontSize: 11, color: kTextHint)),
                           ])),

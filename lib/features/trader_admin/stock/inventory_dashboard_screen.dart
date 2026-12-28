@@ -343,19 +343,19 @@ class _InventoryDashboardScreenState extends ConsumerState<InventoryDashboardScr
       Wrap(
         spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          _flowChip('Opening', '${opening.toStringAsFixed(0)} kg', kBgGrey, kTextMain),
+          _flowChip('Opening', '${opening.toStringAsFixed(3)} kg', kBgGrey, kTextMain),
           _flowArrow(),
-          _flowChip('Return', '+${returnKg.toStringAsFixed(0)} kg', const Color(0xFFE0F5F0), const Color(0xFF00695C)),
+          _flowChip('Return', '+${returnKg.toStringAsFixed(3)} kg', const Color(0xFFE0F5F0), const Color(0xFF00695C)),
           _flowArrow(),
-          _flowChip('Loaded', '−${loadedKg.toStringAsFixed(0)} kg', const Color(0xFFFFF0E0), const Color(0xFFB25E00)),
+          _flowChip('Loaded', '−${loadedKg.toStringAsFixed(3)} kg', const Color(0xFFFFF0E0), const Color(0xFFB25E00)),
           _flowArrow(),
-          _flowChip('Shrinkage', '−${shrinkageKg.toStringAsFixed(1)} kg', const Color(0xFFF3E5F5), const Color(0xFF6A1B9A)),
+          _flowChip('Shrinkage', '−${shrinkageKg.toStringAsFixed(3)} kg', const Color(0xFFF3E5F5), const Color(0xFF6A1B9A)),
           _flowArrow(),
-          _flowChip('Mortality', '−${mortalityKg.toStringAsFixed(1)} kg', const Color(0xFFFDE7E7), const Color(0xFFC62828)),
+          _flowChip('Mortality', '−${mortalityKg.toStringAsFixed(3)} kg', const Color(0xFFFDE7E7), const Color(0xFFC62828)),
           _flowArrow(),
-          _flowChip('Manual', '${manualKg >= 0 ? '+' : ''}${manualKg.toStringAsFixed(1)} kg', const Color(0xFFE3EAFD), const Color(0xFF1A4FBF)),
+          _flowChip('Manual', '${manualKg >= 0 ? '+' : ''}${manualKg.toStringAsFixed(3)} kg', const Color(0xFFE3EAFD), const Color(0xFF1A4FBF)),
           _flowArrow(),
-          _flowChip('Current', '${currentKg.toStringAsFixed(1)} kg', kNavy, Colors.white, bold: true),
+          _flowChip('Current', '${currentKg.toStringAsFixed(3)} kg', kNavy, Colors.white, bold: true),
         ],
       ),
     ]));
@@ -401,7 +401,7 @@ class _InventoryDashboardScreenState extends ConsumerState<InventoryDashboardScr
       Row(children: [
         Expanded(child: _statBlock('Current Birds', '${_i("bird_count")}', kTextMain)),
         Container(width: 1, height: 34, color: kBorderLight),
-        Expanded(child: _statBlock('Current Weight', '${currentKg.toStringAsFixed(1)} kg', kTextMain)),
+        Expanded(child: _statBlock('Current Weight', '${currentKg.toStringAsFixed(3)} kg', kTextMain)),
       ]),
       const SizedBox(height: 12),
       Container(
@@ -474,9 +474,9 @@ class _InventoryDashboardScreenState extends ConsumerState<InventoryDashboardScr
     final lossPct = _d('loss_percent');
     return _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Expanded(child: _lossMini('Shrinkage', '${_d("shrinkage_kg").toStringAsFixed(1)} kg')),
-        Expanded(child: _lossMini('Mortality', '${(_m("mortality")["kg"] as num?)?.toStringAsFixed(1) ?? "0.0"} kg')),
-        Expanded(child: _lossMini('Theft', '${_d("theft_kg").toStringAsFixed(1)} kg')),
+        Expanded(child: _lossMini('Shrinkage', '${_d("shrinkage_kg").toStringAsFixed(3)} kg')),
+        Expanded(child: _lossMini('Mortality', '${(_m("mortality")["kg"] as num?)?.toStringAsFixed(3) ?? "0.0"} kg')),
+        Expanded(child: _lossMini('Theft', '${_d("theft_kg").toStringAsFixed(3)} kg')),
       ]),
       const Divider(height: 20),
       Row(children: [

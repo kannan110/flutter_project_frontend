@@ -645,7 +645,7 @@ class _S extends ConsumerState<RetailerDetailScreen> {
                           border: Border.all(color: kBorder)),
                       child: Row(children: [
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('$birds birds · ${kg.toStringAsFixed(1)} kg',
+                          Text('$birds birds · ${kg.toStringAsFixed(3)} kg',
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           if (date != null)
                             Text(DateFormat('d MMM y').format(date),

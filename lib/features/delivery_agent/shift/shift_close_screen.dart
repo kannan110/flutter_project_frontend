@@ -407,7 +407,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             if (note.isNotEmpty && !seenTransferNotes.contains(note)) {
               seenTransferNotes.add(note);
               transferNotes
-                  .add('IN: $b birds (${k.toStringAsFixed(1)} kg) — $note');
+                  .add('IN: $b birds (${k.toStringAsFixed(3)} kg) — $note');
             }
           case 'transferred_out':
             toB += b;
@@ -415,7 +415,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             if (note.isNotEmpty && !seenTransferNotes.contains(note)) {
               seenTransferNotes.add(note);
               transferNotes
-                  .add('OUT: $b birds (${k.toStringAsFixed(1)} kg) — $note');
+                  .add('OUT: $b birds (${k.toStringAsFixed(3)} kg) — $note');
             }
         }
       }
@@ -462,7 +462,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
         _checking = false;
         if (stockB > 0 && _returnBirdsCtrl.text == '0') {
           _returnBirdsCtrl.text = '$stockB';
-          _returnWtCtrl.text = stockK.toStringAsFixed(1);
+          _returnWtCtrl.text = kgText(stockK);
         }
         // Auto-expand mortality section when mortality recorded and proof not yet captured
         final mortBirdsInRecon =
@@ -609,13 +609,13 @@ class _S extends ConsumerState<ShiftCloseScreen> {
 
     final st = _status;
     String msg =
-        'Delivered: $_deliveredBirds birds · ${_deliveredKg.toStringAsFixed(1)} kg\n'
+        'Delivered: $_deliveredBirds birds · ${_deliveredKg.toStringAsFixed(3)} kg\n'
         'Collected: ${Fmt.amount(_totalCash)}\n'
-        'Returning: $_returnBirds birds · ${_returnWt.toStringAsFixed(1)} kg\n'
+        'Returning: $_returnBirds birds · ${_returnWt.toStringAsFixed(3)} kg\n'
         'Expenses: ${Fmt.amount(_totalExpenses)}';
     if (_totalMortalityBirds > 0) {
       msg +=
-      '\nMortality: $_totalMortalityBirds birds · ${_totalMortalityKg.toStringAsFixed(2)} kg';
+      '\nMortality: $_totalMortalityBirds birds · ${_totalMortalityKg.toStringAsFixed(3)} kg';
     }
     if (_transferInBirds > 0 || _transferOutBirds > 0) {
       msg +=
@@ -623,7 +623,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
     }
     if (_shrinkageKg > 0.01) {
       msg +=
-      '\nShrinkage: ${_shrinkageKg.toStringAsFixed(2)} kg (${_shrinkagePct.toStringAsFixed(1)}%)'
+      '\nShrinkage: ${_shrinkageKg.toStringAsFixed(3)} kg (${_shrinkagePct.toStringAsFixed(1)}%)'
           '${_totalMortalityKg > 0 ? ' incl. mortality' : ''}';
     }
     if (st == _RStatus.mismatch) {
@@ -922,7 +922,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               child: Row(children: [
                 _kpi('Done', '${done.length}', Colors.teal),
                 _kpi('Birds', '$totBirds', kPrimary),
-                _kpi('Weight', '${totKg.toStringAsFixed(1)} kg', Colors.blue),
+                _kpi('Weight', '${totKg.toStringAsFixed(3)} kg', Colors.blue),
                 _kpi('Cash', Fmt.amount(totCash), Colors.green),
               ])),
           if (totMort > 0) ...[
@@ -960,7 +960,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                             style: const TextStyle(
                                 fontSize: 11, fontWeight: FontWeight.w600))),
                     Text(
-                        '$b birds · ${k.toStringAsFixed(1)} kg · ${Fmt.amount(cash)}',
+                        '$b birds · ${k.toStringAsFixed(3)} kg · ${Fmt.amount(cash)}',
                         style: const TextStyle(fontSize: 10, color: kTextSub)),
                   ]));
             }),
@@ -985,7 +985,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
         expanded: _showRecon,
         onToggle: () => setState(() => _showRecon = !_showRecon),
         badge: _shrinkageKg > 0.01
-            ? '${_shrinkageKg.toStringAsFixed(1)} kg shrinkage'
+            ? '${_shrinkageKg.toStringAsFixed(3)} kg shrinkage'
             : 'Balanced',
         badgeColor: sc,
         child: Column(children: [
@@ -999,10 +999,10 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             child: Text('LOADED STOCK', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: kTextHint)),
           ),
           _rrow('Farm DC', '+$_dcBirds birds',
-              '+${_dcKg.toStringAsFixed(1)} kg', Colors.blue, true),
+              '+${_dcKg.toStringAsFixed(3)} kg', Colors.blue, true),
           if (_transferInBirds > 0)
             _rrow('In-House Loaded', '+$_transferInBirds birds',
-                '+${_transferInKg.toStringAsFixed(1)} kg', Colors.teal, true),
+                '+${_transferInKg.toStringAsFixed(3)} kg', Colors.teal, true),
           const Padding(padding: EdgeInsets.symmetric(vertical: 4),
               child: Divider(height: 1)),
           Padding(
@@ -1014,7 +1014,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               Text('+$_totalLoadedBirds birds',
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kNavy)),
               const SizedBox(width: 8),
-              SizedBox(width: 84, child: Text('+${_totalLoadedKg.toStringAsFixed(1)} kg',
+              SizedBox(width: 84, child: Text('+${_totalLoadedKg.toStringAsFixed(3)} kg',
                   textAlign: TextAlign.right,
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kNavy))),
             ]),
@@ -1025,24 +1025,24 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             _rrow(
                 'Transfer Out',
                 '−$_transferOutBirds birds',
-                '−${_transferOutKg.toStringAsFixed(1)} kg',
+                '−${_transferOutKg.toStringAsFixed(3)} kg',
                 Colors.indigo,
                 false),
           _rrow('Delivered', '−$_deliveredBirds birds',
-              '−${_deliveredKg.toStringAsFixed(1)} kg', kPrimary, false),
+              '−${_deliveredKg.toStringAsFixed(3)} kg', kPrimary, false),
           if (_mortalityBirds > 0)
             _rrow('Mortality (shift)', '−$_mortalityBirds birds',
-                '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
+                '${_mortalityKg.toStringAsFixed(3)} kg', Colors.red, false),
           if (_mortReturnBirds > 0)
             _rrow(
                 'Mortality (return)',
                 '−$_mortReturnBirds birds',
-                '${_mortReturnWtEffective.toStringAsFixed(2)} kg'
+                '${_mortReturnWtEffective.toStringAsFixed(3)} kg'
                     '${_mortReturnWt == 0 && _mortReturnBirds > 0 ? ' (auto)' : ''}',
                 Colors.deepOrange,
                 false),
           _rrow('Returned (actual)', '−$_returnBirds birds',
-              '−${_returnWt.toStringAsFixed(1)} kg', Colors.purple, false),
+              '−${_returnWt.toStringAsFixed(3)} kg', Colors.purple, false),
           const Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
               child: Divider(height: 1)),
@@ -1072,20 +1072,20 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                                   color: sc,
                                   letterSpacing: 0.6)),
                           Text(
-                              '${_shrinkageKg.toStringAsFixed(2)} kg  (${_shrinkagePct.toStringAsFixed(1)}%)',
+                              '${_shrinkageKg.toStringAsFixed(3)} kg  (${_shrinkagePct.toStringAsFixed(1)}%)',
                               style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                   color: sc)),
                           if (_totalMortalityKg > 0)
                             Text(
-                                'Includes mortality: ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                                'Includes mortality: ${_totalMortalityKg.toStringAsFixed(3)} kg',
                                 style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                     color: sc)),
                           Text(
-                              'Base: ${(_dcKg + _transferInKg).toStringAsFixed(1)} kg loaded',
+                              'Base: ${(_dcKg + _transferInKg).toStringAsFixed(3)} kg loaded',
                               style: TextStyle(
                                   fontSize: 9, color: sc.withValues(alpha: 0.7))),
                         ])),
@@ -1226,7 +1226,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(
-                          'Expected return: $_expectedReturnBirds birds · ${_expectedReturnKg.toStringAsFixed(1)} kg',
+                          'Expected return: $_expectedReturnBirds birds · ${_expectedReturnKg.toStringAsFixed(3)} kg',
                           style: const TextStyle(
                               fontSize: 11, color: Colors.blue))),
                 ])),
@@ -1308,8 +1308,8 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                     Text(
                         varKg.abs() < 0.1
                             ? 'Weight matches expected ✓'
-                            : 'Weight variance: ${varKg > 0 ? "+" : ""}${varKg.toStringAsFixed(2)} kg '
-                            '(expected ${expectedKg.toStringAsFixed(1)} kg)',
+                            : 'Weight variance: ${varKg > 0 ? "+" : ""}${varKg.toStringAsFixed(3)} kg '
+                            '(expected ${expectedKg.toStringAsFixed(3)} kg)',
                         style: TextStyle(
                             fontSize: 10,
                             color: varColor,
@@ -1365,12 +1365,12 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                   Expanded(
                     child: _mortReturnBirds > 0
                         ? Text(
-                        '$_returnBirds live birds · ${_returnWt.toStringAsFixed(1)} kg'
+                        '$_returnBirds live birds · ${_returnWt.toStringAsFixed(3)} kg'
                             '${weighmentDone ? " — Weighed & photographed ✓" : " — Add photo to complete"}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
                             color: weighmentDone ? Colors.green : Colors.purple))
                         : Text(
-                        '$_returnBirds birds · ${_returnWt.toStringAsFixed(1)} kg'
+                        '$_returnBirds birds · ${_returnWt.toStringAsFixed(3)} kg'
                             '${weighmentDone ? " — Weighed & photographed ✓" : " — Add photo to complete"}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
                             color: weighmentDone ? Colors.green : Colors.purple)),
@@ -1418,7 +1418,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                       const SizedBox(height: 6),
                       Row(children: [
                         _kpi('Dead Birds', '$_mortalityBirds', Colors.red),
-                        _kpi('Weight', '${_mortalityKg.toStringAsFixed(2)} kg',
+                        _kpi('Weight', '${_mortalityKg.toStringAsFixed(3)} kg',
                             Colors.red),
                         _kpi('Status', 'Deducted ✓', Colors.orange),
                       ]),
@@ -1550,7 +1550,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             const SizedBox(height: 6),
             _alert(
                 Icons.info_outline,
-                'Return mortality: $_mortReturnBirds birds · ${_mortReturnWtEffective.toStringAsFixed(2)} kg included in reconciliation'
+                'Return mortality: $_mortReturnBirds birds · ${_mortReturnWtEffective.toStringAsFixed(3)} kg included in reconciliation'
                     '${_mortReturnWt == 0 && _mortReturnBirds > 0 ? '\n⚡ Auto-calc: $_mortReturnBirds × ${_dcAvgBirdWeightKg.toStringAsFixed(3)} kg (DC avg)' : ' (actual weighed)'}',
                 Colors.deepOrange),
           ],
@@ -1570,7 +1570,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                       color: Colors.red, size: 14),
                   const SizedBox(width: 8),
                   Text(
-                      'Total mortality: $_totalMortalityBirds birds · ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                      'Total mortality: $_totalMortalityBirds birds · ${_totalMortalityKg.toStringAsFixed(3)} kg',
                       style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -1937,7 +1937,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          _simpleKpi('📦', '${totKg.toStringAsFixed(1)} kg', 'Weight'),
+          _simpleKpi('📦', '${totKg.toStringAsFixed(3)} kg', 'Weight'),
           _simpleKpi('📉', '${_shrinkagePct.toStringAsFixed(1)}%', 'Shrinkage',
               valueColor: sc),
           _simpleKpi('🐦', '$_stockBirds', 'Stock'),
@@ -2097,7 +2097,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
           child: Row(children: [
             _simpleKpi('✅', '${done.length}', 'Done'),
             _simpleKpi('🐔', '$totBirds', 'Birds'),
-            _simpleKpi('📦', '${totKg.toStringAsFixed(1)} kg', 'Weight'),
+            _simpleKpi('📦', '${totKg.toStringAsFixed(3)} kg', 'Weight'),
             _simpleKpi('💰', Fmt.amount(totCash), 'Cash'),
           ]),
         ),
@@ -2181,7 +2181,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                         style: const TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w600))),
                 Text(
-                    '$b birds · ${k.toStringAsFixed(1)} kg · ${Fmt.amount(cash)}',
+                    '$b birds · ${k.toStringAsFixed(3)} kg · ${Fmt.amount(cash)}',
                     style: const TextStyle(fontSize: 11, color: kTextSub)),
               ]),
             );
@@ -2241,10 +2241,10 @@ class _S extends ConsumerState<ShiftCloseScreen> {
         // _transferInKg/_totalLoadedBirds/_totalLoadedKg are the same
         // backend-sourced getters already used everywhere else in this file.
         _simpleReconRow('📦 Farm DC', '+$_dcBirds birds',
-            '+${_dcKg.toStringAsFixed(1)} kg', Colors.blue, true),
+            '+${_dcKg.toStringAsFixed(3)} kg', Colors.blue, true),
         if (_transferInBirds > 0)
           _simpleReconRow('📥 In-House Loaded', '+$_transferInBirds birds',
-              '+${_transferInKg.toStringAsFixed(1)} kg', Colors.teal, true),
+              '+${_transferInKg.toStringAsFixed(3)} kg', Colors.teal, true),
         const Padding(padding: EdgeInsets.symmetric(vertical: 4),
             child: Divider(height: 1)),
         Padding(
@@ -2256,7 +2256,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             Text('+$_totalLoadedBirds birds',
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kNavy)),
             const SizedBox(width: 8),
-            SizedBox(width: 90, child: Text('+${_totalLoadedKg.toStringAsFixed(1)} kg',
+            SizedBox(width: 90, child: Text('+${_totalLoadedKg.toStringAsFixed(3)} kg',
                 textAlign: TextAlign.right,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kNavy))),
           ]),
@@ -2265,22 +2265,22 @@ class _S extends ConsumerState<ShiftCloseScreen> {
             child: Divider(height: 1)),
         if (_transferOutBirds > 0)
           _simpleReconRow('📤 Transfer Out', '−$_transferOutBirds birds',
-              '−${_transferOutKg.toStringAsFixed(1)} kg', Colors.indigo, false),
+              '−${_transferOutKg.toStringAsFixed(3)} kg', Colors.indigo, false),
         _simpleReconRow('🚛 Delivered', '−$_deliveredBirds birds',
-            '−${_deliveredKg.toStringAsFixed(1)} kg', kPrimary, false),
+            '−${_deliveredKg.toStringAsFixed(3)} kg', kPrimary, false),
         if (_mortalityBirds > 0)
           _simpleReconRow('💀 Mortality', '−$_mortalityBirds birds',
-              '${_mortalityKg.toStringAsFixed(2)} kg', Colors.red, false),
+              '${_mortalityKg.toStringAsFixed(3)} kg', Colors.red, false),
         if (_mortReturnBirds > 0)
           _simpleReconRow(
               '💀 Mort-Return',
               '−$_mortReturnBirds birds',
-              '${_mortReturnWtEffective.toStringAsFixed(2)} kg'
+              '${_mortReturnWtEffective.toStringAsFixed(3)} kg'
                   '${_mortReturnWt == 0 ? '(auto)' : ''}',
               Colors.deepOrange,
               false),
         _simpleReconRow('📤 Live Return', '−$_returnBirds birds',
-            '−${_returnWt.toStringAsFixed(1)} kg', Colors.purple, false),
+            '−${_returnWt.toStringAsFixed(3)} kg', Colors.purple, false),
         const Padding(
             padding: EdgeInsets.symmetric(vertical: 6),
             child: Divider(height: 1)),
@@ -2311,14 +2311,14 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                               color: sc,
                               letterSpacing: 0.6)),
                       Text(
-                          '${_shrinkageKg.toStringAsFixed(2)} kg  (${_shrinkagePct.toStringAsFixed(1)}%)',
+                          '${_shrinkageKg.toStringAsFixed(3)} kg  (${_shrinkagePct.toStringAsFixed(1)}%)',
                           style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                               color: sc)),
                       if (_totalMortalityKg > 0)
                         Text(
-                            'Includes mortality: ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                            'Includes mortality: ${_totalMortalityKg.toStringAsFixed(3)} kg',
                             style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -2496,7 +2496,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               const Icon(Icons.info_outline, color: Colors.blue, size: 16),
               const SizedBox(width: 8),
               Text(
-                  'Expected: $_stockBirds birds · ${_stockKg.toStringAsFixed(1)} kg',
+                  'Expected: $_stockBirds birds · ${_stockKg.toStringAsFixed(3)} kg',
                   style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -2589,7 +2589,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
                   child: Text(
                     varKg.abs() < 0.1
                         ? 'Weight matches expected ✓'
-                        : 'Weight variance: ${varKg > 0 ? "+" : ""}${varKg.toStringAsFixed(2)} kg (expected ${expectedKg.toStringAsFixed(1)} kg)',
+                        : 'Weight variance: ${varKg > 0 ? "+" : ""}${varKg.toStringAsFixed(3)} kg (expected ${expectedKg.toStringAsFixed(3)} kg)',
                     style: TextStyle(
                         fontSize: 13,
                         color: varColor,
@@ -2619,7 +2619,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                    '$_returnBirds live birds · ${_returnWt.toStringAsFixed(1)} kg'
+                    '$_returnBirds live birds · ${_returnWt.toStringAsFixed(3)} kg'
                         '${_returnPhotoUrl != null ? " — Weighed & photographed ✓" : " — Add photo to complete"}',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600,
                         color: _returnPhotoUrl != null ? Colors.green : Colors.purple)),
@@ -2702,7 +2702,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               _simpleKpi('💀', '$_mortalityBirds', 'During Delivery'),
               if (_mortalityKg > 0)
                 _simpleKpi(
-                    '⚖️', '${_mortalityKg.toStringAsFixed(1)} kg', 'Weight'),
+                    '⚖️', '${_mortalityKg.toStringAsFixed(3)} kg', 'Weight'),
             ]),
           ),
         ],
@@ -2718,7 +2718,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               _simpleKpi('💀', '$_mortReturnBirds', 'During Return'),
               if (_mortReturnWt > 0)
                 _simpleKpi(
-                    '⚖️', '${_mortReturnWtEffective.toStringAsFixed(1)} kg', 'Weight'),
+                    '⚖️', '${_mortReturnWtEffective.toStringAsFixed(3)} kg', 'Weight'),
             ]),
           ),
         ],
@@ -2913,7 +2913,7 @@ class _S extends ConsumerState<ShiftCloseScreen> {
               const SizedBox(width: 8),
               Expanded(
                   child: Text(
-                      'Total mortality: $_totalMortalityBirds birds · ${_totalMortalityKg.toStringAsFixed(2)} kg',
+                      'Total mortality: $_totalMortalityBirds birds · ${_totalMortalityKg.toStringAsFixed(3)} kg',
                       style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,

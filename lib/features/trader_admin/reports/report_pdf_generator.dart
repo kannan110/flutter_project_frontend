@@ -734,8 +734,8 @@ class ReportPdfGenerator {
     final allRows = _rowList(data['rows']);
     final daily = _rowList(data['daily']);
 
-    String kg(num? v) => v == null || v == 0 ? '—' : v.toDouble().toStringAsFixed(2);
-    String kgAlways(num? v) => (v ?? 0).toDouble().toStringAsFixed(2);
+    String kg(num? v) => v == null || v == 0 ? '—' : v.toDouble().toStringAsFixed(3);
+    String kgAlways(num? v) => (v ?? 0).toDouble().toStringAsFixed(3);
     String birds(num? v) => v == null || v == 0 ? '—' : '${v.toInt()}';
     num? n(Map m, String k) {
       final v = m[k];
@@ -1806,9 +1806,9 @@ class ReportPdfGenerator {
           pw.SizedBox(height: 8),
           _kpiRow([
             _KpiCell('DC Birds',   '${_i(s,"total_birds_dc")} birds', _blue),
-            _KpiCell('Gross Wt',   '${_f1(s,"total_gross_wt")} kg',   _blue),
-            _KpiCell('Tare Wt',    '${_f1(s,"total_tare_wt")} kg',    _subText),
-            _KpiCell('Net Del Wt', '${_f1(s,"total_net_wt")} kg',     const PdfColor.fromInt(0xFF00695C)),
+            _KpiCell('Gross Wt',   '${_f3(s,"total_gross_wt")} kg',   _blue),
+            _KpiCell('Tare Wt',    '${_f3(s,"total_tare_wt")} kg',    _subText),
+            _KpiCell('Net Del Wt', '${_f3(s,"total_net_wt")} kg',     const PdfColor.fromInt(0xFF00695C)),
           ]),
           pw.SizedBox(height: 4),
           pw.Container(
@@ -1822,11 +1822,11 @@ class ReportPdfGenerator {
               headers: ['Date','DC Birds','Gross Wt kg','Tare Wt kg','Net Del Wt kg','Revenue (₹)','Collected (₹)','Pending (₹)'],
               rows: daily.map((d) => [
                 _fd(d['dt']), '${_i(d,"dc_birds")}',
-                _f0(d,'gross_wt'), _f0(d,'tare_wt'), _f0(d,'net_wt'),
+                _f3(d,'gross_wt'), _f3(d,'tare_wt'), _f3(d,'net_wt'),
                 _amt(d,'revenue'), _amt(d,'collected'), _amt(d,'pending'),
               ]).toList(),
               totals: ['TOTAL', '${_i(s,"total_birds_dc")}',
-                _f0(s,'total_gross_wt'), _f0(s,'total_tare_wt'), _f0(s,'total_net_wt'),
+                _f3(s,'total_gross_wt'), _f3(s,'total_tare_wt'), _f3(s,'total_net_wt'),
                 _amt(s,'total_revenue'), _amt(s,'total_collected'), _amt(s,'total_pending')],
               bold: [5,6,7]),
         ]));
@@ -1850,12 +1850,12 @@ class ReportPdfGenerator {
                   borderRadius: pw.BorderRadius.circular(4)),
               child: pw.Column(children: [
                 _reconRow('Opening Stock',    '${_i(s,"opening")} birds',                             _subText),
-                _reconRow('+ DC Loaded',       '${_i(s,"dc_loaded")} birds  |  ${_f0(s,"dc_loaded_kg")} kg', _blue),
-                _reconRow('- Delivered',       '${_i(s,"delivered")} birds  |  ${_f0(s,"delivered_kg")} kg', _green),
-                _reconRow('+ Returned',        '${_i(s,"returned")} birds  |  ${_f0(s,"returned_kg")} kg',   const PdfColor.fromInt(0xFF00695C)),
-                _reconRow('- Mortality',       '${_i(s,"mortality")} birds  |  ${_f0(s,"mortality_kg")} kg', _red),
+                _reconRow('+ DC Loaded',       '${_i(s,"dc_loaded")} birds  |  ${_f3(s,"dc_loaded_kg")} kg', _blue),
+                _reconRow('- Delivered',       '${_i(s,"delivered")} birds  |  ${_f3(s,"delivered_kg")} kg', _green),
+                _reconRow('+ Returned',        '${_i(s,"returned")} birds  |  ${_f3(s,"returned_kg")} kg',   const PdfColor.fromInt(0xFF00695C)),
+                _reconRow('- Mortality',       '${_i(s,"mortality")} birds  |  ${_f3(s,"mortality_kg")} kg', _red),
                 _reconRow('- Transferred Out', '${_i(s,"transferred_out")} birds',                    _orange),
-                _reconRow('- Shrinkage',       '${_f2(s,"shrinkage_kg")} kg',                         _purple),
+                _reconRow('- Shrinkage',       '${_f3(s,"shrinkage_kg")} kg',                         _purple),
                 pw.Container(
                     padding: const pw.EdgeInsets.all(12),
                     color: _green.shade(0.9),
@@ -1870,8 +1870,8 @@ class ReportPdfGenerator {
           _table(
               headers: ['Date','DC Birds','DC kg','Del Birds','Del kg','Returned','Mortality','Transfer Out'],
               rows: daily.map((d) => [
-                _fd(d['dt']), '${_i(d,"dc_birds")}', _f0(d,'dc_kg'),
-                '${_i(d,"del_birds")}', _f0(d,'del_kg'),
+                _fd(d['dt']), '${_i(d,"dc_birds")}', _f3(d,'dc_kg'),
+                '${_i(d,"del_birds")}', _f3(d,'del_kg'),
                 '${_i(d,"ret_birds")}', '${_i(d,"mort_birds")}', '${_i(d,"transfer_out")}',
               ]).toList(),
               bold: [3,4]),
@@ -1903,8 +1903,8 @@ class ReportPdfGenerator {
               ])),
           pw.SizedBox(height: 8),
           _kpiRow([
-            _KpiCell('DC Loaded',   '${_f0(s,"total_dc_kg")} kg',       _blue),
-            _KpiCell('Shrinkage',   '${_f1(s,"total_shrinkage_kg")} kg', _purple),
+            _KpiCell('DC Loaded',   '${_f3(s,"total_dc_kg")} kg',       _blue),
+            _KpiCell('Shrinkage',   '${_f3(s,"total_shrinkage_kg")} kg', _purple),
             _KpiCell('Avg Loss %',  '${loss.toStringAsFixed(2)}%',       loss>2?_red:_green),
             _KpiCell('High Loss',   '${_i(s,"high_loss_shifts")} shifts',_red),
           ]),
@@ -1915,14 +1915,14 @@ class ReportPdfGenerator {
                 final lp = _d(r,'loss_percent');
                 return [
                   _fd(r['shift_date']), _str(r,'agent_name'), '${_i(r,"dc_total_birds")}',
-                  _f1(r,'dc_total_weight_kg'), _f1(r,'delivered_weight_kg'),
-                  _f1(r,'returned_weight_kg'), _f1(r,'mortality_weight_kg'),
-                  _f2(r,'shrinkage_kg'), '${lp.toStringAsFixed(2)}%',
+                  _f3(r,'dc_total_weight_kg'), _f3(r,'delivered_weight_kg'),
+                  _f3(r,'returned_weight_kg'), _f3(r,'mortality_weight_kg'),
+                  _f3(r,'shrinkage_kg'), '${lp.toStringAsFixed(2)}%',
                 ];
               }).toList(),
-              totals: ['TOTAL','—',_i(s,"total_dc_kg").toStringAsFixed(0),_f0(s,'total_dc_kg'),
-                _f1(s,'total_delivered_kg'), _f1(s,'total_returned_kg'),
-                _f1(s,'total_mortality_kg'), _f1(s,'total_shrinkage_kg'),
+              totals: ['TOTAL','—',_i(s,"total_dc_kg").toStringAsFixed(0),_f3(s,'total_dc_kg'),
+                _f3(s,'total_delivered_kg'), _f3(s,'total_returned_kg'),
+                _f3(s,'total_mortality_kg'), _f3(s,'total_shrinkage_kg'),
                 '${loss.toStringAsFixed(2)}%'],
               bold: [7,8]),
         ]));
@@ -1942,7 +1942,7 @@ class ReportPdfGenerator {
         build: (_) => [
           _kpiRow([
             _KpiCell('Total Mortality', '${_i(s,"total_mortality_birds")} birds', _red),
-            _KpiCell('Mortality kg',    '${_f1(s,"total_mortality_kg")} kg',      _red),
+            _KpiCell('Mortality kg',    '${_f3(s,"total_mortality_kg")} kg',      _red),
             _KpiCell('DC Birds',        '${_i(s,"total_dc_birds")}',              _blue),
             _KpiCell('Mortality Rate',  '${_d(s,"mortality_rate_pct").toStringAsFixed(2)}%',
                 _d(s,'mortality_rate_pct')>1?_red:_green),
@@ -1958,7 +1958,7 @@ class ReportPdfGenerator {
                 rows: rows.map((r) => [
                   _fd(r['del_date']), _str(r,'agent_name'), _sh(_str(r,'shop_name'),15),
                   '${_i(r,"dc_birds")}', '${_i(r,"del_birds")}', '${_i(r,"mortality_birds")}',
-                  _f1(r,'mortality_weight_kg'), '${_i(r,"weak_birds")}', '${_i(r,"rejected_birds")}',
+                  _f3(r,'mortality_weight_kg'), '${_i(r,"weak_birds")}', '${_i(r,"rejected_birds")}',
                 ]).toList(),
                 bold: [5,6]),
           ]),
@@ -1985,9 +1985,9 @@ class ReportPdfGenerator {
           pw.SizedBox(height: 8),
           _kpiRow([
             _KpiCell('Deliveries', '${_i(s,"total_deliveries")}',           _blue),
-            _KpiCell('Gross Wt',   '${_f0(s,"total_gross_wt")} kg',         _subText),
-            _KpiCell('Tare Wt',    '${_f0(s,"total_tare_wt")} kg',          _subText),
-            _KpiCell('Net Del Wt', '${_f0(s,"total_net_del_wt")} kg',       const PdfColor.fromInt(0xFF00695C)),
+            _KpiCell('Gross Wt',   '${_f3(s,"total_gross_wt")} kg',         _subText),
+            _KpiCell('Tare Wt',    '${_f3(s,"total_tare_wt")} kg',          _subText),
+            _KpiCell('Net Del Wt', '${_f3(s,"total_net_del_wt")} kg',       const PdfColor.fromInt(0xFF00695C)),
           ]),
           _secTitle('DELIVERY RECORDS  (Gross - Tare = Net Delivery Weight)'),
           _table(
@@ -1995,7 +1995,7 @@ class ReportPdfGenerator {
               rows: rows.map((r) => [
                 _fd(r['del_date']), _str(r,'agent_name'), _sh(_str(r,'shop_name'),10),
                 _sh(_str(r,'dc_number'),8),
-                _f0(r,'gross_weight'), _f0(r,'tare_weight'), _f0(r,'net_del_weight'),
+                _f3(r,'gross_weight'), _f3(r,'tare_weight'), _f3(r,'net_del_weight'),
                 '${_i(r,"dc_birds")}', '${_i(r,"del_birds")}', '${_i(r,"mortality_birds")}',
                 _amt(r,'collected_amount'),
               ]).toList(),
@@ -2024,8 +2024,8 @@ class ReportPdfGenerator {
                 return [
                   _str(a,'agent_name'), _str(a,'vehicle_no')=='—'?'—':_str(a,'vehicle_no'),
                   '${_i(a,"deliveries")}', '${_i(a,"del_birds")}',
-                  _f0(a,'del_weight'), '${_i(a,"mortality")}',
-                  _f2(a,'shrinkage_kg'), _amt(a,'cash_collected'),
+                  _f3(a,'del_weight'), '${_i(a,"mortality")}',
+                  _f3(a,'shrinkage_kg'), _amt(a,'cash_collected'),
                   '${lp.toStringAsFixed(2)}%',
                 ];
               }).toList(),
@@ -2034,8 +2034,8 @@ class ReportPdfGenerator {
           _table(
               headers: ['Date','Del Birds','Net kg','Mortality','Shrink kg','Collected'],
               rows: daily.map((d) => [
-                _fd(d['dt']), '${_i(d,"del_birds")}', _f0(d,'del_weight'),
-                '${_i(d,"mortality")}', _f2(d,'shrinkage'), _amt(d,'collected'),
+                _fd(d['dt']), '${_i(d,"del_birds")}', _f3(d,'del_weight'),
+                '${_i(d,"mortality")}', _f3(d,'shrinkage'), _amt(d,'collected'),
               ]).toList(),
               bold: [5]),
         ]));
@@ -2061,9 +2061,9 @@ class ReportPdfGenerator {
                 final approved = s['shift_approval_status'] == 'approved';
                 return [
                   _fd(s['shift_date']), _str(s,'agent_name'),
-                  _f0(s,'dc_loaded_kg'), '${_i(s,"delivered_birds")}', _f0(s,'delivered_kg'),
-                  _f0(s,'returned_weight'), '${_i(s,"total_mortality")}',
-                  _f2(s,'shrinkage_kg'), '${lp.toStringAsFixed(2)}%',
+                  _f3(s,'dc_loaded_kg'), '${_i(s,"delivered_birds")}', _f3(s,'delivered_kg'),
+                  _f3(s,'returned_weight'), '${_i(s,"total_mortality")}',
+                  _f3(s,'shrinkage_kg'), '${lp.toStringAsFixed(2)}%',
                   _amt(s,'total_cash_collected'), _amt(s,'total_expenses'),
                   _f0(s,'distance_km'), '${_i(s,"total_orders")}',
                   approved ? 'APPROVED' : 'PENDING',
@@ -2507,7 +2507,7 @@ class ReportPdfGenerator {
                 final pendingLines = _i(r, 'lines_cost_pending');
                 return [
                   _str(r, 'group_label'),
-                  _f0(r, 'total_kg'),
+                  _f3(r, 'total_kg'),
                   _amt(r,'total_revenue'),
                   cost == null ? (pendingLines > 0 ? 'Pending' : '₹0.00') : '₹${_fmtAmt(cost.toDouble())}',
                   gp == null ? 'Pending' : '₹${_fmtAmt(gp.toDouble())}',
@@ -2551,8 +2551,7 @@ class ReportPdfGenerator {
   static String _expTypeLabel(String t) => t.isEmpty ? '—' : '${t[0].toUpperCase()}${t.substring(1)}';
 
   static String _f0(Map m, String k) => _d(m,k).toStringAsFixed(0);
-  static String _f1(Map m, String k) => _d(m,k).toStringAsFixed(1);
-  static String _f2(Map m, String k) => _d(m,k).toStringAsFixed(2);
+  static String _f3(Map m, String k) => _d(m,k).toStringAsFixed(3);
 
   // Exact INR display — delegates entirely to the one shared Fmt.amount()
   // (core/theme/app_theme.dart), same Indian-comma, 2-decimal formatting

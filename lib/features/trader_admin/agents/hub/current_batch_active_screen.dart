@@ -154,7 +154,7 @@ class _S extends ConsumerState<CurrentBatchActivitiesScreen> {
   Future<void> _undo(Map<String, dynamic> d) async {
     final reasonCtrl = TextEditingController();
     final birds = d['delivered_bird_count'] ?? 0;
-    final kg = (d['delivered_total_weight'] as num?)?.toStringAsFixed(1) ?? '0';
+    final kg = (d['delivered_total_weight'] as num?)?.toStringAsFixed(3) ?? '0';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -268,7 +268,7 @@ class _S extends ConsumerState<CurrentBatchActivitiesScreen> {
         const SizedBox(height: 6),
         Text(
             '${d['delivered_bird_count'] ?? 0} birds · '
-                '${(d['delivered_total_weight'] as num?)?.toStringAsFixed(1) ?? 0} kg'
+                '${(d['delivered_total_weight'] as num?)?.toStringAsFixed(3) ?? 0} kg'
                 '${(d['collected_amount'] as num? ?? 0) > 0 ? ' · ${Fmt.amount((d['collected_amount'] as num).toDouble())} collected' : ''}',
             style: const TextStyle(fontSize: 13, color: kTextSub)),
         const SizedBox(height: 10),
