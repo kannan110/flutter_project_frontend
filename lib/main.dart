@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rooster_trader/shared/widgets/common/horizontalscroll_wheel.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/supabase_config.dart';
+import 'core/router/app_back_handler.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'package:rooster_trader/core/ui/rooster_text_scale.dart';
@@ -44,13 +45,23 @@ Future<void> main() async {
 class RoosterTraderApp extends ConsumerWidget {
   const RoosterTraderApp({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+    return MaterialApp.router(
       builder: (context, child) =>
           RoosterTextScale(child: child ?? const SizedBox.shrink()),
     title:                    'Rooster Commerce OS',
     debugShowCheckedModeBanner: false,
     theme:                    AppTheme.light,
     scrollBehavior:           const AppScrollBehavior(),
-    routerConfig:             ref.watch(appRouterProvider),
+    scaffoldMessengerKey:     appMessengerKey,
+    // The router's own parts (instead of routerConfig) so the phone's back
+    // button goes through AppBackHandler.
+    routeInformationProvider: router.routeInformationProvider,
+    routeInformationParser:   router.routeInformationParser,
+    routerDelegate:           router.routerDelegate,
+    backButtonDispatcher:     ref.watch(appBackHandlerProvider),
+    onNavigationNotification: AppBackHandler.onNavigationNotification,
   );
+  }
 }

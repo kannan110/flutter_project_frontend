@@ -110,6 +110,18 @@ class _RS extends ConsumerState<RetailerScreen>
   Widget build(BuildContext context) {
     final shopName = (_dashboard?['retailer'] as Map<String,dynamic>?)?['shop_name']
     as String? ?? 'My Shop';
+    // Phone back button: from any other tab, return to the Home tab first.
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        if (_tab.index == 0) return false;
+        _tab.animateTo(0);
+        return true;
+      },
+      child: _portal(shopName),
+    );
+  }
+
+  Widget _portal(String shopName) {
     return Scaffold(
       backgroundColor: kBgPage,
       appBar: AppBar(
