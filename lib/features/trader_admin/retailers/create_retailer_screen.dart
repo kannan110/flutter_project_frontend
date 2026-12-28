@@ -27,6 +27,10 @@ class CreateRetailerScreen extends ConsumerStatefulWidget {
 class _S extends ConsumerState<CreateRetailerScreen> {
   final _c    = Supabase.instance.client;
   final _form = GlobalKey<FormState>();
+  // To bring a missing field into view: the Save button is at the bottom of a
+  // long form, so its error would otherwise be off screen.
+  final _shopNameKey = GlobalKey();
+  final _zoneKey     = GlobalKey();
 
   // ── Shop Detail controllers (all existing) ──────────────────────────────
   final _shopName    = TextEditingController();
@@ -288,12 +292,28 @@ class _S extends ConsumerState<CreateRetailerScreen> {
   }
 
   // ── Save ────────────────────────────────────────────────────────────────
+  void _showField(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(ctx,
+        duration: const Duration(milliseconds: 300), alignment: 0.1);
+  }
+
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate()) {
+      if (_shopName.text.trim().isEmpty) {
+        showError(context, 'Shop Name is required');
+        _showField(_shopNameKey);
+      } else {
+        showError(context, 'Please correct the fields marked in red');
+      }
+      return;
+    }
 
     // Zone is required
     if (_selectedZoneId == null) {
       showError(context, 'Please select a Pricing Zone');
+      _showField(_zoneKey);
       return;
     }
 
@@ -413,6 +433,7 @@ class _S extends ConsumerState<CreateRetailerScreen> {
               // ── Section 1: Shop Details (unchanged) ─────────────────────
               const SectionHeader('SHOP DETAILS'),
               TextFormField(
+                  key: _shopNameKey,
                   controller: _shopName,
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
@@ -517,6 +538,7 @@ class _S extends ConsumerState<CreateRetailerScreen> {
   // ── Zone Section ─────────────────────────────────────────────────────────
   Widget _buildZoneSection() {
     return Container(
+      key: _zoneKey,
       decoration: BoxDecoration(
         color: kSurface,
         borderRadius: BorderRadius.circular(kRadiusCard),
