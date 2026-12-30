@@ -337,8 +337,9 @@ class _RS extends ConsumerState<RetailerScreen>
                   child: Row(children: [
                     _quickAction('Order Now',  Icons.add_shopping_cart, kPrimary,     _showPlaceOrder),
                     const SizedBox(width: 8),
-                    _quickAction('Pay Now',    Icons.payments_outlined,  Colors.green, _showPayment),
-                    const SizedBox(width: 8),
+                    // Pay Now hidden for now — remove the // on the next 2 lines to bring it back
+                    // _quickAction('Pay Now',    Icons.payments_outlined,  Colors.green, _showPayment),
+                    // const SizedBox(width: 8),
                     _quickAction('Invoices',   Icons.receipt_outlined,   Colors.blue,  () => _tab.animateTo(4)),
                     const SizedBox(width: 8),
                     _quickAction('Complaint',  Icons.report_outlined,    Colors.orange, _showRaiseComplaint),

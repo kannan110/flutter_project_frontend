@@ -155,7 +155,7 @@ class _S extends ConsumerState<InvoicesScreen> {
       columns: [
         AppTableColumn(
           label: 'Invoice #',
-          width: 120,
+          width: 160,
           cellBuilder: (inv) => Text(
             inv['invoice_number'] as String? ?? '—',
             style: const TextStyle(fontSize: 12, color: kTextSub),
@@ -163,7 +163,7 @@ class _S extends ConsumerState<InvoicesScreen> {
         ),
         AppTableColumn(
           label: 'Date',
-          width: 100,
+          width: 120,
           cellBuilder: (inv) {
             final date = DateTime.tryParse(inv['invoice_date'] as String? ?? '');
             return Text(
