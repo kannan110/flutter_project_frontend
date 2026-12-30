@@ -380,6 +380,8 @@ class CustomerLedgerTableData {
   static String _fmtNum(double? v) =>
       v == null ? '' : v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2);
 
+  static String _fmtKg(double? v) => v == null ? '' : v.toStringAsFixed(3);
+
   factory CustomerLedgerTableData.from(Map<String, dynamic> data) {
     final opening = (data['opening_balance'] as num?)?.toDouble() ?? 0;
     final closing = (data['closing_balance'] as num?)?.toDouble() ?? 0;
@@ -415,27 +417,31 @@ class CustomerLedgerTableData {
                 ),
           ];
 
-    // Period Summary — Total Birds / Kg / Sales / Payment Collected, for the
-    // selected date range only (excludes Opening/Closing Balance, matching
-    // the requirement exactly). Reuses the backend's own already-computed
-    // `summary` object from get_retailer_statement() — no new calculation
-    // logic here, so this can never drift from the authoritative ledger
-    // math (running balance / opening / closing are untouched).
+    // TOTAL row for the selected date range (excludes Opening/Closing Balance).
+    // Inv Amt and Receipt add up the lines printed above, so transfers,
+    // returns, expenses and notes count too and
+    // Opening + Inv Amt − Receipt = Closing. The backend summary's
+    // total_invoiced / total_collections cover invoices and payments only.
+    // Birds / Kg are the sold ones: invoices (from the summary) plus birds
+    // transferred to this customer, the lines that carry an Inv Amt.
     final summary = (data['summary'] as Map?)?.cast<String, dynamic>() ?? {};
     // With the Item filter on, TOTAL is that item's lines only.
+    final transfersIn = printRows.where((r) =>
+        r.type == CustomerLedgerRowBuilder.typeLabel('retailer_transfer') &&
+        r.saleAmt != null);
     final linesBirds = printRows.fold<int>(0, (sum, r) => sum + (r.birds ?? 0));
     final totalKg = filtered
         ? printRows.fold<double>(0, (sum, r) => sum + (r.kg ?? 0))
-        : (summary['total_weight_kg'] as num?)?.toDouble() ?? 0;
+        : ((summary['total_weight_kg'] as num?)?.toDouble() ?? 0) +
+            transfersIn.fold<double>(0, (sum, r) => sum + (r.kg ?? 0));
     final totalBirds = filtered
         ? linesBirds
-        : (summary['total_birds'] as num?)?.toInt() ?? linesBirds;
-    final totalSales = filtered
-        ? printRows.fold<double>(0, (sum, r) => sum + (r.saleAmt ?? 0))
-        : (summary['total_invoiced'] as num?)?.toDouble() ?? 0;
-    final totalPayment = filtered
-        ? printRows.fold<double>(0, (sum, r) => sum + (r.paymentAmt ?? 0))
-        : (summary['total_collections'] as num?)?.toDouble() ?? 0;
+        : summary['total_birds'] == null
+            ? linesBirds
+            : (summary['total_birds'] as num).toInt() +
+                transfersIn.fold<int>(0, (sum, r) => sum + (r.birds ?? 0));
+    final totalSales = printRows.fold<double>(0, (sum, r) => sum + (r.saleAmt ?? 0));
+    final totalPayment = printRows.fold<double>(0, (sum, r) => sum + (r.paymentAmt ?? 0));
 
     final rows = <List<String>>[
       // Opening Balance amount sits under Inv Amt, as on the printed bill.
@@ -447,7 +453,7 @@ class CustomerLedgerTableData {
           r.date == null ? '' : _fmtDate(r.date),
           r.description,
           r.birds == null ? '' : '${r.birds}',
-          _fmtNum(r.kg),
+          _fmtKg(r.kg),
           _fmtNum(r.rate),
           r.saleAmt == null ? '' : Fmt.amount(r.saleAmt!),
           r.paymentAmt == null ? '' : Fmt.amount(r.paymentAmt!),
@@ -456,7 +462,7 @@ class CustomerLedgerTableData {
       // TOTAL row for the period, just above Closing Balance (bill format).
       [
         '', '', '', 'TOTAL',
-        totalBirds > 0 ? '$totalBirds' : '', _fmtNum(totalKg), '',
+        totalBirds > 0 ? '$totalBirds' : '', _fmtKg(totalKg), '',
         Fmt.amount(totalSales), Fmt.amount(totalPayment), '',
       ],
     ];
