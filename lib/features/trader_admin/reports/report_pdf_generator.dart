@@ -187,8 +187,10 @@ class ReportPdfGenerator {
     required String agentName,
     required double? purchasedKg,
     required double soldKg,
-    // Shrinkage report's loss % (unaccounted loss / DC kg of closed shifts).
-    required double? lossPct,
+    // Loss figures of the approved shifts, from get_retailer_purchase_bird_types:
+    // overall_pct (shrinkage + mortality), loss_pct (shrinkage, the same as the
+    // Shrinkage report), mortality_pct and mortality_kg. Missing ones show "—".
+    required Map? loss,
     // Bird type filter (null = all bird types) and the bird-type-wise rows
     // from get_retailer_purchase_bird_types (bird_type, birds, kg, amount).
     String? birdType,
@@ -201,26 +203,52 @@ class ReportPdfGenerator {
       ReportSummaryItem('Purchased KGS', purchasedKg == null ? '—' : purchasedKg.toStringAsFixed(3)),
       ReportSummaryItem('Sold KGS', soldKg.toStringAsFixed(3)),
       ReportSummaryItem('Balance KGS', balance == null ? '—' : balance.toStringAsFixed(3)),
-      ReportSummaryItem('Wt Loss in %', lossPct == null ? '—' : '${lossPct.toStringAsFixed(2)} %'),
-      // One item per bird type: label "BT|<name>", value "birds|kg|amount|loss%"
-      // (loss% empty when unknown).
+      ReportSummaryItem(_kOverallLoss, _pctOrDash(loss?['overall_pct'])),
+      ReportSummaryItem(_kShrinkage, _pctOrDash(loss?['loss_pct'])),
+      ReportSummaryItem(_kMortalityPct, _pctOrDash(loss?['mortality_pct'])),
+      ReportSummaryItem(_kMortalityKg, _kgOrDash(loss?['mortality_kg'])),
+      // One item per bird type: label "BT|<name>", value "birds|kg|amount|
+      // overall%|shrinkage%|mortality%|mortality kg" (empty when unknown).
       // Only the sales-sheet PDF reads these (see _sheetTotals).
       for (final t in byType ?? const <Map>[])
         ReportSummaryItem('$_kBirdTypePrefix${_str(t, 'bird_type')}',
-            '${_i(t, 'birds')}|${_d(t, 'kg')}|${_d(t, 'amount')}|${t['loss_pct'] ?? ''}'),
+            '${_i(t, 'birds')}|${_d(t, 'kg')}|${_d(t, 'amount')}'
+                '|${t['overall_pct'] ?? ''}|${t['loss_pct'] ?? ''}'
+                '|${t['mortality_pct'] ?? ''}|${t['mortality_kg'] ?? ''}'),
     ];
+  }
+
+  // Sales-sheet loss lines, in print order. The screen uses the same labels.
+  static const _kOverallLoss  = 'Overall Wt Loss %';
+  static const _kShrinkage    = 'Shrinkage %';
+  static const _kMortalityPct = 'Mortality %';
+  static const _kMortalityKg  = 'Mortality Weight';
+  static const retailerPurchaseLossLabels = [
+    _kOverallLoss, _kShrinkage, _kMortalityPct, _kMortalityKg,
+  ];
+
+  static double? _numOrNull(dynamic v) => v is num
+      ? v.toDouble()
+      : double.tryParse('${v ?? ''}'.replaceAll('%', '').replaceAll('kg', '').trim());
+  static String _pctOrDash(dynamic v) {
+    final p = _numOrNull(v);
+    return p == null ? '—' : '${p.toStringAsFixed(2)} %';
+  }
+  static String _kgOrDash(dynamic v, {String unit = ' kg'}) {
+    final k = _numOrNull(v);
+    return k == null ? '—' : '${k.toStringAsFixed(3)}$unit';
   }
 
   static const _kBirdTypePrefix = 'BT|';
 
   // Bird-type-wise table for the sales sheet: Bird Type, Birds, Kgs, Avg.Wt,
-  // Wt Loss % (that bird type's own loss), Amount, with a total line whose
-  // Wt Loss % is [totalLossPct] (the sheet's figure).
-  static ReportDataSet retailerPurchaseBirdTypeTable(List<Map> byType, {double? totalLossPct}) {
-    String pct(dynamic v) {
-      final p = v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
-      return p == null ? '—' : '${p.toStringAsFixed(2)} %';
-    }
+  // that bird type's own loss figures, Amount. The total line's loss figures
+  // are [totalLoss] (the sheet's own).
+  static ReportDataSet retailerPurchaseBirdTypeTable(List<Map> byType, {Map? totalLoss}) {
+    List<String> loss(Map? m) => [
+      _pctOrDash(m?['overall_pct']), _pctOrDash(m?['loss_pct']),
+      _pctOrDash(m?['mortality_pct']), _kgOrDash(m?['mortality_kg'], unit: ''),
+    ];
     var birds = 0;
     double kg = 0, amount = 0;
     final rows = <List<String>>[];
@@ -229,15 +257,15 @@ class ReportPdfGenerator {
       final k = _d(t, 'kg');
       final a = _d(t, 'amount');
       birds += b; kg += k; amount += a;
-      rows.add([_str(t, 'bird_type'), '$b', k.toStringAsFixed(3), _avgWt(k, b), pct(t['loss_pct']), Fmt.amount(a)]);
+      rows.add([_str(t, 'bird_type'), '$b', k.toStringAsFixed(3), _avgWt(k, b), ...loss(t), Fmt.amount(a)]);
     }
     return ReportDataSet(
       title: 'Bird Type Wise',
-      headers: const ['Bird Type', 'Birds', 'Kgs', 'Avg.Wt', 'Wt Loss %', 'Amount'],
+      headers: const ['Bird Type', 'Birds', 'Kgs', 'Avg.Wt', 'Wt Loss %', 'Shrink. %', 'Mort. %', 'Mort. Kgs', 'Amount'],
       rows: rows,
-      totals: ['TOTAL', '$birds', kg.toStringAsFixed(3), _avgWt(kg, birds), pct(totalLossPct), Fmt.amount(amount)],
-      highlightColumns: const [5],
-      columnFlex: const [2.0, 1.0, 1.3, 1.0, 1.3, 1.6],
+      totals: ['TOTAL', '$birds', kg.toStringAsFixed(3), _avgWt(kg, birds), ...loss(totalLoss), Fmt.amount(amount)],
+      highlightColumns: const [8],
+      columnFlex: const [1.6, 0.9, 1.4, 1.0, 1.2, 1.2, 1.1, 1.2, 1.8],
     );
   }
 
@@ -365,7 +393,7 @@ class ReportPdfGenerator {
     ]);
   }
 
-  // Bottom block: Purchased / Sold / Balance / Wt Loss %.
+  // Bottom block: Purchased / Sold / Balance, then the loss figures.
   static pw.Widget _sheetTotals(Map<String, String> m, {bool bw = false}) {
     final ink = bw ? PdfColors.black : _dark;
     final byType = _sheetBirdTypes(m);
@@ -378,7 +406,7 @@ class ReportPdfGenerator {
               : null,
           child: pw.Row(children: [
             pw.SizedBox(
-                width: 105,
+                width: 125,
                 child: pw.Text(label,
                     style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: ink))),
             pw.Text(':  ', style: pw.TextStyle(fontSize: 10, color: ink)),
@@ -395,7 +423,8 @@ class ReportPdfGenerator {
         line('PURCHASED KGS', 'Purchased KGS'),
         line('SOLD KGS', 'Sold KGS', rule: true),
         line('BALANCE KGS', 'Balance KGS', rule: true),
-        line('WT LOSS IN %', 'Wt Loss in %', strong: true),
+        for (final l in retailerPurchaseLossLabels)
+          line(l.toUpperCase(), l, strong: l == _kOverallLoss),
         if (byType.isNotEmpty) ...[
           pw.SizedBox(height: 14),
           pw.Text('BIRD TYPE WISE',
@@ -403,10 +432,12 @@ class ReportPdfGenerator {
                   decoration: pw.TextDecoration.underline)),
           pw.SizedBox(height: 4),
           pw.SizedBox(
-            width: 440,
+            width: 535,
             child: () {
-              final t = retailerPurchaseBirdTypeTable(byType,
-                  totalLossPct: double.tryParse((m['Wt Loss in %'] ?? '').replaceAll('%', '').trim()));
+              final t = retailerPurchaseBirdTypeTable(byType, totalLoss: {
+                'overall_pct': m[_kOverallLoss], 'loss_pct': m[_kShrinkage],
+                'mortality_pct': m[_kMortalityPct], 'mortality_kg': m[_kMortalityKg],
+              });
               return _table(headers: t.headers, rows: t.rows, totals: t.totals,
                   bold: t.highlightColumns, columnFlex: t.columnFlex, singleLine: true);
             }(),
@@ -427,7 +458,10 @@ class ReportPdfGenerator {
             'birds': int.tryParse(p[0]) ?? 0,
             'kg': p.length > 1 ? double.tryParse(p[1]) ?? 0 : 0,
             'amount': p.length > 2 ? double.tryParse(p[2]) ?? 0 : 0,
-            'loss_pct': p.length > 3 ? double.tryParse(p[3]) : null,
+            'overall_pct': p.length > 3 ? double.tryParse(p[3]) : null,
+            'loss_pct': p.length > 4 ? double.tryParse(p[4]) : null,
+            'mortality_pct': p.length > 5 ? double.tryParse(p[5]) : null,
+            'mortality_kg': p.length > 6 ? double.tryParse(p[6]) : null,
           };
         }(),
   ];
@@ -2242,7 +2276,7 @@ class ReportPdfGenerator {
         agentName: (data['sheet_agent'] as String?) ?? 'All Agents',
         purchasedKg: (data['sheet_purchased_kg'] as num?)?.toDouble(),
         soldKg: retailers.fold<double>(0, (sum, r) => sum + _d(r, 'total_kg')),
-        lossPct: (data['sheet_loss_pct'] as num?)?.toDouble(),
+        loss: data['sheet_loss'] as Map?,
         birdType: data['sheet_bird_type'] as String?,
         byType: _rowList(data['sheet_by_type']),
       ))

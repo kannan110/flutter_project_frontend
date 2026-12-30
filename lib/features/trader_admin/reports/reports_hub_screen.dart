@@ -198,7 +198,9 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
   // Collection report: payment mode(s) per party for the selected dates,
   // keyed by retailer id AND shop name. Frontend-only lookup.
   Map<String, String> _collModes = const {};
-  double? _rpLossPct;
+  // Retailer Purchase loss figures: overall_pct, loss_pct (shrinkage),
+  // mortality_pct, mortality_kg.
+  Map? _rpLoss;
   // Retailer Purchase bird type filter (null = all) and the bird-type-wise
   // rows from get_retailer_purchase_bird_types for the current filters.
   String? _rpBirdTypeId;
@@ -399,17 +401,17 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
       final isRp = _sel.key == 'retailer_purchase';
       final birds = isRp ? await _fetchBirdTypes(tid) : null;
       final purchased = isRp ? await _fetchPurchasedKg(tid) : null;
-      // Wt Loss %: shifts are picked by DC date (the same dates as Purchased
-      // KGS). All = the Shrinkage loss figures for those shifts; a picked
-      // bird type = that type's own loss. If the bird-type function isn't
+      // Loss figures: shifts are picked by DC date (the same dates as
+      // Purchased KGS). All = every bird type of those shifts; a picked bird
+      // type = that type's own loss. If the bird-type function isn't
       // available, All falls back to the Shrinkage report's own loss %.
-      final lossPct = !isRp
+      final Map? loss = !isRp
           ? null
           : _rpBirdTypeId != null
-              ? ((birds?['loss'] as Map?)?['loss_pct'] as num?)?.toDouble()
+              ? (birds?['loss'] as Map?)
               : birds != null
-                  ? ((birds['all_loss'] as Map?)?['loss_pct'] as num?)?.toDouble()
-                  : await _fetchShrinkageLossPct(tid);
+                  ? (birds['all_loss'] as Map?)
+                  : {'loss_pct': await _fetchShrinkageLossPct(tid)};
       var data = res as Map<String, dynamic>?;
       if (birds != null && _rpBirdTypeId != null && data != null) {
         // Bird type picked: the tables come from the bird-type function
@@ -434,7 +436,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
             _rpByType = List<Map<String, dynamic>>.from(birds?['by_type'] as List? ?? const []);
             _rpShopTypes = List<Map<String, dynamic>>.from(birds?['shop_types'] as List? ?? const []);
           }
-          _rpLossPct = lossPct;
+          _rpLoss = loss;
           _collModes = collModes;
         });
       }
@@ -1650,7 +1652,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     }
   }
 
-  /// Wt. Loss % = the Shrinkage report's average loss % (same dates and agent).
+  /// Shrinkage % = the Shrinkage report's average loss % (same dates and agent).
   Future<double?> _fetchShrinkageLossPct(String tid) async {
     try {
       final res = await _c.rpc('get_report_data', params: {
@@ -1674,7 +1676,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     agentName: _selectedAgentName,
     purchasedKg: _rpPurchasedKg,
     soldKg: _rows('retailers').fold<double>(0, (sum, r) => sum + _d(r, 'total_kg')),
-    lossPct: _rpLossPct,
+    loss: _rpLoss,
     birdType: _rpBirdTypeName,
     byType: _rpByType,
   );
@@ -1708,7 +1710,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
     );
   }
 
-  // Bottom block: Purchased / Sold / Balance / Wt Loss %.
+  // Bottom block: Purchased / Sold / Balance, then the loss figures.
   Widget _rpSheetTotals(List<ReportSummaryItem> items) {
     String v(String label) => items.firstWhere((i) => i.label == label).value;
     Widget line(String label, String value, {bool rule = false, bool strong = false}) => Container(
@@ -1733,9 +1735,10 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         line('PURCHASED KGS', v('Purchased KGS')),
         line('SOLD KGS', v('Sold KGS'), rule: true),
         line('BALANCE KGS', v('Balance KGS'), rule: true),
-        line('WT LOSS IN %', v('Wt Loss in %'), strong: true),
+        for (final (i, l) in ReportPdfGenerator.retailerPurchaseLossLabels.indexed)
+          line(l.toUpperCase(), v(l), strong: i == 0),
         const SizedBox(height: 4),
-        const Text('Purchased KGS = DC net kg for the selected dates/agent. Sold KGS = total kg of the tables above. Wt Loss % = loss of the closed shifts whose DCs fall in these dates (Shrinkage figures; per bird type from its stock entries).',
+        const Text('Purchased KGS = DC net kg for the selected dates/agent. Sold KGS = total kg of the tables above. Loss figures = the approved shifts whose DCs fall in these dates. Overall Wt Loss % = Shrinkage % + Mortality %, all out of DC kg.',
             style: kTypeCaption),
       ]),
     );
@@ -1762,7 +1765,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
         _sec('BY BIRD TYPE'),
         () {
           final t = ReportPdfGenerator.retailerPurchaseBirdTypeTable(_rpByType,
-              totalLossPct: _rpLossPct);
+              totalLoss: _rpLoss);
           return _tbl(t.headers, t.rows, tots: t.totals, hi: t.highlightColumns,
               columnFlex: t.columnFlex);
         }(),
@@ -2215,7 +2218,7 @@ class _RHS extends ConsumerState<ReportsHubScreen> {
             if (_sel.key == 'retailer_purchase') {
         await ReportPdfGenerator.generateAndShow(
           context:     context,
-          reportData:  {..._data!, 'sheet_agent': _selectedAgentName, 'sheet_purchased_kg': _rpPurchasedKg, 'sheet_loss_pct': _rpLossPct, 'sheet_bird_type': _rpBirdTypeName, 'sheet_by_type': _rpByType, 'sheet_shop_types': _rpShopTypes},
+          reportData:  {..._data!, 'sheet_agent': _selectedAgentName, 'sheet_purchased_kg': _rpPurchasedKg, 'sheet_loss': _rpLoss, 'sheet_bird_type': _rpBirdTypeName, 'sheet_by_type': _rpByType, 'sheet_shop_types': _rpShopTypes},
           reportLabel: _sel.label,
           companyName: company,
           fromDate:    _from,
