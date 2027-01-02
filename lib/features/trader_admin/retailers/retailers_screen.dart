@@ -67,6 +67,12 @@ class _S extends ConsumerState<RetailersScreen> {
   }
 
   /// [silent] keeps the current list on screen while the new one loads.
+  // Reload on return: the customer may have been edited, deactivated or deleted.
+  Future<void> _openRetailer(Map<String, dynamic> r) async {
+    await context.push(R.retailerDetailPath(r['id'] as String));
+    if (mounted) await _load(silent: true);
+  }
+
   Future<void> _load({bool silent = false}) async {
     final tid = ref.read(appUserProvider).valueOrNull?.traderId;
     if (tid == null) return;
@@ -282,7 +288,7 @@ class _S extends ConsumerState<RetailersScreen> {
         ),
       ],
       rows: _filtered,
-      onRowTap: (r) => context.push(R.retailerDetailPath(r['id'])),
+      onRowTap: _openRetailer,
       desktopPadding: const EdgeInsets.symmetric(horizontal: 16),
       rowDecoration: (r) {
         final blocked = r['is_blocked'] as bool? ?? false;
@@ -321,7 +327,8 @@ class _S extends ConsumerState<RetailersScreen> {
         itemCount: _filtered.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (_, i) => SerialNumbered(
-            serial: i + 1, child: _RetailerCard(retailer: _filtered[i])),
+            serial: i + 1, child: _RetailerCard(
+                retailer: _filtered[i], onTap: () => _openRetailer(_filtered[i]))),
       ),
     );
   }
@@ -330,9 +337,10 @@ class _S extends ConsumerState<RetailersScreen> {
 // ── Mobile retailer card ──────────────────────────────────────────────────────
 
 class _RetailerCard extends StatelessWidget {
-  const _RetailerCard({required this.retailer});
+  const _RetailerCard({required this.retailer, required this.onTap});
 
   final Map<String, dynamic> retailer;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -355,7 +363,7 @@ class _RetailerCard extends StatelessWidget {
                 : kNavy;
 
     return InkWell(
-      onTap: () => context.push(R.retailerDetailPath(retailer['id'])),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(kRadiusCard),
       child: Container(
         decoration: BoxDecoration(

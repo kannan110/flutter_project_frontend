@@ -79,7 +79,9 @@ class _OpeningBalanceSheetState extends ConsumerState<_OpeningBalanceSheet> {
     super.initState();
     _amountCtrl = TextEditingController(
         text: widget.currentAmount > 0
-            ? widget.currentAmount.toStringAsFixed(0)
+            // Keep the paise, or saving again would change the amount.
+            ? widget.currentAmount.toStringAsFixed(
+                widget.currentAmount == widget.currentAmount.roundToDouble() ? 0 : 2)
             : '0');
     _noteCtrl = TextEditingController(text: widget.currentNote ?? '');
     _date = DateTime.tryParse(widget.currentDate ?? '') ?? DateTime.now();

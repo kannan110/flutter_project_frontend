@@ -13,9 +13,9 @@ import 'package:rooster_trader/core/util/number_input.dart';
 //       → Credit & Balance (optional) → Save
 //
 // Pricing Zone: searchable dropdown, auto-suggest from City, inline "Create Zone"
-// Customer Rate: collapsed by default, per-product, calls set_customer_rate
+// Customer Rate: collapsed by default, per-product
 // No zone rate preview shown.
-// No new DB columns or RPCs — reuses existing infrastructure.
+// Save: create_retailer_v1 (retailer_duplicates.sql), all or nothing.
 // ═══════════════════════════════════════════════════════════════════════════
 
 class CreateRetailerScreen extends ConsumerStatefulWidget {
@@ -299,6 +299,26 @@ class _S extends ConsumerState<CreateRetailerScreen> {
         duration: const Duration(milliseconds: 300), alignment: 0.1);
   }
 
+  /// A shop with this name already exists. True = add another one anyway.
+  Future<bool> _confirmDuplicate(List<Map<String, dynamic>> existing) {
+    final lines = [
+      for (final r in existing)
+        '• ${[
+          r['shop_name'],
+          if ((r['phone'] as String? ?? '').isNotEmpty) r['phone'],
+          if (r['zone_name'] != null) r['zone_name'],
+          if (r['is_active'] != true) 'Deactivated',
+        ].join(' · ')}',
+    ];
+    return confirmDialog(context,
+        title: 'Shop already exists',
+        message: '${lines.join('\n')}\n\n'
+            'Nothing has been saved yet. Add another shop with the same name '
+            'only if it is a different shop.',
+        confirmText: 'Add Anyway',
+        confirmColor: Colors.orange);
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) {
       if (_shopName.text.trim().isEmpty) {
@@ -320,69 +340,56 @@ class _S extends ConsumerState<CreateRetailerScreen> {
     final tid = ref.read(appUserProvider).valueOrNull?.traderId;
     if (mounted) setState(() => _submitting = true);
     try {
-      // ── Step 1: INSERT retailer with zone_id in one round-trip ────────
-      // zone_id column already exists on retailers (FK to zones).
-      // Passing it here is identical to INSERT then assign_retailer_zone UPDATE.
-      final result = await _c.from('retailers').insert({
-        'trader_id':       tid,
-        'shop_name':       _shopName.text.trim(),
-        'shop_name_tamil': _shopTamil.text.trim().isEmpty
-            ? null : _shopTamil.text.trim(),
-        'owner_name':      _ownerName.text.trim().isEmpty
-            ? null : _ownerName.text.trim(),
-        'phone':           _phone.text.trim().isEmpty
-            ? null : _phone.text.trim(),
-        'address':         _address.text.trim().isEmpty
-            ? null : _address.text.trim(),
-        'city':            _city.text.trim().isEmpty
-            ? null : _city.text.trim(),
-        'credit_limit':    double.tryParse(_creditLimit.text.trim()) ?? 100000,
-        'zone_id':         _selectedZoneId,   // ← zone set at INSERT time
-        'area_id':         _selectedAreaId,   // ← optional; dispatch-only, independent of zone_id
-        'supervisor_id':   _selectedSupervisorId, // ← optional
-        'is_active':       true,
-      }).select('id').single();
-
-      final retailerId = result['id'] as String;
-
-      // ── Step 2: Customer rates — only for products with a value entered ─
-      if (_customerRateExpanded) {
-        final rateOps = <Future<dynamic>>[];
-        for (final p in _products) {
-          final mp  = p['master_products'] as Map<String, dynamic>;
-          final pid = mp['id'] as String;
-          final raw = _rateCtrl[pid]?.text.trim() ?? '';
-          final val = double.tryParse(raw);
-          if (val == null || val <= 0) continue; // skip empty / zero
-
-          // set_customer_rate param mapping based on pricing_type
-          final isFixed = _pricingType == 'fixed' || _pricingType == 'contract';
-          rateOps.add(_c.rpc('set_customer_rate', params: {
-            'p_trader_id':       tid,
-            'p_retailer_id':     retailerId,
-            'p_product_id':      pid,
-            'p_pricing_type':    _pricingType,
-            if (isFixed) 'p_rate_per_kg': val
-            else 'p_adjustment_value': val,
-          }));
-        }
-        // Run all rate inserts in parallel
-        if (rateOps.isNotEmpty) await Future.wait(rateOps);
+      // Rates typed in the Customer Rate section count even when the section
+      // has been folded closed again. Empty / zero = use the zone rate.
+      final rates = <Map<String, dynamic>>[];
+      for (final p in _products) {
+        final pid = (p['master_products'] as Map)['id'] as String;
+        final val = double.tryParse(_rateCtrl[pid]?.text.trim() ?? '');
+        if (val != null && val > 0) rates.add({'product_id': pid, 'value': val});
       }
+      final obAmount = _showOpeningBalance
+          ? double.tryParse(_openingBalance.text.trim()) ?? 0
+          : 0;
 
-      // ── Step 3: Opening balance (existing logic — unchanged) ────────────
-      final obAmount = double.tryParse(_openingBalance.text.trim()) ?? 0;
-      if (_showOpeningBalance && obAmount > 0) {
-        await _c.rpc('set_retailer_opening_balance', params: {
-          'p_retailer_id': retailerId,
-          'p_amount':      obAmount,
-          'p_as_of_date':  '${_openingDate.year}-'
+      // Shop, rates and opening balance are saved together: if one fails,
+      // nothing is saved, so trying again can't add the shop twice.
+      Future<Map<String, dynamic>> create({required bool allowDuplicate}) async {
+        final res = await _c.rpc('create_retailer_v1', params: {
+          'p_trader_id': tid,
+          'p_retailer': {
+            'shop_name':       _shopName.text.trim(),
+            'shop_name_tamil': _shopTamil.text.trim(),
+            'owner_name':      _ownerName.text.trim(),
+            'phone':           _phone.text.trim(),
+            'address':         _address.text.trim(),
+            'city':            _city.text.trim(),
+            'credit_limit':    double.tryParse(_creditLimit.text.trim()) ?? 100000,
+            'zone_id':         _selectedZoneId,
+            'area_id':         _selectedAreaId,       // optional; dispatch only
+            'supervisor_id':   _selectedSupervisorId, // optional
+          },
+          'p_pricing_type':    _pricingType,
+          'p_rates':           rates,
+          'p_opening_amount':  obAmount,
+          'p_opening_date':    '${_openingDate.year}-'
               '${_openingDate.month.toString().padLeft(2, '0')}-'
               '${_openingDate.day.toString().padLeft(2, '0')}',
-          'p_note': _openingNote.text.trim().isEmpty
+          'p_opening_note':    _openingNote.text.trim().isEmpty
               ? 'Opening balance (migration)'
               : _openingNote.text.trim(),
+          'p_allow_duplicate': allowDuplicate,
         });
+        return Map<String, dynamic>.from(res as Map);
+      }
+
+      var result = await create(allowDuplicate: false);
+      if (result['status'] == 'duplicate') {
+        if (!mounted) return;
+        final addAnyway = await _confirmDuplicate(
+            List<Map<String, dynamic>>.from(result['existing'] as List));
+        if (!addAnyway || !mounted) return;
+        result = await create(allowDuplicate: true);
       }
 
       if (mounted) {
@@ -1336,7 +1343,7 @@ class _S extends ConsumerState<CreateRetailerScreen> {
           title: const Text('Customer Rate',
               style: TextStyle(
                   fontSize: 13, fontWeight: FontWeight.w700)),
-          subtitle: const Text('Optional — leave blank to use Zone Rate',
+          subtitle: const Text('Optional — can also be set later from the customer page',
               style: TextStyle(fontSize: 11, color: kTextHint)),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           children: [
@@ -1488,7 +1495,7 @@ class _S extends ConsumerState<CreateRetailerScreen> {
                                 : kTextSub),
                       ),
                       const Text(
-                          'Only use when migrating from another system',
+                          'Only when migrating — can also be set later',
                           style: TextStyle(
                               fontSize: 10, color: kTextHint)),
                     ]),

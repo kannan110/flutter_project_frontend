@@ -6,6 +6,7 @@ import 'package:rooster_trader/features/trader_admin/retailers/retailer_openinh_
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import 'customer_rates_card.dart';
 import 'package:rooster_trader/core/util/number_input.dart';
 
 class RetailerDetailScreen extends ConsumerStatefulWidget {
@@ -168,6 +169,41 @@ class _S extends ConsumerState<RetailerDetailScreen> {
       }
     } catch (e) {
       if (mounted) showError(context, e.toString());
+    }
+  }
+
+  // Only for a customer that was never used, e.g. one added twice by mistake.
+  // The server refuses when there are orders, ledger entries or other records.
+  Future<void> _deleteCustomer() async {
+    final name = _r?['shop_name'] as String? ?? 'this customer';
+    List rates = const [];
+    try {
+      rates = await _c.from('retailer_rates').select('id')
+          .eq('retailer_id', widget.id).eq('is_active', true) as List;
+    } catch (_) {/* only used for the note below */}
+    if (!mounted) return;
+    final ok = await confirmDialog(context,
+        title: 'Delete Customer',
+        message: 'Permanently delete $name? This cannot be undone.\n\n'
+            'Only a customer without orders or ledger entries can be deleted.'
+            '${rates.isEmpty ? '' : '\n\nThis copy has its own cutting / customer '
+                'rate, which is deleted with it. If you are keeping another '
+                'copy, check that the rate is set there.'}',
+        confirmText: 'Delete');
+    if (!ok) return;
+    try {
+      await _c.rpc('delete_unused_retailer', params: {'p_retailer_id': widget.id});
+      if (!mounted) return;
+      showSuccess(context, '$name deleted');
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(R.retailers);
+      }
+    } on PostgrestException catch (e) {
+      if (mounted) showError(context, e.message);
+    } catch (e) {
+      if (mounted) showError(context, e.toString().replaceAll('Exception: ', ''));
     }
   }
 
@@ -491,6 +527,8 @@ class _S extends ConsumerState<RetailerDetailScreen> {
             InfoRow('Risk Level', (r['risk_level'] as String? ?? 'low').toUpperCase()),
           ])),
           const SizedBox(height: 16),
+          CustomerRatesCard(
+              traderId: r['trader_id'] as String, retailerId: widget.id),
 
               () {
             final obAmt  = (_obInfo?['opening_balance'] as num?)?.toDouble() ?? 0;
@@ -670,6 +708,12 @@ class _S extends ConsumerState<RetailerDetailScreen> {
               style: OutlinedButton.styleFrom(
                   foregroundColor: isActive ? Colors.red : kPrimary,
                   side: BorderSide(color: isActive ? Colors.red : kPrimary))),
+          const SizedBox(height: 4),
+          TextButton.icon(
+              onPressed: _deleteCustomer,
+              icon: const Icon(Icons.delete_outline, size: 18),
+              label: const Text('Delete Customer (added by mistake)'),
+              style: TextButton.styleFrom(foregroundColor: Colors.red)),
 
           const SizedBox(height: 16),
           GestureDetector(
