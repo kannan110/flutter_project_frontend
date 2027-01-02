@@ -233,13 +233,19 @@ class _RateSheetState extends State<_RateSheet> {
       showError(context, 'The discount must be less than 100%');
       return;
     }
+    // Editing the amount keeps an end date that is still to come; an expired
+    // rate is renewed without one.
+    final today = DateUtils.dateOnly(DateTime.now());
+    final until = DateTime.tryParse(widget.current?['expiry_date'] as String? ?? '');
     _run(
       () => _c.rpc('set_customer_rate', params: {
         'p_trader_id':      widget.traderId,
         'p_retailer_id':    widget.retailerId,
         'p_product_id':     widget.productId,
         'p_pricing_type':   _type,
-        'p_effective_date': DateFormat('yyyy-MM-dd').format(DateTime.now()),
+        'p_effective_date': DateFormat('yyyy-MM-dd').format(today),
+        if (until != null && !until.isBefore(today))
+          'p_expiry_date':  DateFormat('yyyy-MM-dd').format(until),
         if (_isFixed(_type)) 'p_rate_per_kg': v else 'p_adjustment_value': v,
       }),
       '${widget.productName} rate saved ✓',
